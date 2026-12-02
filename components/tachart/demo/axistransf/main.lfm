@@ -1,0 +1,37 @@
+object MainForm: TMainForm
+  Left = 559
+  Height = 434
+  Top = 158
+  Width = 533
+  Caption = 'TAChart Axis Transformation Demo'
+  ClientHeight = 434
+  ClientWidth = 533
+  Position = poScreenCenter
+  LCLVersion = '4.99.0.0'
+  OnCreate = FormCreate
+  object PageControl: TPageControl
+    Left = 0
+    Height = 434
+    Top = 0
+    Width = 533
+    ActivePage = tsLinear
+    Align = alClient
+    TabIndex = 0
+    TabOrder = 0
+    object tsLinear: TTabSheet
+      Caption = 'Linear'
+    end
+    object tsIndependent: TTabSheet
+      Caption = 'Independent scale'
+    end
+    object tsLog: TTabSheet
+      Caption = 'Logarithm'
+    end
+    object tsCumulNormDistr: TTabSheet
+      Caption = 'Normal distribution'
+    end
+    object tsUser: TTabSheet
+      Caption = 'User defined'
+    end
+  end
+end

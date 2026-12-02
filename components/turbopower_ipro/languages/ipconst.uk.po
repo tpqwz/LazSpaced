@@ -1,0 +1,286 @@
+# Olexandr Pylypchuk <pilipchukap@rambler.ru>, 2016, 2017.
+# Олександр Пилипчук <lxlalexlxl@ukr.net>, 2017, 2019.
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: 2019-09-20 21:11+0200\n"
+"Last-Translator: Olexandr Pylypchuk <lxlalexlxl@ukr.net>\n"
+"Language-Team: Ukrainian <kde-i18n-doc@kde.org>\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: Lokalize 2.0\n"
+
+#: ipconst.providerunknownpicture
+msgid "Invalid picture format"
+msgstr "Неправильний формат зображення"
+
+#: ipconst.rsiphtmlpreviewclose
+msgid "Close"
+msgstr "Закрити"
+
+#: ipconst.rsiphtmlpreviewfitall
+msgid "Fit all"
+msgstr "Умістити"
+
+#: ipconst.rsiphtmlpreviewfitheight
+msgid "Height"
+msgstr "Висота"
+
+#: ipconst.rsiphtmlpreviewfitwidth
+msgid "Width"
+msgstr "Ширина"
+
+#: ipconst.rsiphtmlpreviewof
+msgid "of"
+msgstr "з"
+
+#: ipconst.rsiphtmlpreviewpage
+msgid "Page:"
+msgstr "Сторінка:"
+
+#: ipconst.rsiphtmlpreviewprint
+msgid "Print"
+msgstr "Друк"
+
+#: ipconst.rsiphtmlpreviewprintpreview
+msgid "Print preview"
+msgstr "Попередній перегляд"
+
+#: ipconst.rsiphtmlpreviewselectprinter
+msgid "Select printer ..."
+msgstr "Виберіть принтер ..."
+
+#: ipconst.rsiphtmlpreviewzoom
+msgid "Zoom:"
+msgstr "Масштаб:"
+
+#: ipconst.sbadframelistobject
+#, object-pascal-format
+msgid "Unrecognized object of class %s in GIF Frame List"
+msgstr "Невпізнаний об'єкт класу %s в списку фреймів GIF"
+
+#: ipconst.sbadlinelength
+msgid "Invalid line length"
+msgstr "Неправильна довжина рядка"
+
+#: ipconst.sbadlineterminator
+msgid "Invalid line terminator"
+msgstr "Неправильна ознака кінця рядка"
+
+#: ipconst.sbadoffset
+msgid "Invalid stream offset"
+msgstr "Неправильне зміщення в потоці"
+
+#: ipconst.sbadpath
+msgid "Path does not exist"
+msgstr "Шлях не існує"
+
+#: ipconst.sbadseekorigin
+msgid "Invalid seek origin"
+msgstr "Неправильне місце початку пошуку"
+
+#: ipconst.sbinhexbadchar
+msgid "Invalid BinHex character"
+msgstr "Неправильний символ BinHex"
+
+#: ipconst.sbinhexbaddatacrc
+msgctxt "ipconst.sbinhexbaddatacrc"
+msgid "Bad header CRC"
+msgstr "Не співпадає CRC заголовка"
+
+#: ipconst.sbinhexbadformat
+msgid "Invalid BinHex format"
+msgstr "Неправильний формат BinHex"
+
+#: ipconst.sbinhexbadheadercrc
+msgctxt "ipconst.sbinhexbadheadercrc"
+msgid "Bad header CRC"
+msgstr "Не співпадає CRC заголовка"
+
+#: ipconst.sbinhexcolonexpected
+msgid "\":\" expected"
+msgstr "очікується \":\""
+
+#: ipconst.sbinhexlengtherr
+msgid "Invalid data length"
+msgstr "Неправильна довжина даних"
+
+#: ipconst.sbinhexoddchar
+msgid "One odd character"
+msgstr "Один непарний символ"
+
+#: ipconst.sbinhexresourceforkerr
+msgid "Resource fork present"
+msgstr "Наявне розгалуження ресурсу"
+
+#: ipconst.scannotwritetostream
+msgid "Cannot write to stream"
+msgstr "Неможливо записати в потік"
+
+#: ipconst.shtmlcharstackoverfl
+msgid "Character stack overflow"
+msgstr "Переповнення стеку символів"
+
+#: ipconst.shtmldashexp
+msgid "- expected"
+msgstr "- очікується"
+
+#: ipconst.shtmldefbrowsecaption
+msgid "Browse ..."
+msgstr "Огляд ..."
+
+#: ipconst.shtmldefresetcaption
+msgid "Reset"
+msgstr "Скидання"
+
+#: ipconst.shtmldefsubmitcaption
+msgid "Submit"
+msgstr "Відправити"
+
+#: ipconst.shtmlexp
+msgid " expected"
+msgstr " очікується"
+
+#: ipconst.shtmlinternal
+msgid "Internal error"
+msgstr "Внутрішня помилка"
+
+#: ipconst.shtmlinvalign
+msgid "Invalid alignment specified"
+msgstr "Задано неправильне вирівнювання"
+
+#: ipconst.shtmlinvcolor
+msgid "Invalid color constant:"
+msgstr "Неправильна константа кольору:"
+
+#: ipconst.shtmlinvdir
+msgid "Invalid dir value specified"
+msgstr "Задано неправильну назву теки"
+
+#: ipconst.shtmlinvframe
+msgid "Invalid frame specified"
+msgstr "Задано неправильний фрейм"
+
+#: ipconst.shtmlinvgraphic
+msgid "Invalid graphic returned"
+msgstr "Повернено неправильну графіку"
+
+#: ipconst.shtmlinvint
+msgid "Invalid integer constant"
+msgstr "Неправильна ціла константа"
+
+#: ipconst.shtmlinvmethod
+msgid "Invalid method specified"
+msgstr "Задано неправильний метод"
+
+#: ipconst.shtmlinvpicture
+msgid "Invalid picture returned"
+msgstr "Повернуто неправильне зображення"
+
+#: ipconst.shtmlinvrule
+msgid "Invalid rule specified"
+msgstr "Задано неправильне правило"
+
+#: ipconst.shtmlinvscroll
+msgid "Invalid scrolling specified"
+msgstr "Задано неправильний крок прокрутки"
+
+#: ipconst.shtmlinvshape
+msgid "Invalid shape specified"
+msgstr "Задано неправильний шаблон"
+
+#: ipconst.shtmlinvtype
+msgid "Invalid type specified"
+msgstr "Задано неправильний тип"
+
+#: ipconst.shtmlinvvaltype
+msgid "Invalid value type specified"
+msgstr "Задано неправильний тип значення"
+
+#: ipconst.shtmllineerror
+#, object-pascal-format
+msgid "Error \"%s\" at line %d, position %d"
+msgstr "Помилка \"%s\" в рядку %d, позиція %d"
+
+#: ipconst.shtmlnodataprovider
+msgid "No data provider assigned"
+msgstr "Не призначений провайдер даних"
+
+#: ipconst.shtmlnogetimage
+msgid "No OnGetImage event handler assigned"
+msgstr "Не призначений обробник події OnGetImage"
+
+#: ipconst.shtmlnographic
+msgid "Picture object contains no graphic object"
+msgstr "Об'єкт зображення не містить графічного об'єкту"
+
+#: ipconst.shtmlnotcontainer
+msgid "Parent is not a container"
+msgstr "Батько не є контейнером"
+
+#: ipconst.shtmlresunavail
+msgid "Resource unavailable:"
+msgstr "Ресурс недоступний:"
+
+#: ipconst.shtmltokenstackoverfl
+msgid "Token stack overflow"
+msgstr "Переповнення стеку символів"
+
+#: ipconst.shtmlunknowntok
+msgid "Unknown token"
+msgstr "Невідомий символ"
+
+#: ipconst.slinelengtherr
+msgid "Invalid line length for encoded text"
+msgstr "Неправильна довжина рядка для закодованого тексту"
+
+#: ipconst.smemmapfilenamerequired
+msgid "You must specify a file name for TIpMemMapStream"
+msgstr "Ви повинні вказати ім'я файлу для TIpMemMapStream"
+
+#: ipconst.smemmapmustbeclosed
+#, object-pascal-format
+msgid "The %s method requires the TIpMemMapStream instance to be closed"
+msgstr "Метод %s потребує закриття екземпляру TIpMemMapStream"
+
+#: ipconst.smemmapmustbeopen
+#, object-pascal-format
+msgid "The %s method requires the TIpMemMapStream instance to be opened"
+msgstr "Метод %s потребує відкриття екземпляру TIpMemMapStream"
+
+#: ipconst.snoboundary
+msgid "No Mime boundary"
+msgstr "Немає меж Mime"
+
+#: ipconst.snomemorystreamerr
+msgid "No Memory Stream assigned"
+msgstr "Не призначений потік для запису в пам'ять"
+
+#: ipconst.snoseekforread
+msgid "No seek for read"
+msgstr "Пошук для читання не проводився"
+
+#: ipconst.snoseekforwrite
+msgid "No seek for write"
+msgstr "Пошук для запису не проводився"
+
+#: ipconst.snostreamerr
+msgid "Stream not assigned"
+msgstr "Потік не призначений"
+
+#: ipconst.soriginfrombegin
+msgid "When origin is soFromBeginning, Offset must be >= 0"
+msgstr "Коли початком є soFromBeginning, зсув має бути >= 0"
+
+#: ipconst.soriginfromend
+msgid "When origin is soFromEnd, Offset must be <= 0"
+msgstr "Коли початком є soFromEnd, зсув має бути <= 0"
+
+#: ipconst.suuencodecounterr
+msgid "Count <> Len or Count > 63"
+msgstr "Count <> Len або Count > 63"
+

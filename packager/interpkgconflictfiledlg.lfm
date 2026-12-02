@@ -1,0 +1,50 @@
+object PGIPConflictsDialog: TPGIPConflictsDialog
+  Left = 347
+  Height = 424
+  Top = 221
+  Width = 469
+  ClientHeight = 424
+  ClientWidth = 469
+  Position = poScreenCenter
+  LCLVersion = '4.99.0.0'
+  OnClose = FormClose
+  OnCreate = FormCreate
+  object ButtonPanel1: TButtonPanel
+    Left = 6
+    Height = 37
+    Top = 381
+    Width = 457
+    OKButton.Name = 'OKButton'
+    OKButton.DefaultCaption = True
+    HelpButton.Name = 'HelpButton'
+    HelpButton.DefaultCaption = True
+    CloseButton.Name = 'CloseButton'
+    CloseButton.DefaultCaption = True
+    CancelButton.Name = 'CancelButton'
+    CancelButton.DefaultCaption = True
+    TabOrder = 0
+    ShowButtons = [pbOK, pbCancel]
+  end
+  object ConflictsTreeView: TTreeView
+    Left = 6
+    Height = 369
+    Top = 6
+    Width = 457
+    Align = alClient
+    BorderSpacing.Around = 6
+    HideSelection = False
+    ReadOnly = True
+    TabOrder = 1
+    Options = [tvoAutoItemHeight, tvoKeepCollapsedNodes, tvoReadOnly, tvoShowButtons, tvoShowLines, tvoShowRoot, tvoToolTips, tvoThemedDraw]
+    OnAdvancedCustomDrawItem = ConflictsTreeViewAdvancedCustomDrawItem
+    OnMouseDown = ConflictsTreeViewMouseDown
+  end
+  object IDEDialogLayoutStorage1: TIDEDialogLayoutStorage
+    Left = 161
+    Top = 104
+  end
+  object ImageList1: TImageList
+    Left = 290
+    Top = 104
+  end
+end

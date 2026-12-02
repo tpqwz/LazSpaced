@@ -1,0 +1,1047 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ideconfstrconsts.dlgfilterfpcmessagefile
+msgid "FPC message file"
+msgstr ""
+
+#: ideconfstrconsts.dlggroupenvironment
+msgid "Environment"
+msgstr "ສະພາບແວດລ້ອມ"
+
+#: ideconfstrconsts.lisaborted
+msgid "Aborted"
+msgstr "ຖືກຍົກເລີກ"
+
+#: ideconfstrconsts.lisafilealreadyexistsreplaceit
+#, object-pascal-format
+msgid "A file \"%s\" already exists.%sReplace it?"
+msgstr ""
+
+#: ideconfstrconsts.lisambiguousfilefound
+msgid "Ambiguous file found"
+msgstr "ພົບໄຟລ໌ທີ່ບໍ່ຊັດເຈນ"
+
+#: ideconfstrconsts.lisambiguousfilefoundthisfilecanbemistakenwithdelete
+#, object-pascal-format
+msgid "Ambiguous file found: \"%s\"%sThis file can be mistaken with \"%s\"%sDelete the ambiguous file?"
+msgstr "ພົບໄຟລ໌ທີ່ບໍ່ຊັດເຈນ: \"%s\"%sໄຟລ໌ນີ້ອາດຈະເຂົ້າໃຈຜິດກັບ \"%s\"%sລຶບໄຟລ໌ທີ່ບໍ່ຊັດເຈນນີ້ບໍ່?"
+
+#: ideconfstrconsts.lisbackupfilefailed
+msgid "Backup file failed"
+msgstr "ການສຳຮອງໄຟລ໌ລົ້ມເຫຼວ"
+
+#: ideconfstrconsts.lisbuildide
+msgid "Build IDE"
+msgstr "ສ້າງ IDE"
+
+#: ideconfstrconsts.lisbuildinglazarusfailed
+msgid "Building Lazarus failed"
+msgstr "ການສ້າງ Lazarus ລົ້ມເຫຼວ"
+
+#: ideconfstrconsts.liscannotexecute
+#, object-pascal-format
+msgid "cannot execute \"%s\""
+msgstr "ບໍ່ສາມາດປະຕິບັດການ \"%s\""
+
+#: ideconfstrconsts.liscannotfind
+#, object-pascal-format
+msgid "Cannot find %s"
+msgstr "ບໍ່ສາມາດຊອກຫາ %s"
+
+#: ideconfstrconsts.liscannotfindexecutable
+#, object-pascal-format
+msgid "cannot find executable \"%s\""
+msgstr "ບໍ່ສາມາດຊອກຫາຟາຍລ໌ໂປຣແກຣມ \"%s\""
+
+#: ideconfstrconsts.liscantfindavalidppu
+#, object-pascal-format
+msgid "Can't find a valid %s.ppu"
+msgstr "ບໍ່ສາມາດຊອກຫາ %s.ppu ທີ່ຖືກຕ້ອງ"
+
+#: ideconfstrconsts.liscaptionofactivebuildmode
+msgid "Caption of active build mode"
+msgstr ""
+
+#: ideconfstrconsts.lisccoerrorcaption
+msgid "Error"
+msgstr ""
+
+#: ideconfstrconsts.lischeckifpackagecreatesppuchecknothingdeletesthisfil
+#, object-pascal-format
+msgid ". Check if package %s creates %s.ppu, check nothing deletes this file and check that no two packages have access to the unit source."
+msgstr ". ກວດສອບວ່າແພັກເກດ %s ສ້າງ %s.ppu ຫຼື ບໍ່, ກວດສອບວ່າບໍ່ມີຫຍັງລຶບຟາຍລ໌ນີ້ ແລະ ກວດສອບວ່າບໍ່ມີສອງແພັກເກດເຂົ້າເຖິງຊອດໂຄດຂອງຢູນິດ."
+
+#: ideconfstrconsts.lischeckifpackageisinthedependencies
+#, object-pascal-format
+msgid ". Check if package %s is in the dependencies"
+msgstr ". ກວດສອບວ່າແພັກເກດ %s ຢູ່ໃນ dependencies ຫຼື ບໍ່"
+
+#: ideconfstrconsts.lischecksearchpathpackagetryacleanrebuildcheckimpleme
+#, object-pascal-format
+msgid ". Check search path of package %s, try a clean rebuild, check implementation uses sections."
+msgstr ". ກວດສອບ path ຄົ້ນຫາຂອງແພັກເກດ %s, ລອງ clean rebuild, ກວດສອບພາກສ່ວນ implementation uses."
+
+#: ideconfstrconsts.liscleanlazarussource
+msgid "Clean Lazarus Source"
+msgstr "ລ້າງຊອດໂຄດ Lazarus"
+
+#: ideconfstrconsts.liscleanuppackage
+#, object-pascal-format
+msgid "Clean up package \"%s\"."
+msgstr "ລ້າງແພັກເກດ \"%s\"."
+
+#: ideconfstrconsts.liscodetoolsdefswriteerror
+msgid "Write error"
+msgstr ""
+
+#: ideconfstrconsts.liscommandlineparamsofprogram
+msgid "Command line parameters of program"
+msgstr ""
+
+#: ideconfstrconsts.liscompileproject
+msgid "Compile Project"
+msgstr ""
+
+#: ideconfstrconsts.liscompilercfgismissing
+#, object-pascal-format
+msgid "%s is missing."
+msgstr "%s ຂາດຫາຍໄປ."
+
+#: ideconfstrconsts.liscompilerdoesnotsupporttarget
+#, object-pascal-format
+msgid "Compiler \"%s\" does not support target %s-%s"
+msgstr "ຄອມໄພເລີ \"%s\" ບໍ່ຮອງຮັບເປົ້າໝາຍ %s-%s"
+
+#: ideconfstrconsts.liscompilererrorinvalidcompiler
+#, object-pascal-format
+msgid "Error: invalid compiler: %s"
+msgstr ""
+
+#: ideconfstrconsts.liscompilerfilename
+msgid "Compiler filename"
+msgstr ""
+
+#: ideconfstrconsts.liscompilerhintyoucansetthecompilerpath
+msgid "Hint: you can set the compiler executable in Tools -> Options-> Files -> Compiler executable"
+msgstr ""
+
+#: ideconfstrconsts.liscompilewithvdformoredetailscheckforduplicates
+msgid "Compile with -vd for more details. Check for duplicates."
+msgstr "ຄອມໄພລ໌ດ້ວຍ -vd ສຳລັບລາຍລະອຽດເພີ່ມເຕີມ. ກວດສອບຄວາມຊ້ຳຊ້ອນ."
+
+#: ideconfstrconsts.liscomponentnameisapascalkeyword
+#, object-pascal-format
+msgid "Component name \"%s\" is a Pascal keyword."
+msgstr ""
+
+#: ideconfstrconsts.liscomponentnameisnotavalididentifier
+#, object-pascal-format
+msgid "Component name \"%s\" is not a valid identifier"
+msgstr ""
+
+#: ideconfstrconsts.lisconfigdirectory
+msgid "Lazarus config directory"
+msgstr ""
+
+#: ideconfstrconsts.liscpu
+#, object-pascal-format
+msgid ", CPU: %s"
+msgstr ""
+
+#: ideconfstrconsts.lisdeleteambiguousfile
+msgid "Delete ambiguous file?"
+msgstr "ລົບໄຟລ໌ທີ່ບໍ່ຊັດເຈນບໍ່?"
+
+#: ideconfstrconsts.lisdeletefilefailed
+msgid "Delete file failed"
+msgstr ""
+
+#: ideconfstrconsts.lisdirectorynotfound2
+#, object-pascal-format
+msgid "directory %s not found"
+msgstr "ບໍ່ພົບໄດເຣັກທໍຣີ %s"
+
+#: ideconfstrconsts.lisdirectorynotwritable
+msgid "Directory not writable"
+msgstr ""
+
+#: ideconfstrconsts.lisedtdefallpackages
+msgid "All packages"
+msgstr ""
+
+#: ideconfstrconsts.lisedtdefsallprojects
+msgid "All projects"
+msgstr ""
+
+#: ideconfstrconsts.lisedtdefsetfpcmodetodelphi
+msgid "set FPC mode to DELPHI"
+msgstr ""
+
+#: ideconfstrconsts.lisedtdefsetfpcmodetofpc
+msgid "set FPC mode to FPC"
+msgstr ""
+
+#: ideconfstrconsts.lisedtdefsetfpcmodetomacpas
+msgid "set FPC mode to MacPas"
+msgstr ""
+
+#: ideconfstrconsts.lisedtdefsetfpcmodetotp
+msgid "set FPC mode to TP"
+msgstr ""
+
+#: ideconfstrconsts.lisedtdefsetiocheckson
+msgid "set IOCHECKS on"
+msgstr ""
+
+#: ideconfstrconsts.lisedtdefsetoverflowcheckson
+msgid "set OVERFLOWCHECKS on"
+msgstr ""
+
+#: ideconfstrconsts.lisedtdefsetrangecheckson
+msgid "set RANGECHECKS on"
+msgstr ""
+
+#: ideconfstrconsts.lisedtdefuseheaptrcunit
+msgid "use HeapTrc unit"
+msgstr ""
+
+#: ideconfstrconsts.lisedtdefuselineinfounit
+msgid "use LineInfo unit"
+msgstr ""
+
+#: ideconfstrconsts.lisenableflaguseunitofunitinpackage
+#, object-pascal-format
+msgid ". Enable flag \"Use Unit\" of unit %s in package %s"
+msgstr ". ເປີດໃຊ້ງານທຸງ \"Use Unit\" ຂອງ unit %s ໃນແພັກເກັດ %s"
+
+#: ideconfstrconsts.lisendlessloopinmacros
+msgid "Endless loop in macros"
+msgstr ""
+
+#: ideconfstrconsts.lisenvironmentvariablenameasparameter
+msgid "Environment variable, name as parameter"
+msgstr ""
+
+#: ideconfstrconsts.lisenvoptdlgdirectorynotfound
+msgid "Directory not found"
+msgstr ""
+
+#: ideconfstrconsts.liserrordeletingfile
+msgid "Error deleting file"
+msgstr "ເກີດຂໍ້ຜິດພາດໃນການລົບໄຟລ໌"
+
+#: ideconfstrconsts.liserrorloadingfrom
+#, object-pascal-format
+msgid "Error loading %s from%s%s%s%s"
+msgstr ""
+
+#: ideconfstrconsts.liserrorrenamingfile
+msgid "Error renaming file"
+msgstr "ເກີດຂໍ້ຜິດພາດໃນການປ່ຽນຊື່ໄຟລ໌"
+
+#: ideconfstrconsts.liserrorsavingto
+#, object-pascal-format
+msgid "Error saving %s to%s%s%s%s"
+msgstr ""
+
+#: ideconfstrconsts.lisexecutableisadirectory
+#, object-pascal-format
+msgid "executable \"%s\" is a directory"
+msgstr "executable \"%s\" ແມ່ນໄດເຣັກທໍຣີ"
+
+#: ideconfstrconsts.lisexecutablelacksthepermissiontorun
+#, object-pascal-format
+msgid "executable \"%s\" lacks the permission to run"
+msgstr "executable \"%s\" ຂາດສິດທິໃນການຮັນ"
+
+#: ideconfstrconsts.lisexitcode
+#, object-pascal-format
+msgid "Exit code %s"
+msgstr "Exit code %s"
+
+#: ideconfstrconsts.lisfailedtoresolvemacros
+msgid "failed to resolve macros"
+msgstr "ບໍ່ສາມາດແກ້ໄຂ macros ໄດ້"
+
+#: ideconfstrconsts.lisfiledoesnotlooklikeatextfileopenitanyway
+#, object-pascal-format
+msgid "File \"%s\"%sdoes not look like a text file.%sOpen it anyway?"
+msgstr ""
+
+#: ideconfstrconsts.lisfileextensionofprograms
+msgid "File extension of programs"
+msgstr ""
+
+#: ideconfstrconsts.lisfileisdirectory
+msgid "File is directory"
+msgstr "ໄຟລ໌ແມ່ນໄດເຣັກທໍຣີ"
+
+#: ideconfstrconsts.lisfileisnotanexecutable
+msgid "File is not an executable"
+msgstr "ໄຟລ໌ບໍ່ແມ່ນ executable"
+
+#: ideconfstrconsts.lisfileisnotwritable
+msgid "File is not writable"
+msgstr ""
+
+#: ideconfstrconsts.lisfileissymlink
+msgid "File is symlink"
+msgstr ""
+
+#: ideconfstrconsts.lisfilenotfound
+msgid "File not found"
+msgstr "ບໍ່ພົບໄຟລ໌"
+
+#: ideconfstrconsts.lisfilenotfound3
+#, object-pascal-format
+msgid "file %s not found"
+msgstr "ບໍ່ພົບໄຟລ໌ %s"
+
+#: ideconfstrconsts.lisfilenotfound4
+msgid "file not found"
+msgstr "ບໍ່ພົບໄຟລ໌"
+
+#: ideconfstrconsts.lisfilenottext
+msgid "File not text"
+msgstr ""
+
+#: ideconfstrconsts.lisfoundversionexpected
+#, object-pascal-format
+msgid "Found version %s, expected %s"
+msgstr "ພົບເວີຊັນ %s, ຄາດຫວັງ %s"
+
+#: ideconfstrconsts.lisfpcfullversioneg20701
+msgid "FPC version as one number (e.g. 20701)"
+msgstr ""
+
+#: ideconfstrconsts.lisfpcversioneg222
+msgid "FPC Version (e.g. 2.2.2)"
+msgstr ""
+
+#: ideconfstrconsts.lisfppkgcompilernotexecutable
+#, object-pascal-format
+msgid "The compiler [%s] configured for Fppkg is not an executable."
+msgstr ""
+
+#: ideconfstrconsts.lisfppkgcompilernotexists
+#, object-pascal-format
+msgid "The compiler [%s] configured for Fppkg does not exist."
+msgstr ""
+
+#: ideconfstrconsts.lisfppkgcompilernotfound
+#, object-pascal-format
+msgid "Could not find the compiler [%s] configured for Fppkg."
+msgstr ""
+
+#: ideconfstrconsts.lisfppkgrtlnotfound
+msgid "Fppkg reports that the RTL is not installed."
+msgstr ""
+
+#: ideconfstrconsts.lisfreeingbufferlines
+#, object-pascal-format
+msgid "freeing buffer lines: %s"
+msgstr "ກຳລັງ free buffer lines: %s"
+
+#: ideconfstrconsts.lisfreepascalsourcedirectory
+msgid "Free Pascal source directory"
+msgstr ""
+
+#: ideconfstrconsts.lishintcheckiftwopackagescontainaunitwiththesamename
+msgid "Hint: Check if two packages contain a unit with the same name."
+msgstr "Hint: ກວດສອບວ່າສອງແພັກເກັດມີ unit ທີ່ມີຊື່ດຽວກັນບໍ່."
+
+#: ideconfstrconsts.lisidebuildoptions
+msgid "IDE build options"
+msgstr ""
+
+#: ideconfstrconsts.lisignoreandcontinue
+msgid "Ignore and continue"
+msgstr ""
+
+#: ideconfstrconsts.lisincompatibleppu
+#, object-pascal-format
+msgid ", incompatible ppu=%s"
+msgstr ", ບໍ່ເຂົ້າກັນ ppu=%s"
+
+#: ideconfstrconsts.lisinvalidmacrosin
+#, object-pascal-format
+msgid "Invalid macros in \"%s\""
+msgstr "Macros ບໍ່ຖືກຕ້ອງໃນ \"%s\""
+
+#: ideconfstrconsts.lisinvalidmacrosinexternaltool
+#, object-pascal-format
+msgid "Invalid macros \"%s\" in external tool \"%s\""
+msgstr "Macros ບໍ່ຖືກຕ້ອງ \"%s\" ໃນ external tool \"%s\""
+
+#: ideconfstrconsts.lisinvalidversionin
+#, object-pascal-format
+msgid "invalid version in %s"
+msgstr "ເວີຊັນບໍ່ຖືກຕ້ອງໃນ %s"
+
+#: ideconfstrconsts.lisisddirectorynotfound
+msgid "directory not found"
+msgstr "ບໍ່ພົບໄດເຣັກທໍຣີ"
+
+#: ideconfstrconsts.lislaunchingcmdline
+msgid "Launching target command line"
+msgstr ""
+
+#: ideconfstrconsts.lislazarusdirectory
+msgid "Lazarus directory"
+msgstr ""
+
+#: ideconfstrconsts.lislazaruslanguageid
+msgid "Lazarus language ID (e.g. en, de, br, fi)"
+msgstr ""
+
+#: ideconfstrconsts.lislazaruslanguagename
+msgid "Lazarus language name (e.g. english, deutsch)"
+msgstr ""
+
+#: ideconfstrconsts.lislazbuilddebugide
+msgid "Debug IDE"
+msgstr "ດີບັກ IDE"
+
+#: ideconfstrconsts.lislazbuilderrorwritingfile
+msgid "Error writing file"
+msgstr "ເກີດຂໍ້ຜິດພາດໃນການຂຽນໄຟລ໌"
+
+#: ideconfstrconsts.lislazbuildnormalide
+msgid "Normal IDE"
+msgstr "IDE ປົກກະຕິ"
+
+#: ideconfstrconsts.lislazbuildoptimizedide
+msgid "Optimized IDE"
+msgstr "IDE ທີ່ປັບແຕ່ງແລ້ວ"
+
+#: ideconfstrconsts.lislazbuildunabletowritefile
+#, object-pascal-format
+msgid "Unable to write file \"%s\":%s"
+msgstr "ບໍ່ສາມາດຂຽນໄຟລ໌ \"%s\":%s"
+
+#: ideconfstrconsts.lislazcleanupbuildall
+msgid "Clean Up + Build all"
+msgstr "ລ້າງຂໍ້ມູນ + ສ້າງທັງໝົດ"
+
+#: ideconfstrconsts.lislazver
+msgid "Lazarus Version (e.g. 1.2.4)"
+msgstr ""
+
+#: ideconfstrconsts.lislclwidgettype
+msgid "LCL &widget type"
+msgstr ""
+
+#: ideconfstrconsts.lismakeexe
+msgid "Make Executable"
+msgstr ""
+
+#: ideconfstrconsts.lismakenotfound
+msgid "Make not found"
+msgstr "ບໍ່ພົບ Make"
+
+#: ideconfstrconsts.lismakesureallppufilesofapackageareinitsoutputdirecto
+msgid "Make sure all ppu files of a package are in its output directory."
+msgstr "ໃຫ້ແນ່ໃຈວ່າໄຟລ໌ ppu ທັງໝົດຂອງແພັກເກັດຢູ່ໃນໄດເຣັກທໍຣີ output ຂອງມັນ."
+
+#: ideconfstrconsts.lismissingdirectory
+#, object-pascal-format
+msgid "missing directory \"%s\""
+msgstr "ບໍ່ພົບໄດເຣັກທໍຣີ \"%s\""
+
+#: ideconfstrconsts.lismissingexecutable
+#, object-pascal-format
+msgid "missing executable \"%s\""
+msgstr "ບໍ່ພົບ executable \"%s\""
+
+#: ideconfstrconsts.lismode
+#, object-pascal-format
+msgid ", Mode: %s"
+msgstr ""
+
+#: ideconfstrconsts.lismultiplepack
+msgid ", multiple packages: "
+msgstr ", ຫຼາຍແພັກເກັດ: "
+
+#: ideconfstrconsts.lisnameofactivebuildmode
+msgid "Name of active build mode"
+msgstr ""
+
+#: ideconfstrconsts.lisnewproject
+msgid "(new project)"
+msgstr ""
+
+#: ideconfstrconsts.lisnotecouldnotcreatedefinetemplateforfreepascal
+msgid "NOTE: Could not create Define Template for Free Pascal Sources"
+msgstr "ໝາຍເຫດ: ບໍ່ສາມາດສ້າງ Define Template ສຳລັບ Free Pascal Sources"
+
+#: ideconfstrconsts.lisnotecouldnotcreatedefinetemplateforlazarussources
+msgid "NOTE: Could not create Define Template for Lazarus Sources"
+msgstr "ໝາຍເຫດ: ບໍ່ສາມາດສ້າງ Define Template ສຳລັບ Lazarus Sources"
+
+#: ideconfstrconsts.lisnotimplemented
+msgid "Not implemented"
+msgstr ""
+
+#: ideconfstrconsts.lisnotimplementedyet
+#, object-pascal-format
+msgid "Not implemented yet:%s%s"
+msgstr ""
+
+#: ideconfstrconsts.lisofpackage
+#, object-pascal-format
+msgid " of package %s"
+msgstr " ຂອງແພັກເກັດ %s"
+
+#: ideconfstrconsts.lisoftheprojectinspector
+msgid " of the Project Inspector"
+msgstr " ຂອງ ຜູ້ກວດສອບໂຄງການ"
+
+#: ideconfstrconsts.lisok
+msgid "OK"
+msgstr ""
+
+#: ideconfstrconsts.lisopensymlink
+msgid "Open symlink"
+msgstr ""
+
+#: ideconfstrconsts.lisopentarget
+msgid "Open target"
+msgstr ""
+
+#: ideconfstrconsts.lisos
+#, object-pascal-format
+msgid ", OS: %s"
+msgstr ""
+
+#: ideconfstrconsts.lisoutputfilenameofproject
+msgid "Output filename of project"
+msgstr ""
+
+#: ideconfstrconsts.lisoverwritefile
+msgid "Overwrite file?"
+msgstr ""
+
+#: ideconfstrconsts.lisoverwritefileondisk
+msgid "Overwrite file on disk"
+msgstr ""
+
+#: ideconfstrconsts.lispackage3
+#, object-pascal-format
+msgid ", package %s"
+msgstr ", ແພັກເກັດ %s"
+
+#: ideconfstrconsts.lispackageneedsanoutputdirectory
+msgid "Package needs an output directory."
+msgstr "ແພັກເກັດຕ້ອງການໂຟນເດີຜົນລັບ."
+
+#: ideconfstrconsts.lisparser
+#, object-pascal-format
+msgid "parser \"%s\": %s"
+msgstr "ຕົວວິເຄາະ \"%s\": %s"
+
+#: ideconfstrconsts.lispathoftheinstantfpccache
+msgid "path of the instantfpc cache"
+msgstr ""
+
+#: ideconfstrconsts.lispathofthemakeutility
+msgid "Path of the make utility"
+msgstr ""
+
+#: ideconfstrconsts.lispkgmangunabletocreatedirectory
+msgid "Unable to create directory"
+msgstr ""
+
+#: ideconfstrconsts.lispkgmangunabletodeletefile
+#, object-pascal-format
+msgid "Unable to delete file \"%s\"."
+msgstr ""
+
+#: ideconfstrconsts.lisppuinwrongdirectory
+#, object-pascal-format
+msgid "ppu in wrong directory=%s."
+msgstr "ppu ຢູ່ໃນໂຟນເດີຜິດ=%s."
+
+#: ideconfstrconsts.lisppunotfoundcheckyourfpccfg
+#, object-pascal-format
+msgid "%s.ppu not found. Check your fpc.cfg."
+msgstr "ບໍ່ພົບ %s.ppu. ກວດເບິ່ງ fpc.cfg ຂອງເຈົ້າ."
+
+#: ideconfstrconsts.lisprimaryconfigpath
+msgid "Primary config path"
+msgstr ""
+
+#: ideconfstrconsts.lisprojectdirectory
+msgid "Project directory"
+msgstr ""
+
+#: ideconfstrconsts.lisprojectfilename
+msgid "Project filename"
+msgstr ""
+
+#: ideconfstrconsts.lisprojectincpath
+msgid "Project Include Path"
+msgstr ""
+
+#: ideconfstrconsts.lisprojectmacroproperties
+msgid "Project macro properties"
+msgstr ""
+
+#: ideconfstrconsts.lisprojectnamespaces
+msgid "Project Namespaces"
+msgstr ""
+
+#: ideconfstrconsts.lisprojectoutdir
+msgid "Project Output directory (e.g. the ppu directory)"
+msgstr ""
+
+#: ideconfstrconsts.lisprojectsrcpath
+msgid "Project Src Path"
+msgstr ""
+
+#: ideconfstrconsts.lisprojectunitpath
+msgid "Project Unit Path"
+msgstr ""
+
+#: ideconfstrconsts.lisprojectver
+msgid "Project version"
+msgstr ""
+
+#: ideconfstrconsts.lispublishprojdir
+msgid "Publish project directory"
+msgstr ""
+
+#: ideconfstrconsts.lisreaderror
+msgid "Read Error"
+msgstr ""
+
+#: ideconfstrconsts.lisrenamefilefailed
+msgid "Rename file failed"
+msgstr "ການປ່ຽນຊື່ໄຟລ໌ລົ້ມເຫຼວ"
+
+#: ideconfstrconsts.lissecondaryconfigpath
+msgid "Secondary config path"
+msgstr ""
+
+#: ideconfstrconsts.lisshortformoftargetcpuparamtargetosparamsubtargetpar
+msgid "Short form of $TargetCPU(Param)-$TargetOS(Param)-$SubTarget(Param). Subtarget is omitted if empty."
+msgstr ""
+
+#: ideconfstrconsts.lissourceanddestinationarethesame
+#, object-pascal-format
+msgid "Source and Destination are the same:%s%s"
+msgstr ""
+
+#: ideconfstrconsts.lissrcos
+msgid "Src OS"
+msgstr ""
+
+#: ideconfstrconsts.lissubtarget
+msgid "Subtarget"
+msgstr "ເປົ້າໝາຍຍ່ອຍ"
+
+#: ideconfstrconsts.lissuccess
+msgid "Success"
+msgstr "ສຳເລັດ"
+
+#: ideconfstrconsts.lissystemppunotfoundcheckyourfpccfg
+msgid "system.ppu not found. Check your fpc.cfg."
+msgstr "ບໍ່ພົບ system.ppu. ກວດເບິ່ງ fpc.cfg ຂອງທ່ານ."
+
+#: ideconfstrconsts.listarget2
+#, object-pascal-format
+msgid ", Target: %s"
+msgstr ""
+
+#: ideconfstrconsts.listargetcpu
+msgid "Target CPU"
+msgstr ""
+
+#: ideconfstrconsts.listargetfilenameofproject
+msgid "Target filename of project"
+msgstr ""
+
+#: ideconfstrconsts.listargetfilenameplusparams
+msgid "Target filename + params"
+msgstr ""
+
+#: ideconfstrconsts.listargetos
+msgid "Target OS"
+msgstr ""
+
+#: ideconfstrconsts.listestdirectory
+msgid "Test directory"
+msgstr ""
+
+#: ideconfstrconsts.listhecodetoolsfoundanerror
+#, object-pascal-format
+msgid "The Codetools found an error:%s%s"
+msgstr ""
+
+#: ideconfstrconsts.listhedirectoryisnotwritable
+#, object-pascal-format
+msgid "The directory \"%s\" is not writable."
+msgstr ""
+
+#: ideconfstrconsts.listhefileisasymlinkopeninstead
+#, object-pascal-format
+msgid "The file \"%s\" is a symlink.%sOpen \"%s\" instead?"
+msgstr ""
+
+#: ideconfstrconsts.listheprogrammakewasnotfound
+#, object-pascal-format
+msgid "The program \"make\" was not found.%sIt is needed to build Lazarus."
+msgstr ""
+
+#: ideconfstrconsts.listheprojectusestargetosandcputhesystemppuforthistar
+#, object-pascal-format
+msgid "The project uses target OS=%s and CPU=%s.%sThe system.ppu for this target was not found in the FPC binary directories.%sMake sure fpc is installed correctly for this target and the fpc.cfg contains the right directories."
+msgstr "ໂປຣເຈັກໃຊ້ເປົ້າໝາຍ OS=%s ແລະ CPU=%s.%sບໍ່ພົບ system.ppu ສຳລັບເປົ້າໝາຍນີ້ໃນໄດເຣັກທໍຣີ binary ຂອງ FPC.%sກະລຸນາກວດສອບວ່າ fpc ຖືກຕິດຕັ້ງຢ່າງຖືກຕ້ອງສຳລັບເປົ້າໝາຍນີ້ ແລະ fpc.cfg ປະກອບມີໄດເຣັກທໍຣີທີ່ຖືກຕ້ອງ."
+
+#: ideconfstrconsts.listhereisafilewiththesamenameandasimilarextension
+#, object-pascal-format
+msgid "There is a file with the same name and a similar extension on disk%sFile: %s%sAmbiguous File: %s%sDelete ambiguous file?"
+msgstr "ມີໄຟລ໌ທີ່ມີຊື່ດຽວກັນ ແລະ ນາມສະກຸນຄ້າຍຄືກັນໃນດິດສ໌%sໄຟລ໌: %s%sໄຟລ໌ທີ່ກຳກວມ: %s%sລຶບໄຟລ໌ທີ່ກຳກວມບໍ່?"
+
+#: ideconfstrconsts.listhereisnofpcexeinthedirectoryofusuallythemakeexecu
+#, object-pascal-format
+msgid "There is no fpc.exe in the directory of %s. Usually the make executable is installed together with the FPC compiler."
+msgstr "ບໍ່ມີ fpc.exe ໃນໄດເຣັກທໍຣີຂອງ %s. ໂດຍທົ່ວໄປ make executable ຈະຖືກຕິດຕັ້ງພ້ອມກັບ FPC compiler."
+
+#: ideconfstrconsts.listhereisnofreepascalcompileregfpcorppccpuconfigured
+#, object-pascal-format
+msgid "There is no Free Pascal Compiler (e. g. fpc%0:s or ppc<cpu>%0:s) configured in the project options. CodeTools will not work properly.%1:s%1:sError message:%1:s%2:s"
+msgstr "ບໍ່ມີ Free Pascal Compiler (ເຊັ່ນ fpc%0:s ຫຼື ppc<cpu>%0:s) ຖືກກຳນົດຄ່າໃນຕົວເລືອກໂປຣເຈັກ. CodeTools ຈະບໍ່ເຮັດວຽກຢ່າງຖືກຕ້ອງ.%1:s%1:sຂໍ້ຄວາມຜິດພາດ:%1:s%2:s"
+
+#: ideconfstrconsts.listheunitexiststwiceintheunitpathofthe
+#, object-pascal-format
+msgid "The unit %s exists twice in the unit path of the %s:"
+msgstr "Unit %s ມີຢູ່ສອງຄັ້ງໃນເສັ້ນທາງ unit ຂອງ %s:"
+
+#: ideconfstrconsts.listhissetofoptionstobuildlazarusisnotsupportedbythis
+#, object-pascal-format
+msgid "This set of options to build Lazarus is not supported by this installation.%sThe directory \"%s\" is not writable.%sSee the Lazarus website for other ways to install Lazarus."
+msgstr "ຊຸດຕົວເລືອກນີ້ໃນການ build Lazarus ແມ່ນບໍ່ຮອງຮັບໂດຍການຕິດຕັ້ງນີ້.%sໄດເຣັກທໍຣີ \"%s\" ບໍ່ສາມາດຂຽນໄດ້.%sເບິ່ງເວັບໄຊ Lazarus ສຳລັບວິທີອື່ນໃນການຕິດຕັ້ງ Lazarus."
+
+#: ideconfstrconsts.listmfunctionappendpathdelimiter
+msgid "Function: append path delimiter"
+msgstr ""
+
+#: ideconfstrconsts.listmfunctionchomppathdelimiter
+msgid "Function: remove trailing path delimiter"
+msgstr ""
+
+#: ideconfstrconsts.listmfunctionenclosebrackets
+msgid "Function: enclose in ()"
+msgstr ""
+
+#: ideconfstrconsts.listmfunctionextractfileextension
+msgid "Function: extract file extension"
+msgstr ""
+
+#: ideconfstrconsts.listmfunctionextractfilenameextension
+msgid "Function: extract file name+extension"
+msgstr ""
+
+#: ideconfstrconsts.listmfunctionextractfilenameonly
+msgid "Function: extract file name only"
+msgstr ""
+
+#: ideconfstrconsts.listmfunctionextractfilepath
+msgid "Function: extract file path"
+msgstr ""
+
+#: ideconfstrconsts.listmunknownmacro
+#, object-pascal-format
+msgid "(unknown macro: %s)"
+msgstr ""
+
+#: ideconfstrconsts.listoolhasnoexecutable
+#, object-pascal-format
+msgid "tool \"%s\" has no executable"
+msgstr "ເຄື່ອງມື \"%s\" ບໍ່ມີ executable"
+
+#: ideconfstrconsts.lisunabletobackupfileto
+#, object-pascal-format
+msgid "Unable to backup file \"%s\" to \"%s\"!"
+msgstr "ບໍ່ສາມາດສຳຮອງໄຟລ໌ \"%s\" ໄປຍັງ \"%s\" ໄດ້!"
+
+#: ideconfstrconsts.lisunabletocopyfile
+msgid "Unable to copy file"
+msgstr ""
+
+#: ideconfstrconsts.lisunabletocopyfileto
+#, object-pascal-format
+msgid "Unable to copy file \"%s\"%sto \"%s\""
+msgstr ""
+
+#: ideconfstrconsts.lisunabletocreatedirectory
+#, object-pascal-format
+msgid "Unable to create directory \"%s\"."
+msgstr ""
+
+#: ideconfstrconsts.lisunabletocreatefile
+msgid "Unable to create file"
+msgstr ""
+
+#: ideconfstrconsts.lisunabletocreatefile2
+#, object-pascal-format
+msgid "Unable to create file \"%s\""
+msgstr ""
+
+#: ideconfstrconsts.lisunabletocreatefile3
+#, object-pascal-format
+msgid "Unable to create file%s\"%s\""
+msgstr ""
+
+#: ideconfstrconsts.lisunabletocreatelinkwithtarget
+#, object-pascal-format
+msgid "Unable to create link \"%s\" with target \"%s\""
+msgstr ""
+
+#: ideconfstrconsts.lisunabletodeleteambiguousfile
+#, object-pascal-format
+msgid "Unable to delete ambiguous file \"%s\""
+msgstr "ບໍ່ສາມາດລຶບໄຟລ໌ທີ່ກຳກວມ \"%s\""
+
+#: ideconfstrconsts.lisunabletoexecute
+#, object-pascal-format
+msgid "unable to execute: %s"
+msgstr "ບໍ່ສາມາດ execute: %s"
+
+#: ideconfstrconsts.lisunabletoloadfile2
+#, object-pascal-format
+msgid "unable to load file %s: %s"
+msgstr "ບໍ່ສາມາດໂຫຼດໄຟລ໌ %s: %s"
+
+#: ideconfstrconsts.lisunabletoreadfile
+msgid "Unable to read file"
+msgstr ""
+
+#: ideconfstrconsts.lisunabletoreadfile2
+#, object-pascal-format
+msgid "Unable to read file \"%s\"."
+msgstr ""
+
+#: ideconfstrconsts.lisunabletoreadfileerror
+#, object-pascal-format
+msgid "Unable to read file \"%s\"%sError: %s"
+msgstr ""
+
+#: ideconfstrconsts.lisunabletoreadprocessexitstatus
+msgid "unable to read process ExitStatus"
+msgstr "ບໍ່ສາມາດອ່ານ process ExitStatus"
+
+#: ideconfstrconsts.lisunabletoremoveoldbackupfile
+#, object-pascal-format
+msgid "Unable to remove old backup file \"%s\"!"
+msgstr "ບໍ່ສາມາດລຶບໄຟລ໌ສຳຮອງເກົ່າ \"%s\" ໄດ້!"
+
+#: ideconfstrconsts.lisunabletorenameambiguousfileto
+#, object-pascal-format
+msgid "Unable to rename ambiguous file \"%s\"%sto \"%s\""
+msgstr "ບໍ່ສາມາດປ່ຽນຊື່ໄຟລ໌ທີ່ກຳກວມ \"%s\"%sເປັນ \"%s\""
+
+#: ideconfstrconsts.lisunabletorenamefile
+msgid "Unable to rename file"
+msgstr ""
+
+#: ideconfstrconsts.lisunabletorenamefileto
+#, object-pascal-format
+msgid "Unable to rename file \"%s\" to \"%s\"!"
+msgstr ""
+
+#: ideconfstrconsts.lisunabletorenamefileto2
+#, object-pascal-format
+msgid "Unable to rename file \"%s\"%sto \"%s\"."
+msgstr ""
+
+#: ideconfstrconsts.lisunabletowrite2
+#, object-pascal-format
+msgid "Unable to write \"%s\""
+msgstr ""
+
+#: ideconfstrconsts.lisunabletowritefile
+msgid "Unable to write file"
+msgstr ""
+
+#: ideconfstrconsts.lisunabletowritefile2
+#, object-pascal-format
+msgid "Unable to write file \"%s\"."
+msgstr ""
+
+#: ideconfstrconsts.lisunabletowritefileerror
+#, object-pascal-format
+msgid "Unable to write file \"%s\"%sError: %s"
+msgstr ""
+
+#: ideconfstrconsts.lisunabletowritetofile2
+#, object-pascal-format
+msgid "Unable to write to file \"%s\"."
+msgstr ""
+
+#: ideconfstrconsts.lisunabletowritexmlstreamtoerror
+#, object-pascal-format
+msgid "Unable to write xml stream to %s%sError: %s"
+msgstr ""
+
+#: ideconfstrconsts.lisunusualcompilerfilenameusuallyitstartswithfpcppcor
+msgid "Unusual compiler file name. Usually it starts with fpc, ppc or ppcross."
+msgstr "ຊື່ໄຟລ໌ compiler ຜິດປົກກະຕິ. ໂດຍທົ່ວໄປມັນເລີ່ມຕົ້ນດ້ວຍ fpc, ppc ຫຼື ppcross."
+
+#: ideconfstrconsts.lisunusualpas2jscompilerfilenameusuallyitstartswithpa
+msgid "Unusual pas2js compiler file name. Usually it starts with pas2js."
+msgstr "ຊື່ໄຟລ໌ compiler pas2js ຜິດປົກກະຕິ. ໂດຍທົ່ວໄປມັນເລີ່ມຕົ້ນດ້ວຍ pas2js."
+
+#: ideconfstrconsts.lisusedby
+#, object-pascal-format
+msgid " used by %s"
+msgstr " ຖືກໃຊ້ໂດຍ %s"
+
+#: ideconfstrconsts.lisusershomedirectory
+msgid "User's home directory"
+msgstr ""
+
+#: ideconfstrconsts.liswriteerror
+msgid "Write Error"
+msgstr ""
+
+#: ideconfstrconsts.liswriteerrorfile
+#, object-pascal-format
+msgid "Write error: %s%sFile: %s%s%s"
+msgstr ""
+
+#: ideconfstrconsts.liswrongversionin
+#, object-pascal-format
+msgid "wrong version in %s: %s"
+msgstr "ເວີຊັນຜິດພາດໃນ %s: %s"
+
+#: ideconfstrconsts.lisxmlerror
+msgid "XML Error"
+msgstr ""
+
+#: ideconfstrconsts.lisxmlparsererrorinfileerror
+#, object-pascal-format
+msgid "XML parser error in file %s%sError: %s"
+msgstr ""
+
+#: ideconfstrconsts.rslanguageafrikaans
+msgid "Afrikaans"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagearabic
+msgid "Arabic"
+msgstr ""
+
+#: ideconfstrconsts.rslanguageautomatic
+msgid "Automatic (or English)"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagecatalan
+msgid "Catalan"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagechinese
+msgid "Chinese"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagecorsican
+msgid "Corsican"
+msgstr ""
+
+#: ideconfstrconsts.rslanguageczech
+msgid "Czech"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagedutch
+msgid "Dutch"
+msgstr ""
+
+#: ideconfstrconsts.rslanguageenglish
+msgid "English"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagefinnish
+msgid "Finnish"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagefrench
+msgid "French"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagegerman
+msgid "German"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagehebrew
+msgid "Hebrew"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagehungarian
+msgid "Hungarian"
+msgstr ""
+
+#: ideconfstrconsts.rslanguageindonesian
+msgid "Indonesian"
+msgstr ""
+
+#: ideconfstrconsts.rslanguageitalian
+msgid "Italian"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagejapanese
+msgid "Japanese"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagekorean
+msgid "Korean"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagelao
+msgid "Lao"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagelithuanian
+msgid "Lithuanian"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagepolish
+msgid "Polish"
+msgstr ""
+
+#: ideconfstrconsts.rslanguageportuguese
+msgid "Portuguese"
+msgstr ""
+
+#: ideconfstrconsts.rslanguageportuguesebr
+msgid "Brazilian Portuguese"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagerussian
+msgid "Russian"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagesinhala
+msgid "Sinhala"
+msgstr ""
+
+#: ideconfstrconsts.rslanguageslovak
+msgid "Slovak"
+msgstr ""
+
+#: ideconfstrconsts.rslanguagespanish
+msgid "Spanish"
+msgstr ""
+
+#: ideconfstrconsts.rslanguageturkish
+msgid "Turkish"
+msgstr ""
+
+#: ideconfstrconsts.rslanguageukrainian
+msgid "Ukrainian"
+msgstr ""
+

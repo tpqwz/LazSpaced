@@ -1,0 +1,3991 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+Documentation for LCL (Lazarus Component Library) and LazUtils (Lazarus 
+Utilities) are published under the Creative Commons Attribution-ShareAlike 4.0 
+International public license.
+
+https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt
+https://gitlab.com/freepascal.org/lazarus/lazarus/-/blob/main/docs/cc-by-sa-4-0.txt
+
+Copyright (c) 1997-2025, by the Lazarus Development Team.
+
+-->
+<fpdoc-descriptions>
+<package name="lcl">
+
+<!--
+====================================================================
+customdrawncontrols
+====================================================================
+-->
+
+<module name="customdrawncontrols">
+<short>
+Contains classes used to implement custom-drawn components or controls.
+</short>
+<descr>
+<p>
+<file>customdrawncontrols.pas</file> is part of the Lazarus Component Library 
+<b>(LCL)</b>.
+</p>
+<p>
+Copyright (C) 2011 Felipe Monteiro de Carvalho.
+</p>
+</descr>
+
+<!-- external references -->
+<element name="Classes"/>
+<element name="SysUtils"/>
+<element name="contnrs"/>
+<element name="Math"/>
+<element name="types"/>
+<element name="LazUTF8"/>
+<element name="LCLType"/>
+<element name="LCLProc"/>
+<element name="LCLIntf"/>
+<element name="LCLMessageGlue"/>
+<element name="LMessages"/>
+<element name="Messages"/>
+<element name="Forms"/>
+<element name="Graphics"/>
+<element name="Controls"/>
+<element name="StdCtrls"/>
+<element name="ExtCtrls"/>
+<element name="ComCtrls"/>
+<element name="Buttons"/>
+<element name="customdrawndrawers"/>
+
+<element name="TCDControl">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.FDrawStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.FDrawer">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.FState">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.FStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.CalculatePreferredSize">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.CalculatePreferredSize.PreferredWidth">
+<short></short>
+</element>
+
+<element name="TCDControl.CalculatePreferredSize.PreferredHeight">
+<short></short>
+</element>
+
+<element name="TCDControl.CalculatePreferredSize.WithThemeSpace">
+<short></short>
+</element>
+
+<element name="TCDControl.SetState">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.SetState.AValue">
+<short></short>
+</element>
+
+<element name="TCDControl.PrepareCurrentDrawer">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.SetDrawStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.SetDrawStyle.AValue">
+<short></short>
+</element>
+
+<element name="TCDControl.GetClientRect">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.GetClientRect.Result">
+<short></short>
+</element>
+
+<element name="TCDControl.GetControlId">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.GetControlId.Result">
+<short></short>
+</element>
+
+<element name="TCDControl.CreateControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.PrepareControlState">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.PrepareControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.DoEnter">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.DoExit">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.MouseEnter">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.MouseLeave">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.MouseDown">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.MouseDown.Button">
+<short></short>
+</element>
+
+<element name="TCDControl.MouseDown.Shift">
+<short></short>
+</element>
+
+<element name="TCDControl.MouseDown.X">
+<short></short>
+</element>
+
+<element name="TCDControl.MouseDown.Y">
+<short></short>
+</element>
+
+<element name="TCDControl.DrawStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDControl.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.LCLWSCalculatePreferredSize">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.LCLWSCalculatePreferredSize.PreferredWidth">
+<short></short>
+</element>
+
+<element name="TCDControl.LCLWSCalculatePreferredSize.PreferredHeight">
+<short></short>
+</element>
+
+<element name="TCDControl.LCLWSCalculatePreferredSize.WithThemeSpace">
+<short></short>
+</element>
+
+<element name="TCDControl.LCLWSCalculatePreferredSize.AAutoSize">
+<short></short>
+</element>
+
+<element name="TCDControl.LCLWSCalculatePreferredSize.AAllowUseOfMeasuresEx">
+<short></short>
+</element>
+
+<element name="TCDControl.EraseBackground">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.EraseBackground.DC">
+<short></short>
+</element>
+
+<element name="TCDControl.Paint">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.DrawToCanvas">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDControl.DrawToCanvas.ACanvas">
+<short></short>
+</element>
+
+<element name="TCDControlClass">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollBar">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollableControl">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollableControl.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollableControl.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDScrollableControl.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollableControl.ScrollBars">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.FHasOnOffStates">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.FIsGrouped">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.FGroupIndex">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.FAllowGrayed">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.KeyDown">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.KeyDown.Key">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.KeyDown.Shift">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.KeyUp">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.KeyUp.Key">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.KeyUp.Shift">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.MouseDown">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.MouseDown.Button">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.MouseDown.Shift">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.MouseDown.X">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.MouseDown.Y">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.MouseUp">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.MouseUp.Button">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.MouseUp.Shift">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.MouseUp.X">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.MouseUp.Y">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.MouseEnter">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.MouseLeave">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.DoUncheckButton">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.DoCheckIfFirstButtonInGroup">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.DoButtonDown">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.DoButtonUp">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.RealSetText">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.RealSetText.Value">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.GetChecked">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.GetChecked.Result">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.SetChecked">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.SetChecked.AValue">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.GetCheckedState">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.GetCheckedState.Result">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.SetCheckedState">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.SetCheckedState.AValue">
+<short></short>
+</element>
+
+<element name="TCDButtonControl.AllowGrayed">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.Checked">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButtonControl.State">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.FBState">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.Click">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.GetControlId">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.GetControlId.Result">
+<short></short>
+</element>
+
+<element name="TCDButton.CreateControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.PrepareControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDButton.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.Action">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.Align">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.Anchors">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.AutoSize">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.Caption">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.Color">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.Constraints">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.DrawStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.Enabled">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.Font">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.Glyph">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.Kind">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.ModalResult">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnChangeBounds">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnClick">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnContextPopup">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnDragDrop">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnDragOver">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnEndDrag">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnEnter">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnExit">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnKeyDown">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnKeyPress">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnKeyUp">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnMouseDown">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnMouseEnter">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnMouseLeave">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnMouseMove">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnMouseUp">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnMouseWheel">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnMouseWheelDown">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnMouseWheelUp">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnResize">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnStartDrag">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.OnUTF8KeyPress">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.ParentFont">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.ParentShowHint">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.PopupMenu">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.ShowHint">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.TabOrder">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.TabStop">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDButton.Visible">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.FEditState">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.GetControlId">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.GetControlId.Result">
+<short></short>
+</element>
+
+<element name="TCDEdit.CreateControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.RealSetText">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.RealSetText.Value">
+<short></short>
+</element>
+
+<element name="TCDEdit.DoChange">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.DoEnter">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.DoExit">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.KeyDown">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.KeyDown.Key">
+<short></short>
+</element>
+
+<element name="TCDEdit.KeyDown.Shift">
+<short></short>
+</element>
+
+<element name="TCDEdit.KeyUp">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.KeyUp.Key">
+<short></short>
+</element>
+
+<element name="TCDEdit.KeyUp.Shift">
+<short></short>
+</element>
+
+<element name="TCDEdit.UTF8KeyPress">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.UTF8KeyPress.UTF8Key">
+<short></short>
+</element>
+
+<element name="TCDEdit.MouseDown">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.MouseDown.Button">
+<short></short>
+</element>
+
+<element name="TCDEdit.MouseDown.Shift">
+<short></short>
+</element>
+
+<element name="TCDEdit.MouseDown.X">
+<short></short>
+</element>
+
+<element name="TCDEdit.MouseDown.Y">
+<short></short>
+</element>
+
+<element name="TCDEdit.MouseMove">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.MouseMove.Shift">
+<short></short>
+</element>
+
+<element name="TCDEdit.MouseMove.X">
+<short></short>
+</element>
+
+<element name="TCDEdit.MouseMove.Y">
+<short></short>
+</element>
+
+<element name="TCDEdit.MouseUp">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.MouseUp.Button">
+<short></short>
+</element>
+
+<element name="TCDEdit.MouseUp.Shift">
+<short></short>
+</element>
+
+<element name="TCDEdit.MouseUp.X">
+<short></short>
+</element>
+
+<element name="TCDEdit.MouseUp.Y">
+<short></short>
+</element>
+
+<element name="TCDEdit.MouseEnter">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.MouseLeave">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDEdit.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.GetCurrentLine">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.GetCurrentLine.Result">
+<short></short>
+</element>
+
+<element name="TCDEdit.SetCurrentLine">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.SetCurrentLine.AStr">
+<short></short>
+</element>
+
+<element name="TCDEdit.LeftTextMargin">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.RightTextMargin">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.GetSelStartX">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.GetSelStartX.Result">
+<short></short>
+</element>
+
+<element name="TCDEdit.GetSelLength">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.GetSelLength.Result">
+<short></short>
+</element>
+
+<element name="TCDEdit.SetSelStartX">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.SetSelStartX.ANewX">
+<short></short>
+</element>
+
+<element name="TCDEdit.SetSelLength">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.SetSelLength.ANewLength">
+<short></short>
+</element>
+
+<element name="TCDEdit.CaretPos">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.Align">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.Anchors">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.AutoSize">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.Color">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.DrawStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.Enabled">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.Lines">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.MultiLine">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.PasswordChar">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.ReadOnly">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.TabStop">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.Text">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDEdit.OnChange">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCheckBox">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCheckBox.GetControlId">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCheckBox.GetControlId.Result">
+<short></short>
+</element>
+
+<element name="TCDCheckBox.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCheckBox.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDCheckBox.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCheckBox.AllowGrayed">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCheckBox.Checked">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCheckBox.DrawStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCheckBox.Caption">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCheckBox.Enabled">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCheckBox.TabStop">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCheckBox.State">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDRadioButton">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDRadioButton.GetControlId">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDRadioButton.GetControlId.Result">
+<short></short>
+</element>
+
+<element name="TCDRadioButton.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDRadioButton.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDRadioButton.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDRadioButton.Caption">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDRadioButton.Checked">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDRadioButton.DrawStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDRadioButton.Enabled">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDRadioButton.TabStop">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TKeyboardInputBehavior">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TKeyboardInputBehavior.kibAutomatic">
+<short></short>
+</element>
+
+<element name="TKeyboardInputBehavior.kibRequires">
+<short></short>
+</element>
+
+<element name="TKeyboardInputBehavior.kibDoesntRequire">
+<short></short>
+</element>
+
+<element name="TCDComboBox">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDComboBox.GetControlId">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDComboBox.GetControlId.Result">
+<short></short>
+</element>
+
+<element name="TCDComboBox.MouseDown">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDComboBox.MouseDown.Button">
+<short></short>
+</element>
+
+<element name="TCDComboBox.MouseDown.Shift">
+<short></short>
+</element>
+
+<element name="TCDComboBox.MouseDown.X">
+<short></short>
+</element>
+
+<element name="TCDComboBox.MouseDown.Y">
+<short></short>
+</element>
+
+<element name="TCDComboBox.MouseUp">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDComboBox.MouseUp.Button">
+<short></short>
+</element>
+
+<element name="TCDComboBox.MouseUp.Shift">
+<short></short>
+</element>
+
+<element name="TCDComboBox.MouseUp.X">
+<short></short>
+</element>
+
+<element name="TCDComboBox.MouseUp.Y">
+<short></short>
+</element>
+
+<element name="TCDComboBox.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDComboBox.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDComboBox.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDComboBox.Items">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDComboBox.ItemIndex">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDComboBox.KeyboardInputBehavior">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.FSmallChange">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.FLargeChange">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.FPCState">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.FMoveByDragging">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.GetPositionFromMousePosWithMargins">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.GetPositionFromMousePosWithMargins.Result">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionFromMousePosWithMargins.X">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionFromMousePosWithMargins.Y">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionFromMousePosWithMargins.ALeftMargin">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionFromMousePosWithMargins.ARightMargin">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionFromMousePosWithMargins.AIsHorizontal">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionFromMousePosWithMargins.AAcceptMouseOutsideStrictArea">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionFromMousePos">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.GetPositionFromMousePos.Result">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionFromMousePos.X">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionFromMousePos.Y">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionDisplacementWithMargins">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.GetPositionDisplacementWithMargins.Result">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionDisplacementWithMargins.AOldMousePos">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionDisplacementWithMargins.ANewMousePos">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionDisplacementWithMargins.ALeftMargin">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionDisplacementWithMargins.ARightMargin">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionDisplacementWithMargins.AIsHorizontal">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionDisplacement">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.GetPositionDisplacement.Result">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionDisplacement.AOldMousePos">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetPositionDisplacement.ANewMousePos">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetButtonFromMousePos">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.GetButtonFromMousePos.Result">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetButtonFromMousePos.X">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.GetButtonFromMousePos.Y">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.CreateControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.PrepareControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.KeyDown">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.KeyDown.Key">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.KeyDown.Shift">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.MouseDown">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.MouseDown.Button">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.MouseDown.Shift">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.MouseDown.X">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.MouseDown.Y">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.MouseMove">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.MouseMove.Shift">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.MouseMove.X">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.MouseMove.Y">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.MouseUp">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.MouseUp.Button">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.MouseUp.Shift">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.MouseUp.X">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.MouseUp.Y">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.PageSize">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDPositionedControl.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.Max">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.Min">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.OnChange">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.OnChangeByUser">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPositionedControl.Position">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollBar.GetPositionFromMousePos">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollBar.GetPositionFromMousePos.Result">
+<short></short>
+</element>
+
+<element name="TCDScrollBar.GetPositionFromMousePos.X">
+<short></short>
+</element>
+
+<element name="TCDScrollBar.GetPositionFromMousePos.Y">
+<short></short>
+</element>
+
+<element name="TCDScrollBar.GetButtonFromMousePos">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollBar.GetButtonFromMousePos.Result">
+<short></short>
+</element>
+
+<element name="TCDScrollBar.GetButtonFromMousePos.X">
+<short></short>
+</element>
+
+<element name="TCDScrollBar.GetButtonFromMousePos.Y">
+<short></short>
+</element>
+
+<element name="TCDScrollBar.GetPositionDisplacement">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollBar.GetPositionDisplacement.Result">
+<short></short>
+</element>
+
+<element name="TCDScrollBar.GetPositionDisplacement.AOldMousePos">
+<short></short>
+</element>
+
+<element name="TCDScrollBar.GetPositionDisplacement.ANewMousePos">
+<short></short>
+</element>
+
+<element name="TCDScrollBar.GetControlId">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollBar.GetControlId.Result">
+<short></short>
+</element>
+
+<element name="TCDScrollBar.PrepareControlState">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollBar.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollBar.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDScrollBar.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollBar.DrawStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollBar.Enabled">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollBar.Kind">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollBar.PageSize">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDScrollBar.TabStop">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDGroupBox">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDGroupBox.GetControlId">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDGroupBox.GetControlId.Result">
+<short></short>
+</element>
+
+<element name="TCDGroupBox.RealSetText">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDGroupBox.RealSetText.Value">
+<short></short>
+</element>
+
+<element name="TCDGroupBox.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDGroupBox.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDGroupBox.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDGroupBox.AutoSize">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDGroupBox.Caption">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDGroupBox.DrawStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDGroupBox.Enabled">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDGroupBox.TabStop">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPanel">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPanel.FPState">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPanel.GetControlId">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPanel.GetControlId.Result">
+<short></short>
+</element>
+
+<element name="TCDPanel.CreateControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPanel.PrepareControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPanel.RealSetText">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPanel.RealSetText.Value">
+<short></short>
+</element>
+
+<element name="TCDPanel.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPanel.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDPanel.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPanel.BevelInner">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPanel.BevelOuter">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPanel.BevelWidth">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPanel.Caption">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPanel.DrawStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPanel.Enabled">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPanel.TabStop">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDStaticText">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDStaticText.GetControlId">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDStaticText.GetControlId.Result">
+<short></short>
+</element>
+
+<element name="TCDStaticText.RealSetText">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDStaticText.RealSetText.Value">
+<short></short>
+</element>
+
+<element name="TCDStaticText.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDStaticText.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDStaticText.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDStaticText.Caption">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDStaticText.DrawStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDStaticText.Enabled">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDStaticText.TabStop">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTrackBar">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTrackBar.GetPositionFromMousePos">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTrackBar.GetPositionFromMousePos.Result">
+<short></short>
+</element>
+
+<element name="TCDTrackBar.GetPositionFromMousePos.X">
+<short></short>
+</element>
+
+<element name="TCDTrackBar.GetPositionFromMousePos.Y">
+<short></short>
+</element>
+
+<element name="TCDTrackBar.GetPositionDisplacement">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTrackBar.GetPositionDisplacement.Result">
+<short></short>
+</element>
+
+<element name="TCDTrackBar.GetPositionDisplacement.AOldMousePos">
+<short></short>
+</element>
+
+<element name="TCDTrackBar.GetPositionDisplacement.ANewMousePos">
+<short></short>
+</element>
+
+<element name="TCDTrackBar.GetControlId">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTrackBar.GetControlId.Result">
+<short></short>
+</element>
+
+<element name="TCDTrackBar.PrepareControlState">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTrackBar.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTrackBar.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDTrackBar.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTrackBar.Align">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTrackBar.Color">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTrackBar.DrawStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTrackBar.Enabled">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTrackBar.Orientation">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTrackBar.TabStop">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.FPBState">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.GetControlId">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.GetControlId.Result">
+<short></short>
+</element>
+
+<element name="TCDProgressBar.CreateControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.PrepareControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDProgressBar.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.BarShowText">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.Color">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.DrawStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.Enabled">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.Max">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.Min">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.OnChange">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.Orientation">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.Position">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.Smooth">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDProgressBar.Style">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDListView">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDListView.FLVState">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDListView.GetControlId">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDListView.GetControlId.Result">
+<short></short>
+</element>
+
+<element name="TCDListView.CreateControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDListView.PrepareControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDListView.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDListView.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDListView.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDListView.Color">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDListView.TabStop">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDListView.Columns">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDListView.Enabled">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDListView.Items">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDListView.ScrollBars">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDListView.ShowColumnHeader">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDListView.ViewStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.FTBState">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.GetControlId">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.GetControlId.Result">
+<short></short>
+</element>
+
+<element name="TCDToolBar.CreateControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.PrepareControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.MouseMove">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.MouseMove.Shift">
+<short></short>
+</element>
+
+<element name="TCDToolBar.MouseMove.X">
+<short></short>
+</element>
+
+<element name="TCDToolBar.MouseMove.Y">
+<short></short>
+</element>
+
+<element name="TCDToolBar.MouseDown">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.MouseDown.Button">
+<short></short>
+</element>
+
+<element name="TCDToolBar.MouseDown.Shift">
+<short></short>
+</element>
+
+<element name="TCDToolBar.MouseDown.X">
+<short></short>
+</element>
+
+<element name="TCDToolBar.MouseDown.Y">
+<short></short>
+</element>
+
+<element name="TCDToolBar.MouseUp">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.MouseUp.Button">
+<short></short>
+</element>
+
+<element name="TCDToolBar.MouseUp.Shift">
+<short></short>
+</element>
+
+<element name="TCDToolBar.MouseUp.X">
+<short></short>
+</element>
+
+<element name="TCDToolBar.MouseUp.Y">
+<short></short>
+</element>
+
+<element name="TCDToolBar.MouseLeave">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDToolBar.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.InsertItem">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.InsertItem.Result">
+<short></short>
+</element>
+
+<element name="TCDToolBar.InsertItem.AKind">
+<short></short>
+</element>
+
+<element name="TCDToolBar.InsertItem.AIndex">
+<short></short>
+</element>
+
+<element name="TCDToolBar.AddItem">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.AddItem.Result">
+<short></short>
+</element>
+
+<element name="TCDToolBar.AddItem.AKind">
+<short></short>
+</element>
+
+<element name="TCDToolBar.DeleteItem">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.DeleteItem.AIndex">
+<short></short>
+</element>
+
+<element name="TCDToolBar.GetItem">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.GetItem.Result">
+<short></short>
+</element>
+
+<element name="TCDToolBar.GetItem.AIndex">
+<short></short>
+</element>
+
+<element name="TCDToolBar.GetItemCount">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.GetItemCount.Result">
+<short></short>
+</element>
+
+<element name="TCDToolBar.GetItemWithMousePos">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.GetItemWithMousePos.Result">
+<short></short>
+</element>
+
+<element name="TCDToolBar.GetItemWithMousePos.APosInControl">
+<short></short>
+</element>
+
+<element name="TCDToolBar.GetItemWithMousePos.OnArrow">
+<short></short>
+</element>
+
+<element name="TCDToolBar.IsPosInButton">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.IsPosInButton.Result">
+<short></short>
+</element>
+
+<element name="TCDToolBar.IsPosInButton.APosInControl">
+<short></short>
+</element>
+
+<element name="TCDToolBar.IsPosInButton.AItem">
+<short></short>
+</element>
+
+<element name="TCDToolBar.IsPosInButton.AItemX">
+<short></short>
+</element>
+
+<element name="TCDToolBar.Flat">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.ShowCaptions">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDToolBar.DrawStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabSheet">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabSheet.RealSetText">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabSheet.RealSetText.Value">
+<short></short>
+</element>
+
+<element name="TCDTabSheet.SetParent">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabSheet.SetParent.NewParent">
+<short></short>
+</element>
+
+<element name="TCDTabSheet.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabSheet.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDTabSheet.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabSheet.EraseBackground">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabSheet.EraseBackground.DC">
+<short></short>
+</element>
+
+<element name="TCDTabSheet.Paint">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabSheet.Caption">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabSheet.Color">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabSheet.Font">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabSheet.TabVisible">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TOnUserAddedPage">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TOnUserAddedPage.Sender">
+<short></short>
+</element>
+
+<element name="TOnUserAddedPage.APage">
+<short></short>
+</element>
+
+<element name="TCDCustomTabControl.FTabCState">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl.GetControlId">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl.GetControlId.Result">
+<short></short>
+</element>
+
+<element name="TCDCustomTabControl.CreateControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl.PrepareControlStateEx">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl.CorrectTabIndex">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl.MouseDown">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl.MouseDown.Button">
+<short></short>
+</element>
+
+<element name="TCDCustomTabControl.MouseDown.Shift">
+<short></short>
+</element>
+
+<element name="TCDCustomTabControl.MouseDown.X">
+<short></short>
+</element>
+
+<element name="TCDCustomTabControl.MouseDown.Y">
+<short></short>
+</element>
+
+<element name="TCDCustomTabControl.MouseUp">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl.MouseUp.Button">
+<short></short>
+</element>
+
+<element name="TCDCustomTabControl.MouseUp.Shift">
+<short></short>
+</element>
+
+<element name="TCDCustomTabControl.MouseUp.X">
+<short></short>
+</element>
+
+<element name="TCDCustomTabControl.MouseUp.Y">
+<short></short>
+</element>
+
+<element name="TCDCustomTabControl.Options">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDCustomTabControl.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl.GetTabCount">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl.GetTabCount.Result">
+<short></short>
+</element>
+
+<element name="TCDCustomTabControl.Tabs">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl.OnChanging">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl.OnChange">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl.OnUserAddedPage">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDCustomTabControl.TabIndex">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabControl">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabControl.Color">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabControl.Enabled">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabControl.Font">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabControl.Tabs">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabControl.TabIndex">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabControl.OnChanging">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabControl.OnChange">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDTabControl.OnUserAddedPage">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDPageControl.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.InsertPage">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.InsertPage.Result">
+<short></short>
+</element>
+
+<element name="TCDPageControl.InsertPage.aIndex">
+<short></short>
+</element>
+
+<element name="TCDPageControl.InsertPage.S">
+<short></short>
+</element>
+
+<element name="TCDPageControl.RemovePage">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.RemovePage.aIndex">
+<short></short>
+</element>
+
+<element name="TCDPageControl.AddPage">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.AddPage.Result">
+<short></short>
+</element>
+
+<element name="TCDPageControl.AddPage.S">
+<short></short>
+</element>
+
+<element name="TCDPageControl.AddPage.APage">
+<short></short>
+</element>
+
+<element name="TCDPageControl.GetPage">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.GetPage.Result">
+<short></short>
+</element>
+
+<element name="TCDPageControl.GetPage.aIndex">
+<short></short>
+</element>
+
+<element name="TCDPageControl.PageCount">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.FindNextPage">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.FindNextPage.Result">
+<short></short>
+</element>
+
+<element name="TCDPageControl.FindNextPage.CurPage">
+<short></short>
+</element>
+
+<element name="TCDPageControl.FindNextPage.GoForward">
+<short></short>
+</element>
+
+<element name="TCDPageControl.FindNextPage.CheckTabVisible">
+<short></short>
+</element>
+
+<element name="TCDPageControl.SelectNextPage">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.SelectNextPage.GoForward">
+<short></short>
+</element>
+
+<element name="TCDPageControl.SelectNextPage.CheckTabVisible">
+<short></short>
+</element>
+
+<element name="TCDPageControl.Align">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.ActivePage">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.DrawStyle">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.Caption">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.Color">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.Enabled">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.Font">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.PageIndex">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.Options">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.ParentColor">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.ParentFont">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.TabStop">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.TabIndex">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.OnChanging">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.OnChange">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDPageControl.OnUserAddedPage">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDSpinEdit">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDSpinEdit.DoChange">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDSpinEdit.Create">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDSpinEdit.Create.AOwner">
+<short></short>
+</element>
+
+<element name="TCDSpinEdit.Destroy">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDSpinEdit.DecimalPlaces">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDSpinEdit.Increment">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDSpinEdit.MinValue">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDSpinEdit.MaxValue">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+<element name="TCDSpinEdit.Value">
+<short></short>
+<descr>
+</descr>
+<seealso>
+</seealso>
+</element>
+
+</module>
+<!-- customdrawncontrols -->
+
+</package>
+</fpdoc-descriptions>

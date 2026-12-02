@@ -1,0 +1,96 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8"
+
+#: heaptrcview.brkfailedtoopenfile
+msgid "Failed to open file"
+msgstr ""
+
+#: heaptrcview.brkfailedtoopens
+#, object-pascal-format
+msgid "Failed to open \"%s\"."
+msgstr ""
+
+#: heaptrcview.brkfailedtoopensjumptocurren
+#, object-pascal-format
+msgid "Failed to open \"%s\". Jump to appropriate line in current editor instead?"
+msgstr ""
+
+#: heaptrcview.rsdtimes
+#, object-pascal-format
+msgid " (%d times)"
+msgstr ""
+
+#: heaptrcview.rserrorparse
+msgid "Error while parsing trace file"
+msgstr ""
+
+#: heaptrcview.rsleakview
+msgid "Leaks and Traces"
+msgstr ""
+
+#: heaptrcview.sbtnclipbrd
+msgid "Paste Clipboard"
+msgstr ""
+
+#: heaptrcview.sbtnresolve
+msgid "Resolve"
+msgstr ""
+
+#: heaptrcview.sbtnupdate
+msgid "Update"
+msgstr ""
+
+#: heaptrcview.schkraw
+msgid "Raw leak data"
+msgstr ""
+
+#: heaptrcview.schktop
+msgid "Stay on top"
+msgstr ""
+
+#: heaptrcview.sfrmcap
+msgid "Leaks and Traces - HeapTrc and GDB backtrace output viewer"
+msgstr ""
+
+#: heaptrcview.sfrmselectfilewithdebuginfo
+msgid "Select file with debug info"
+msgstr ""
+
+#: heaptrcview.sfrmselecttrcfile
+msgid "Select file with trace log"
+msgstr ""
+
+#: heaptrcview.slbltrace
+msgid "Trace file"
+msgstr ""
+
+#: heaptrcview.stacklineformatwithfile
+#, object-pascal-format
+msgid "%s file: %s : %d; "
+msgstr ""
+
+#: heaptrcview.stacktraceformat
+#, object-pascal-format
+msgid "Leak: %d bytes x %d times"
+msgstr ""
+
+#: heaptrcview.stacktraceformatsingle
+#, object-pascal-format
+msgid "Leak: %d bytes"
+msgstr ""
+
+#: heaptrcview.strleakingblockscount
+#, object-pascal-format
+msgid "Leaking Blocks Count: %d"
+msgstr ""
+
+#: heaptrcview.strleakingmemsize
+#, object-pascal-format
+msgid "Leaking Mem Size: %d"
+msgstr ""
+
+#: heaptrcview.strtotalmemalloc
+#, object-pascal-format
+msgid "Total Mem allocated: %d"
+msgstr ""
+

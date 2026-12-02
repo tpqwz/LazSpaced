@@ -1,0 +1,2590 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+Documentation for LCL (Lazarus Component Library) and LazUtils (Lazarus 
+Utilities) are published under the Creative Commons Attribution-ShareAlike 4.0 
+International public license.
+
+https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt
+https://gitlab.com/freepascal.org/lazarus/lazarus/-/blob/main/docs/cc-by-sa-4-0.txt
+
+Copyright (c) 1997-2025, by the Lazarus Development Team.
+
+-->
+<fpdoc-descriptions>
+<package name="lazutils">
+<!--
+====================================================================
+LazListClasses
+====================================================================
+-->
+<module name="LazListClasses">
+<short>
+Provides list classes implemented using generics.
+</short>
+<descr>
+<p>
+<file>lazlistclasses.pas</file> contains list classes implemented using 
+generics. The lists are provided as "object" and "class" versions. Each list 
+can be specialized to hold either items of a given type (specialized to type 
+at compile-time) or untyped data with the size specified as a run-time 
+argument to the constructor.
+</p>
+<p>
+Note about "object" variants:
+</p>
+<ul>
+<li>
+Object instanes are stored on the stack, and as such the memory of the object 
+itself.
+</li>
+<li>
+An object instance is freed when the variable goes out of scope. The objects 
+do however allocate additional memory on the heap. So it is necessary to call 
+Destroy.
+</li>
+<li>
+It is also necessary to call Create. (Unless you can guarantee that the memory 
+of the object has been zero filled).
+</li>
+<li>
+To use the lists with managed types, the correct MemInit must be configured.
+</li>
+</ul>
+<p>
+<b>TGenLazShiftList</b>
+</p>
+<p>
+This list is designed for shift/unshift/pop/push operations. The first list 
+element is not forced to the start of the allocated memory. Instead it allows 
+a gap (some of the over-allocated memory / List.Capacity) in front of the 
+first element. Therefore elements can be added/removed at either the begin or 
+end of the list, without any need to move the other elements in the list.
+</p>
+<p>
+<b>TGenLazRoundList</b>
+</p>
+<p>
+The first element of the list can be anywhere within the allocated memory 
+(capacity). If the elements of the list reach the end of the memory, the list 
+will wrap around and continues in the available memory at the start of the 
+allocation. This list can be used for a first-in, first-out queue. If the 
+list does never exceed the size set by its capacity, then elements can be 
+pushed/shifted from/to the list without any need to reallocate or move 
+entries to new locations.
+</p>
+<p>
+<b>TGenLazPagedList</b>
+</p>
+<p>
+This list organize its data into pages of fixed size. If the list grows or 
+shrinks it can allocate extra pages or free existing pages. It does not need 
+to reallocate its entire memory. This means that growing needs less extra 
+memory than conventional lists. The page size is specified in the call to the 
+constructor. The size has to be a power of 2. The constructor takes the 
+exponent as argument. (e.g. an argument of "10" will give a size of 1024). 
+</p>
+<p>
+The list also acts like a TLazShiftBufferList.
+</p>
+<p>
+<b>Variants of the above lists</b>
+</p>
+<dl>
+<dt>VarSize</dt>
+<dd>
+Lists take an "ItemSize" in the constructor. Elements are accessed via 
+ItemPointer (which may be a plain pointer or typed pointer).
+</dd>
+<dt>FixedSize</dt>
+<dd>
+Lists are compiled for a fixed itemsize (usually "SizeOf(type)".
+</dd>
+<dt>FixedType</dt>
+<dd>
+In addition to FixedSize there is an "Items" property and "IndexOf" can take 
+an item (instead of a pointer). For this, items need to have a compare 
+operator.
+</dd>
+</dl>
+<p>
+The samples below show the available variants of the above list. The 
+constructor for each sample is included.
+</p>
+<p>
+<b>Helpers for specializing the variants</b>
+</p>
+<p>
+Either of the following can be specified to generics that take a "TSizeT"
+</p>
+<code>
+type
+  generic TLazListAspectItemSize&lt;T&gt; = object
+</code>
+<p>
+Used for specializing lists with a fixed item size. The size will be: 
+sizeof(T).
+</p>
+<code>
+type
+  TLazListAspectVarItemSize = object
+</code>
+<p>
+Used for specializing a list with a configurable item size. The size must be 
+set in the constructor and can not be changed after this. When using this, 
+you need to add a constructor setting:
+</p>
+<code>
+fItemSize.ItemSize := ASize; // "ASize" is your size
+</code>
+<p>
+<file>lazlistclasses.pas</file> is part of the <file>LazUtils</file> package.
+</p>
+</descr>
+
+<!-- unresolved external references -->
+<element name="Classes"/>
+<element name="SysUtils"/>
+<element name="Math"/>
+<element name="LazListClassesBase"/>
+<element name="LazLoggerBase"/>
+
+<!-- TODO: Topics need content -->
+
+<element name="TLazStorageMemShrinkProc">
+<short/>
+<descr/>
+<seealso/>
+</element>
+<element name="TLazStorageMemShrinkProc.Result">
+<short/>
+</element>
+<element name="TLazStorageMemShrinkProc.ARequired">
+<short/>
+</element>
+
+<element name="TLazStorageMemGrowProc">
+<short/>
+<descr/>
+<seealso/>
+</element>
+<element name="TLazStorageMemGrowProc.Result">
+<short/>
+</element>
+<element name="TLazStorageMemGrowProc.ARequired">
+<short/>
+</element>
+
+<element name="TLazListAspectItemSiz">
+<short>
+Helper to specialize lists for a given type.
+</short>
+</element>
+<element name="TLazListAspectItemSiz.T">
+<short></short>
+</element>
+<element name="TLazListAspectItemSiz.ItemSize">
+<short></short>
+<descr></descr>
+</element>
+
+<element name="TLazListAspectVarItemSize">
+<short>
+Helper to specialize lists for runtime specified size "TList.Create(ASize)".
+</short>
+</element>
+<element name="TLazListAspectVarItemSize.ItemSize">
+<short></short>
+</element>
+
+<element name="TLazListAspectMemInitZero">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazListAspectMemInitZero.InitMem">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectMemInitZero.InitMem.AMem">
+<short></short>
+</element>
+<element name="TLazListAspectMemInitZero.InitMem.AnItemCount">
+<short></short>
+</element>
+<element name="TLazListAspectMemInitZero.InitMem.AnItemSize">
+<short></short>
+</element>
+
+<element name="TLazListAspectMemInitZero.FinalizeMem">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectMemInitZero.FinalizeMem.AMem">
+<short></short>
+</element>
+<element name="TLazListAspectMemInitZero.FinalizeMem.AnItemCount">
+<short></short>
+</element>
+<element name="TLazListAspectMemInitZero.FinalizeMem.AnItemSize">
+<short></short>
+</element>
+
+<element name="TLazListAspectMemAllocZero">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazListAspectMemAllocZero.InitMemOnce">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectMemAllocZero.InitMemOnce.AMem">
+<short></short>
+</element>
+<element name="TLazListAspectMemAllocZero.InitMemOnce.AnItemCount">
+<short></short>
+</element>
+<element name="TLazListAspectMemAllocZero.InitMemOnce.AnItemSize">
+<short></short>
+</element>
+
+<element name="TLazListAspectMemInitManagedRefCnt">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectMemInitManagedRefCnt.TItemT">
+<short></short>
+</element>
+<element name="TLazListAspectMemInitManagedRefCnt.PItemT">
+<short></short>
+</element>
+
+<element name="TLazListAspectMemInitManagedRefCnt.InitMem">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectMemInitManagedRefCnt.InitMem.AMem">
+<short></short>
+</element>
+<element name="TLazListAspectMemInitManagedRefCnt.InitMem.AnItemCount">
+<short></short>
+</element>
+<element name="TLazListAspectMemInitManagedRefCnt.InitMem.AnItemSize">
+<short></short>
+</element>
+
+<element name="TLazListAspectMemInitManagedRefCnt.FinalizeMem">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectMemInitManagedRefCnt.FinalizeMem.AMem">
+<short></short>
+</element>
+<element name="TLazListAspectMemInitManagedRefCnt.FinalizeMem.AnItemCount">
+<short></short>
+</element>
+<element name="TLazListAspectMemInitManagedRefCnt.FinalizeMem.AnItemSize">
+<short></short>
+</element>
+
+<element name="TLazListAspectCapacityExp0x8000">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazListAspectCapacityExp0x8000.GrowCapacity">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectCapacityExp0x8000.GrowCapacity.Result">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityExp0x8000.GrowCapacity.ARequired">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityExp0x8000.GrowCapacity.ACurrent">
+<short></short>
+</element>
+
+<element name="TLazListAspectCapacityExp0x8000.ShrinkCapacity">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectCapacityExp0x8000.ShrinkCapacity.Result">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityExp0x8000.ShrinkCapacity.ARequired">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityExp0x8000.ShrinkCapacity.ACurrent">
+<short></short>
+</element>
+
+<element name="TGenListAspectCapacityCallback">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListAspectCapacityCallback.TFALLBACK">
+<short></short>
+</element>
+<element name="TGenListAspectCapacityCallback.FGrowProc">
+<short></short>
+</element>
+<element name="TGenListAspectCapacityCallback.FShrinkProc">
+<short></short>
+</element>
+<element name="TGenListAspectCapacityCallback.FFallBack">
+<short></short>
+</element>
+
+<element name="TGenListAspectCapacityCallback.Init">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenListAspectCapacityCallback.GrowCapacity">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListAspectCapacityCallback.GrowCapacity.Result">
+<short></short>
+</element>
+<element name="TGenListAspectCapacityCallback.GrowCapacity.ARequired">
+<short></short>
+</element>
+<element name="TGenListAspectCapacityCallback.GrowCapacity.ACurrent">
+<short></short>
+</element>
+
+<element name="TGenListAspectCapacityCallback.ShrinkCapacity">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListAspectCapacityCallback.ShrinkCapacity.Result">
+<short></short>
+</element>
+<element name="TGenListAspectCapacityCallback.ShrinkCapacity.ARequired">
+<short></short>
+</element>
+<element name="TGenListAspectCapacityCallback.ShrinkCapacity.ACurrent">
+<short></short>
+</element>
+
+<element name="TLazListAspectCapacityCallback">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazListAspectCapacityFixed">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazListAspectCapacityFixed.GrowCapacity">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectCapacityFixed.GrowCapacity.Result">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityFixed.GrowCapacity.ARequired">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityFixed.GrowCapacity.ACurrent">
+<short></short>
+</element>
+
+<element name="TLazListAspectCapacityFixed.ShrinkCapacity">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectCapacityFixed.ShrinkCapacity.Result">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityFixed.ShrinkCapacity.ARequired">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityFixed.ShrinkCapacity.ACurrent">
+<short></short>
+</element>
+
+<element name="TLazListAspectCapacityFieldConst">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectCapacityFieldConst.TCapacityOrdT">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityFieldConst.TCAWrap">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityFieldConst.TCAWrap.TCapacityAccessor">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityFieldConst.TCAWrap.TCapacityAccessor.TMemHeaderT">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityFieldConst.TCAWrap.TCapacityAccessor.TData">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityFieldConst.TCAWrap.TCapacityAccessor.ReadCapacity">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityFieldConst.TCAWrap.TCapacityAccessor.ReadCapacity.Result">
+<short></short>
+</element>
+
+<element name="TLazListAspectCapacityFieldConst.TCAWrap.TCapacityAccessor.ReadCapacity.AMem">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectCapacityFieldConst.TCAWrap.TCapacityAccessor.ReadCapacitySafe">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityFieldConst.TCAWrap.TCapacityAccessor.ReadCapacitySafe.Result">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityFieldConst.TCAWrap.TCapacityAccessor.ReadCapacitySafe.AMem">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityFieldConst.TCAWrap.TCapacityAccessor.WriteCapacity">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityFieldConst.TCAWrap.TCapacityAccessor.WriteCapacity.AMem">
+<short></short>
+</element>
+<element name="TLazListAspectCapacityFieldConst.TCAWrap.TCapacityAccessor.WriteCapacity.AValue">
+<short></short>
+</element>
+
+<element name="TGenListAspectCapacityFieldConst">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListAspectCapacityFieldConst._CapVal">
+<short></short>
+</element>
+<element name="TGenListAspectCapacityFieldConst.CapValue">
+<short></short>
+</element>
+
+<element name="TLazListAspectRangeIndexCheckReturnNil">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckIndex">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckIndex.T">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckIndex.Result">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckIndex.AList">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckIndex.AnIndex">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckIndex.Res">
+<short></short>
+</element>
+
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckInsert">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckInsert.T">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckInsert.Result">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckInsert.AList">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckInsert.AnIndex">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckInsert.Res">
+<short></short>
+</element>
+
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckDelete">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckDelete.T">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckDelete.Result">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckDelete.AList">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckDelete.AnIndex">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckDelete.ACount">
+<short></short>
+</element>
+
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckMove">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckMove.T">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckMove.Result">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckMove.AList">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckMove.AFromIndex">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckMove.AToIndex">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckMove.ACount">
+<short></short>
+</element>
+
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckSwap">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckSwap.T">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckSwap.Result">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckSwap.AList">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckSwap.AnIndex1">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckReturnNil.CheckSwap.AnIndex2">
+<short></short>
+</element>
+
+<element name="TLazListAspectRangeIndexCheckExcept">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazListClassesIndexError">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazListAspectRangeIndexCheckExcept">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazListAspectRangeIndexCheckExcept.CheckIndex">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckIndex.T">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckIndex.Result">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckIndex.AList">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckIndex.AnIndex">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckIndex.Res">
+<short></short>
+</element>
+
+<element name="TLazListAspectRangeIndexCheckExcept.CheckInsert">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckInsert.T">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckInsert.Result">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckInsert.AList">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckInsert.AnIndex">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckInsert.Res">
+<short></short>
+</element>
+
+<element name="TLazListAspectRangeIndexCheckExcept.CheckDelete">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckDelete.T">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckDelete.Result">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckDelete.AList">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckDelete.AnIndex">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckDelete.ACount">
+<short></short>
+</element>
+
+<element name="TLazListAspectRangeIndexCheckExcept.CheckMove">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckMove.T">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckMove.Result">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckMove.AList">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckMove.AFromIndex">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckMove.AToIndex">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckMove.ACount">
+<short></short>
+</element>
+
+<element name="TLazListAspectRangeIndexCheckExcept.CheckSwap">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckSwap.T">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckSwap.Result">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckSwap.AList">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckSwap.AnIndex1">
+<short></short>
+</element>
+<element name="TLazListAspectRangeIndexCheckExcept.CheckSwap.AnIndex2">
+<short></short>
+</element>
+
+<!-- Config classes -->
+
+<element name="TGenListConfig_4">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListConfig_4._TSizeT">
+<short></short>
+</element>
+<element name="TGenListConfig_4._TInitMemT">
+<short></short>
+</element>
+<element name="TGenListConfig_4._TCapacityT">
+<short></short>
+</element>
+<element name="TGenListConfig_4._TIdxCheckT">
+<short></short>
+</element>
+<element name="TGenListConfig_4.TSizeT">
+<short></short>
+</element>
+<element name="TGenListConfig_4.TInitMemT">
+<short></short>
+</element>
+<element name="TGenListConfig_4.TCapacityT">
+<short></short>
+</element>
+<element name="TGenListConfig_4.TIdxCheckT">
+<short></short>
+</element>
+
+<!-- Fixed size (only for generics expecting & wrapping this into _TC) -->
+<element name="TLazListConfigFixSize">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListConfigFixSize._TC">
+<short></short>
+</element>
+<element name="TLazListConfigFixSize._TC._T">
+<short></short>
+</element>
+<element name="TLazListConfigFixSize._TC._B">
+<short></short>
+</element>
+<element name="TLazListConfigFixSize._TC.TSizeT">
+<short></short>
+</element>
+
+<element name="TGenListConfigFixSize_3">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListConfigFixSize_3._TInitMemT">
+<short></short>
+</element>
+<element name="TGenListConfigFixSize_3._TCapacityT">
+<short></short>
+</element>
+<element name="TGenListConfigFixSize_3._TIdxCheckT">
+<short></short>
+</element>
+<element name="TGenListConfigFixSize_3.TInitMemT">
+<short></short>
+</element>
+<element name="TGenListConfigFixSize_3.TCapacityT">
+<short></short>
+</element>
+<element name="TGenListConfigFixSize_3.TIdxCheckT">
+<short></short>
+</element>
+
+<!-- Var size -->
+
+<element name="TLazListConfigVarSize">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListConfigVarSize.TSizeT">
+<short></short>
+</element>
+
+<element name="TGenListConfigVarSize_3">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListConfigVarSize_3._TInitMemT">
+<short></short>
+</element>
+<element name="TGenListConfigVarSize_3._TCapacityT">
+<short></short>
+</element>
+<element name="TGenListConfigVarSize_3._TIdxCheckT">
+<short></short>
+</element>
+<element name="TGenListConfigVarSize_3.TInitMemT">
+<short></short>
+</element>
+<element name="TGenListConfigVarSize_3.TCapacityT">
+<short></short>
+</element>
+<element name="TGenListConfigVarSize_3.TIdxCheckT">
+<short></short>
+</element>
+
+<!-- Presets -->
+<element name="TGenListConfigExp_3">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListConfigExp_3._TSizeT">
+<short></short>
+</element>
+<element name="TGenListConfigExp_3._TInitMemT">
+<short></short>
+</element>
+<element name="TGenListConfigExp_3._TIdxCheckT">
+<short></short>
+</element>
+
+<element name="TGenListConfigVarSizeExp_2">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListConfigVarSizeExp_2._TInitMemT">
+<short></short>
+</element>
+<element name="TGenListConfigVarSizeExp_2._TIdxCheckT">
+<short></short>
+</element>
+
+<element name="TGenListConfigFixSizeExp_2">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListConfigFixSizeExp_2._TInitMemT">
+<short></short>
+</element>
+<element name="TGenListConfigFixSizeExp_2._TIdxCheckT">
+<short></short>
+</element>
+
+<element name="TGenListConfig_1">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListConfig_1._TSizeT">
+<short></short>
+</element>
+
+<element name="TLazListConfigFixSize_0">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazListConfigVarSize_0">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenListConfigVarSizeNoIdx_2">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListConfigVarSizeNoIdx_2._TInitMemT">
+<short></short>
+</element>
+<element name="TGenListConfigVarSizeNoIdx_2._TCapacityT">
+<short></short>
+</element>
+
+<element name="TGenListConfigFixSizeNoIdx_2">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListConfigFixSizeNoIdx_2._TInitMemT">
+<short></short>
+</element>
+<element name="TGenListConfigFixSizeNoIdx_2._TCapacityT">
+<short></short>
+</element>
+
+<element name="TGenListClasses_CapacityFld">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListClasses_CapacityFld.TConfT">
+<short></short>
+</element>
+<element name="TGenListClasses_CapacityFld._TCapacityFieldT">
+<short></short>
+</element>
+<element name="TGenListClasses_CapacityFld.TCapacityFieldT">
+<short></short>
+</element>
+
+<!--
+  TTypeToPointerGeneric
+  Inline pointer type for specializing base classes
+-->
+
+<element name="TTypeToPointerGeneric">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TTypeToPointerGeneric.T">
+<short></short>
+</element>
+<element name="TTypeToPointerGeneric.PT">
+<short></short>
+</element>
+
+<!-- TLazShiftList variants -->
+ 
+<element name="TGenLazShiftList">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazShiftList.TPItemT">
+<short></short>
+</element>
+<element name="TGenLazShiftList._TConfT">
+<short></short>
+</element>
+
+<!-- private -->
+<element name="TGenLazShiftList.FMem"/>
+<element name="TGenLazShiftList.GetItemPointer"/>
+<element name="TGenLazShiftList.GetItemPointer.Result"/>
+<element name="TGenLazShiftList.GetItemPointer.Index"/>
+<element name="TGenLazShiftList.GetItemPointerFast"/>
+<element name="TGenLazShiftList.GetItemPointerFast.Result"/>
+<element name="TGenLazShiftList.GetItemPointerFast.Index"/>
+<element name="TGenLazShiftList.GetFirstItemPointerFast"/>
+<element name="TGenLazShiftList.GetFirstItemPointerFast.Result"/>
+<element name="TGenLazShiftList.GetItemSize"/>
+<element name="TGenLazShiftList.GetItemSize.Result"/>
+<element name="TGenLazShiftList.SetCapacity"/>
+<element name="TGenLazShiftList.SetCapacity.AValue"/>
+<element name="TGenLazShiftList.GetCapacity"/>
+<element name="TGenLazShiftList.GetCapacity.Result"/>
+<element name="TGenLazShiftList.GetCount"/>
+<element name="TGenLazShiftList.GetCount.Result"/>
+
+<!-- protected -->
+<!-- For access by subclasses, if it contains fields -->
+<element name="TGenLazShiftList.FItemSize">
+<short></short>
+</element>
+<element name="TGenLazShiftList.FCapacity">
+<short></short>
+</element>
+<element name="TGenLazShiftList.FCapacityAccessor">
+<short></short>
+</element>
+<element name="TGenLazShiftList.FInitMem">
+<short></short>
+</element>
+<element name="TGenLazShiftList.FIndexChecker">
+<short></short>
+</element>
+
+<element name="TGenLazShiftList.SetCapacityEx">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazShiftList.SetCapacityEx.Result">
+<short></short>
+</element>
+<element name="TGenLazShiftList.SetCapacityEx.AValue">
+<short></short>
+</element>
+<element name="TGenLazShiftList.SetCapacityEx.AnInsertPos">
+<short></short>
+</element>
+<element name="TGenLazShiftList.SetCapacityEx.AnInsertSize">
+<short></short>
+</element>
+
+<element name="TGenLazShiftList.ItemPointerFast">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazShiftList.ItemPointerFast.Index">
+<short></short>
+</element>
+
+<!-- public -->
+
+<element name="TGenLazShiftList.Create">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazShiftList.Destroy">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazShiftList.InsertRows">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazShiftList.InsertRows.Result">
+<short></short>
+</element>
+<element name="TGenLazShiftList.InsertRows.AnIndex">
+<short></short>
+</element>
+<element name="TGenLazShiftList.InsertRows.ACount">
+<short></short>
+</element>
+
+<element name="TGenLazShiftList.DeleteRows">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazShiftList.DeleteRows.AnIndex">
+<short></short>
+</element>
+<element name="TGenLazShiftList.DeleteRows.ACount">
+<short></short>
+</element>
+
+<element name="TGenLazShiftList.MoveRows">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazShiftList.MoveRows.AFromIndex">
+<short></short>
+</element>
+<element name="TGenLazShiftList.MoveRows.AToIndex">
+<short></short>
+</element>
+<element name="TGenLazShiftList.MoveRows.ACount">
+<short></short>
+</element>
+
+<element name="TGenLazShiftList.SwapEntries">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazShiftList.SwapEntries.AnIndex1">
+<short></short>
+</element>
+<element name="TGenLazShiftList.SwapEntries.AnIndex2">
+<short></short>
+</element>
+
+<element name="TGenLazShiftList.DebugDump">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<!-- compare data pointed to -->
+<element name="TGenLazShiftList.IndexOf">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazShiftList.IndexOf.Result">
+<short></short>
+</element>
+<element name="TGenLazShiftList.IndexOf.AnItem">
+<short></short>
+</element>
+
+<element name="TGenLazShiftList.Capacity">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazShiftList.Count">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazShiftList.ItemSize">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazShiftList.ItemPointer">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazShiftList.ItemPointer.Index">
+<short></short>
+</element>
+
+<element name="TGenLazShiftListVarSize">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazShiftListVarSize.TPItemT">
+<short></short>
+</element>
+<element name="TGenLazShiftListVarSize._TConfT">
+<short></short>
+</element>
+<!-- public -->
+<element name="TGenLazShiftListVarSize.Create">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazShiftListVarSize.Create.AnItemSize">
+<short></short>
+</element>
+
+<!-- deprecated -->
+<element name="TLazShiftBufferListObjBase">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazShiftBufferListObjBase.TPItemT">
+<short></short>
+</element>
+<element name="TLazShiftBufferListObjBase._TSizeT">
+<short></short>
+</element>
+
+<element name="TLazShiftBufferListObj">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazShiftListFixedSize">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazShiftListFixedSize.T">
+<short></short>
+</element>
+<element name="TGenLazShiftListFixedSize._TConfT">
+<short></short>
+</element>
+
+<element name="TGenLazShiftListFixedType">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazShiftListFixedType.T">
+<short></short>
+</element>
+<element name="TGenLazShiftListFixedType._TConfT">
+<short></short>
+</element>
+<!-- private -->
+<element name="TGenLazShiftListFixedType.PT"/>
+<element name="TGenLazShiftListFixedType.Get"/>
+<element name="TGenLazShiftListFixedType.Get.Result"/>
+<element name="TGenLazShiftListFixedType.Get.Index"/>
+<element name="TGenLazShiftListFixedType.Put"/>
+<element name="TGenLazShiftListFixedType.Put.Index"/>
+<element name="TGenLazShiftListFixedType.Put.AValue"/>
+<!-- public -->
+<element name="TGenLazShiftListFixedType.IndexOf">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazShiftListFixedType.IndexOf.Result">
+<short></short>
+</element>
+<element name="TGenLazShiftListFixedType.IndexOf.AnItem">
+<short></short>
+</element>
+
+<element name="TGenLazShiftListFixedType.Items">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazShiftListFixedType.Items.Index">
+<short></short>
+</element>
+
+<element name="TLazShiftBufferListObjGen">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazShiftBufferListObjGen.T">
+<short></short>
+</element>
+
+<!-- TLazRoundList variants -->
+
+<element name="TGenLazRoundList">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundList.TPItemT">
+<short></short>
+</element>
+<element name="TGenLazRoundList._TConfT">
+<short></short>
+</element>
+
+<!-- private -->
+<element name="TGenLazRoundList.GetItemPointer"/>
+<element name="TGenLazRoundList.GetItemPointer.Result"/>
+<element name="TGenLazRoundList.GetItemPointer.Index"/>
+<element name="TGenLazRoundList.GetItemPointerFast"/>
+<element name="TGenLazRoundList.GetItemPointerFast.Result"/>
+<element name="TGenLazRoundList.GetItemPointerFast.Index"/>
+<element name="TGenLazRoundList.GetItemPointerFast.ACapacity"/>
+<element name="TGenLazRoundList.GetItemSize"/>
+<element name="TGenLazRoundList.GetItemSize.Result"/>
+<element name="TGenLazRoundList.SetCapacity"/>
+<element name="TGenLazRoundList.SetCapacity.AValue"/>
+<element name="TGenLazRoundList.GetCapacity"/>
+<element name="TGenLazRoundList.GetCapacity.Result"/>
+<element name="TGenLazRoundList.GetCount"/>
+<element name="TGenLazRoundList.GetCount.Result"/>
+<element name="TGenLazRoundList.IndexOf"/>
+<element name="TGenLazRoundList.IndexOf.Result"/>
+<element name="TGenLazRoundList.IndexOf.AnItem"/>
+<element name="TGenLazRoundList.IndexOf.AFirstIdx"/>
+
+<!-- protected -->
+<!-- For access by subclasses, if it contains fields -->
+<element name="TGenLazRoundList.FItemSize">
+<short></short>
+<descr>
+May be zero size.
+</descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazRoundList.FCapacity">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazRoundList.FCapacityAccessor">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazRoundList.FInitMem">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazRoundList.FIndexChecker">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazRoundList.InternalMoveUp">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundList.InternalMoveUp.AFromEnd">
+<short></short>
+</element>
+<element name="TGenLazRoundList.InternalMoveUp.AToEnd">
+<short></short>
+</element>
+<element name="TGenLazRoundList.InternalMoveUp.AByteCnt">
+<short></short>
+</element>
+<element name="TGenLazRoundList.InternalMoveUp.AByteCap">
+<short></short>
+</element>
+
+<element name="TGenLazRoundList.InternalMoveDown">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundList.InternalMoveDown.AFrom">
+<short></short>
+</element>
+<element name="TGenLazRoundList.InternalMoveDown.ATo">
+<short></short>
+</element>
+<element name="TGenLazRoundList.InternalMoveDown.AByteCnt">
+<short></short>
+</element>
+<element name="TGenLazRoundList.InternalMoveDown.AUpperBound">
+<short></short>
+</element>
+
+<element name="TGenLazRoundList.MoveRowsUp">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundList.MoveRowsUp.AFromIndex">
+<short></short>
+</element>
+<element name="TGenLazRoundList.MoveRowsUp.AToIndex">
+<short></short>
+</element>
+<element name="TGenLazRoundList.MoveRowsUp.ACount">
+<short></short>
+</element>
+
+<element name="TGenLazRoundList.MoveRowsDown">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundList.MoveRowsDown.AFromIndex">
+<short></short>
+</element>
+<element name="TGenLazRoundList.MoveRowsDown.AToIndex">
+<short></short>
+</element>
+<element name="TGenLazRoundList.MoveRowsDown.ACount">
+<short></short>
+</element>
+
+<element name="TGenLazRoundList.SetCapacityEx">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundList.SetCapacityEx.Result">
+<short></short>
+</element>
+<element name="TGenLazRoundList.SetCapacityEx.AValue">
+<short></short>
+</element>
+<element name="TGenLazRoundList.SetCapacityEx.AnInsertPos">
+<short></short>
+</element>
+<element name="TGenLazRoundList.SetCapacityEx.AnInsertSize">
+<short></short>
+</element>
+
+<element name="TGenLazRoundList.ItemPointerFast">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundList.ItemPointerFast.Index">
+<short></short>
+</element>
+
+<!-- public -->
+
+<element name="TGenLazRoundList.Create">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazRoundList.Destroy">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazRoundList.InsertRows">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundList.InsertRows.Result">
+<short></short>
+</element>
+<element name="TGenLazRoundList.InsertRows.AnIndex">
+<short></short>
+</element>
+<element name="TGenLazRoundList.InsertRows.ACount">
+<short></short>
+</element>
+
+<element name="TGenLazRoundList.DeleteRows">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundList.DeleteRows.AnIndex">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundList.DeleteRows.ACount">
+<short></short>
+</element>
+
+<element name="TGenLazRoundList.MoveRows">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundList.MoveRows.AFromIndex">
+<short></short>
+</element>
+<element name="TGenLazRoundList.MoveRows.AToIndex">
+<short></short>
+</element>
+<element name="TGenLazRoundList.MoveRows.ACount">
+<short></short>
+</element>
+
+<element name="TGenLazRoundList.SwapEntries">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundList.SwapEntries.AnIndex1">
+<short></short>
+</element>
+<element name="TGenLazRoundList.SwapEntries.AnIndex2">
+<short></short>
+</element>
+
+<element name="TGenLazRoundList.DebugDump">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazRoundList.IndexOf">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundList.IndexOf.Result">
+<short></short>
+</element>
+<element name="TGenLazRoundList.IndexOf.AnItem">
+<short></short>
+</element>
+
+<element name="TGenLazRoundList.Capacity">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazRoundList.Count">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazRoundList.ItemSize">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazRoundList.ItemPointer">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundList.ItemPointer.Index">
+<short></short>
+</element>
+
+<element name="TGenLazRoundListVarSize">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundListVarSize.TPItemT">
+<short></short>
+</element>
+<element name="TGenLazRoundListVarSize._TConfT">
+<short></short>
+</element>
+
+<!-- public -->
+<element name="TGenLazRoundListVarSize.Create">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundListVarSize.Create.AnItemSize">
+<short></short>
+</element>
+
+<element name="TLazRoundBufferListObjBase">
+<short>Deprecated.</short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazRoundBufferListObjBase.TPItemT">
+<short></short>
+</element>
+<element name="TLazRoundBufferListObjBase._TSizeT">
+<short></short>
+</element>
+
+<element name="TLazRoundBufferListObj">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazRoundListFixedSize">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundListFixedSize.T">
+<short></short>
+</element>
+<element name="TGenLazRoundListFixedSize._TConfT">
+<short></short>
+</element>
+
+<element name="TGenLazRoundListFixedType">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundListFixedType.T">
+<short></short>
+</element>
+<element name="TGenLazRoundListFixedType._TConfT">
+<short></short>
+</element>
+
+<!-- private -->
+<element name="TGenLazRoundListFixedType.PT"/>
+<element name="TGenLazRoundListFixedType.Get"/>
+<element name="TGenLazRoundListFixedType.Get.Result"/>
+<element name="TGenLazRoundListFixedType.Get.Index"/>
+<element name="TGenLazRoundListFixedType.Put"/>
+<element name="TGenLazRoundListFixedType.Put.Index"/>
+<element name="TGenLazRoundListFixedType.Put.AValue"/>
+
+<!-- public -->
+<element name="TGenLazRoundListFixedType.IndexOf">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundListFixedType.IndexOf.Result">
+<short></short>
+</element>
+<element name="TGenLazRoundListFixedType.IndexOf.AnItem">
+<short></short>
+</element>
+
+<element name="TGenLazRoundListFixedType.Items">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazRoundListFixedType.Items.Index">
+<short></short>
+</element>
+
+<element name="TLazRoundBufferListObjGen">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazRoundBufferListObjGen.T">
+<short></short>
+</element>
+
+<!-- TLazPagedList variants -->
+
+<element name="__TLazListAspectPageSizeExpConstBase">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="__TLazListAspectPageSizeExpConstBase.Init">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="__TLazListAspectPageSizeExpConstBase.Init.APageSizeExp">
+<short></short>
+</element>
+
+<element name="TLazListAspectPageSizeExpConst">
+<short></short>
+<descr>
+Defined for FPC version 3.3.0 and higher.
+</descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectPageSizeExpConst.T">
+<short></short>
+</element>
+<element name="TLazListAspectPageSizeExpConst.FPageSizeExp">
+<short></short>
+</element>
+<element name="TLazListAspectPageSizeExpConst.FPageSizeMask">
+<short></short>
+</element>
+
+<element name="TLazListAspectPageSizeExpConst_8">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectPageSizeExpConst_8.FPageSizeExp">
+<short></short>
+</element>
+<element name="TLazListAspectPageSizeExpConst_8.FPageSizeMask">
+<short></short>
+</element>
+
+<element name="TLazListAspectPageSizeExpConst_10">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectPageSizeExpConst_10.FPageSizeExp">
+<short></short>
+</element>
+<element name="TLazListAspectPageSizeExpConst_10.FPageSizeMask">
+<short></short>
+</element>
+
+<element name="TLazListAspectPageSizeExpConst_12">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazListAspectPageSizeExpConst_12.FPageSizeExp">
+<short></short>
+</element>
+<element name="TLazListAspectPageSizeExpConst_12.FPageSizeMask">
+<short></short>
+</element>
+
+<element name="TGenListPageConfig">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListPageConfig._TPageSizeT">
+<short></short>
+</element>
+<element name="TGenListPageConfig._TPageCapacityFieldT">
+<short></short>
+</element>
+<element name="TGenListPageConfig.TPageSizeT">
+<short></short>
+</element>
+<element name="TGenListPageConfig.TPageCapacityFieldT">
+<short></short>
+</element>
+
+<element name="__Internal_LazListClassesPgConfConstCapFld">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="__Internal_LazListClassesPgConfConstCapFld.TCapacityAccessor">
+<short></short>
+</element>
+<element name="__Internal_LazListClassesPgConfConstCapFld.TCapacityAccessor.TMemHeaderT">
+<short></short>
+</element>
+<element name="__Internal_LazListClassesPgConfConstCapFld.TCapacityAccessor.TData">
+<short></short>
+</element>
+<element name="__Internal_LazListClassesPgConfConstCapFld.TCapacityAccessor.ReadCapacity">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="__Internal_LazListClassesPgConfConstCapFld.TCapacityAccessor.ReadCapacity.Result">
+<short></short>
+</element>
+<element name="__Internal_LazListClassesPgConfConstCapFld.TCapacityAccessor.ReadCapacity.AMem">
+<short></short>
+</element>
+<element name="__Internal_LazListClassesPgConfConstCapFld.TCapacityAccessor.ReadCapacitySafe">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="__Internal_LazListClassesPgConfConstCapFld.TCapacityAccessor.ReadCapacitySafe.Result">
+<short></short>
+</element>
+<element name="__Internal_LazListClassesPgConfConstCapFld.TCapacityAccessor.ReadCapacitySafe.AMem">
+<short></short>
+</element>
+<element name="__Internal_LazListClassesPgConfConstCapFld.TCapacityAccessor.WriteCapacity">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="__Internal_LazListClassesPgConfConstCapFld.TCapacityAccessor.WriteCapacity.AMem">
+<short></short>
+</element>
+<element name="__Internal_LazListClassesPgConfConstCapFld.TCapacityAccessor.WriteCapacity.AValue">
+<short></short>
+</element>
+
+<element name="TGenListPageConfigConst">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenListPageConfigConst._TPageSizeT">
+<short></short>
+</element>
+<element name="TGenListPageConfigConst.TPageSizeT">
+<short></short>
+</element>
+<element name="TGenListPageConfigConst.TPageCapacityFieldT">
+<short></short>
+</element>
+<element name="TGenListPageConfigConst.TPageCapacityFieldT.TCapacityOrdT">
+<short></short>
+</element>
+<element name="TGenListPageConfigConst.TPageCapacityFieldT.TPageSizeT">
+<short></short>
+</element>
+<element name="TGenListPageConfigConst.TPageCapacityFieldT.TCAWrap">
+<short></short>
+</element>
+<!--
+TLazFixedRoundBufferListMemBase.
+For use as page in PageList.
+-->
+
+<element name="TLazFixedRoundBufferListMemBase">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.TPItemT">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase._TSizeT">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase._TCapacityFieldT">
+<short></short>
+</element>
+
+<!-- private -->
+<element name="TLazFixedRoundBufferListMemBase.PLazFixedRoundBufferListMemBase"/>
+<element name="TLazFixedRoundBufferListMemBase.GetItemPointerMasked"/>
+<element name="TLazFixedRoundBufferListMemBase.GetItemPointerMasked.Result"/>
+<element name="TLazFixedRoundBufferListMemBase.GetItemPointerMasked.AnIndex"/>
+<element name="TLazFixedRoundBufferListMemBase.GetItemPointerMasked.AMask"/>
+<element name="TLazFixedRoundBufferListMemBase.GetItemByteOffsetMasked"/>
+<element name="TLazFixedRoundBufferListMemBase.GetItemByteOffsetMasked.Result"/>
+<element name="TLazFixedRoundBufferListMemBase.GetItemByteOffsetMasked.AnIndex"/>
+<element name="TLazFixedRoundBufferListMemBase.GetItemByteOffsetMasked.AMask"/>
+<element name="TLazFixedRoundBufferListMemBase.GetFirstItemByteOffset"/>
+<element name="TLazFixedRoundBufferListMemBase.GetFirstItemByteOffset.Result"/>
+
+<!-- protected -->
+<element name="TLazFixedRoundBufferListMemBase.Mem">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<!-- Special Methods for use with PagedList -->
+<element name="TLazFixedRoundBufferListMemBase.AdjustFirstItemOffset">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.AdjustFirstItemOffset.ACount">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.AdjustFirstItemOffset.AMask">
+<short></short>
+</element>
+
+<element name="TLazFixedRoundBufferListMemBase.InsertRowsAtStart">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.InsertRowsAtStart.ACount">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.InsertRowsAtStart.AMask">
+<short></short>
+</element>
+
+<element name="TLazFixedRoundBufferListMemBase.InsertRowsAtEnd">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.InsertRowsAtEnd.ACount">
+<short></short>
+</element>
+
+<element name="TLazFixedRoundBufferListMemBase.InsertRowsAtBoundary">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.InsertRowsAtBoundary.AnAtStart">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.InsertRowsAtBoundary.ACount">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.InsertRowsAtBoundary.AMask">
+<short></short>
+</element>
+
+<element name="TLazFixedRoundBufferListMemBase.DeleteRowsAtStart">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.DeleteRowsAtStart.ACount">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.DeleteRowsAtStart.AMask">
+<short></short>
+</element>
+
+<element name="TLazFixedRoundBufferListMemBase.DeleteRowsAtEnd">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.DeleteRowsAtEnd.ACount">
+<short></short>
+</element>
+
+<element name="TLazFixedRoundBufferListMemBase.DeleteRowsAtBoundary">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.DeleteRowsAtBoundary.AnAtStart">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.DeleteRowsAtBoundary.ACount">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.DeleteRowsAtBoundary.AMask">
+<short></short>
+</element>
+
+<element name="TLazFixedRoundBufferListMemBase.MoveRowsToOther">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.MoveRowsToOther.AFromOffset">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.MoveRowsToOther.AToOffset">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.MoveRowsToOther.ACount">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.MoveRowsToOther.ACap">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.MoveRowsToOther.AnOther">
+<short></short>
+</element>
+
+<element name="TLazFixedRoundBufferListMemBase.MoveBytesToOther">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.MoveBytesToOther.AFromByteOffset">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.MoveBytesToOther.AToByteOffset">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.MoveBytesToOther.AByteCount">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.MoveBytesToOther.AByteCap">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.MoveBytesToOther.AnOther">
+<short></short>
+</element>
+
+<element name="TLazFixedRoundBufferListMemBase.ItemPointerMasked">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.ItemPointerMasked.AnIndex">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.ItemPointerMasked.AMask">
+<short></short>
+</element>
+
+<element name="TLazFixedRoundBufferListMemBase.Create">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.Create.AItemSize">
+<short></short>
+</element>
+<element name="TLazFixedRoundBufferListMemBase.Create.ACapacity">
+<short></short>
+</element>
+
+<element name="TGenLazPagedList">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedList.TPItemT">
+<short></short>
+</element>
+<element name="TGenLazPagedList._TConfT">
+<short></short>
+</element>
+<element name="TGenLazPagedList._TPageConfT">
+<short></short>
+</element>
+
+<!-- private -->
+<element name="TGenLazPagedList.TOuter_TInitMemT"/>
+<element name="TGenLazPagedList.TOuter_TSizeT"/>
+<element name="TGenLazPagedList.TOuter_TCapacityT"/>
+<element name="TGenLazPagedList.TOuter_TPageCapacityFieldT"/>
+<element name="TGenLazPagedList.TPageType"/>
+<element name="TGenLazPagedList.PPageType"/>
+<element name="TGenLazPagedList.TPageCapacityController"/>
+<element name="TGenLazPagedList.TPageListType"/>
+<element name="TGenLazPagedList._InsertRows"/>
+<element name="TGenLazPagedList._InsertRows.AnIndex"/>
+<element name="TGenLazPagedList._InsertRows.ACount"/>
+<element name="TGenLazPagedList._InsertRows.APageSizeMask"/>
+<element name="TGenLazPagedList.FPages"/>
+<element name="TGenLazPagedList.FFirstPageEmpty"/>
+<element name="TGenLazPagedList.FCount"/>
+<element name="TGenLazPagedList.GetItemSize"/>
+<element name="TGenLazPagedList.GetItemSize.Result"/>
+<element name="TGenLazPagedList.GetPagePointer"/>
+<element name="TGenLazPagedList.GetPagePointer.Result"/>
+<element name="TGenLazPagedList.GetPagePointer.PageIndex"/>
+<element name="TGenLazPagedList.GetItemPointer"/>
+<element name="TGenLazPagedList.GetItemPointer.Result"/>
+<element name="TGenLazPagedList.GetItemPointer.Index"/>
+<element name="TGenLazPagedList.SetCapacity"/>
+<element name="TGenLazPagedList.SetCapacity.AValue"/>
+<element name="TGenLazPagedList.GetCapacity"/>
+<element name="TGenLazPagedList.GetCapacity.Result"/>
+<element name="TGenLazPagedList.GetPageCount"/>
+<element name="TGenLazPagedList.GetPageCount.Result"/>
+<element name="TGenLazPagedList.JoinPageWithNext"/>
+<element name="TGenLazPagedList.JoinPageWithNext.APageIdx"/>
+<element name="TGenLazPagedList.JoinPageWithNext.AJoinEntryIdx"/>
+<element name="TGenLazPagedList.JoinPageWithNext.AnExtraDelPages"/>
+<element name="TGenLazPagedList.SplitPageToFront"/>
+<element name="TGenLazPagedList.SplitPageToFront.ASourcePageIdx"/>
+<element name="TGenLazPagedList.SplitPageToFront.ASplitAtIdx"/>
+<element name="TGenLazPagedList.SplitPageToFront.AnExtraPages"/>
+<element name="TGenLazPagedList.SplitPageToFront.AExtraCapacityNeeded"/>
+<element name="TGenLazPagedList.SplitPageToBack"/>
+<element name="TGenLazPagedList.SplitPageToBack.ASourcePageIdx"/>
+<element name="TGenLazPagedList.SplitPageToBack.ASplitAtIdx"/>
+<element name="TGenLazPagedList.SplitPageToBack.AnExtraPages"/>
+<element name="TGenLazPagedList.SplitPageToBack.AExtraCapacityNeeded"/>
+<element name="TGenLazPagedList.SplitPage"/>
+<element name="TGenLazPagedList.SplitPage.ASourcePageIdx"/>
+<element name="TGenLazPagedList.SplitPage.ASplitAtIdx"/>
+<element name="TGenLazPagedList.SplitPage.AnExtraPages"/>
+<element name="TGenLazPagedList.SplitPage.AExtraCapacityNeeded"/>
+<element name="TGenLazPagedList._DoInitMem"/>
+<element name="TGenLazPagedList._DoInitMem.AnIndex"/>
+<element name="TGenLazPagedList._DoInitMem.ACount"/>
+<element name="TGenLazPagedList._DoInitMem._ItemSize"/>
+<element name="TGenLazPagedList._DoInitMem._PageSize"/>
+<element name="TGenLazPagedList.DoInitMem"/>
+<element name="TGenLazPagedList.DoInitMem.AnIndex"/>
+<element name="TGenLazPagedList.DoInitMem.ACount"/>
+<element name="TGenLazPagedList.DoFinalizeMem"/>
+<element name="TGenLazPagedList.DoFinalizeMem.AnIndex"/>
+<element name="TGenLazPagedList.DoFinalizeMem.ACount"/>
+<element name="TGenLazPagedList.InternalBubbleEntriesDown"/>
+<element name="TGenLazPagedList.InternalBubbleEntriesDown.ASourceStartIdx"/>
+<element name="TGenLazPagedList.InternalBubbleEntriesDown.ATargetEndIdx"/>
+<element name="TGenLazPagedList.InternalBubbleEntriesDown.AnEntryCount"/>
+<element name="TGenLazPagedList.InternalBubbleEntriesUp"/>
+<element name="TGenLazPagedList.InternalBubbleEntriesUp.ASourceStartIdx"/>
+<element name="TGenLazPagedList.InternalBubbleEntriesUp.ATargetEndIdx"/>
+<element name="TGenLazPagedList.InternalBubbleEntriesUp.AnEntryCount"/>
+<element name="TGenLazPagedList.MovePagesUp"/>
+<element name="TGenLazPagedList.MovePagesUp.ASourceStartIndex"/>
+<element name="TGenLazPagedList.MovePagesUp.ATargetStartIndex"/>
+<element name="TGenLazPagedList.MovePagesUp.ATargetEndIndex"/>
+<element name="TGenLazPagedList.MovePagesDown"/>
+<element name="TGenLazPagedList.MovePagesDown.ASourceStartIndex"/>
+<element name="TGenLazPagedList.MovePagesDown.ATargetStartIndex"/>
+<element name="TGenLazPagedList.MovePagesDown.ATargetEndIndex"/>
+<element name="TGenLazPagedList.InternalMoveRowsDown"/>
+<element name="TGenLazPagedList.InternalMoveRowsDown.AFromIndex"/>
+<element name="TGenLazPagedList.InternalMoveRowsDown.AToIndex"/>
+<element name="TGenLazPagedList.InternalMoveRowsDown.ACount"/>
+<element name="TGenLazPagedList.InternalMoveRowsUp"/>
+<element name="TGenLazPagedList.InternalMoveRowsUp.AFromIndex"/>
+<element name="TGenLazPagedList.InternalMoveRowsUp.AToIndex"/>
+<element name="TGenLazPagedList.InternalMoveRowsUp.ACount"/>
+<element name="TGenLazPagedList.InsertFilledPages"/>
+<element name="TGenLazPagedList.InsertFilledPages.AnIndex"/>
+<element name="TGenLazPagedList.InsertFilledPages.ACount"/>
+<element name="TGenLazPagedList.InsertFilledPages.AExtraCapacityNeeded"/>
+<element name="TGenLazPagedList.DeletePages"/>
+<element name="TGenLazPagedList.DeletePages.AnIndex"/>
+<element name="TGenLazPagedList.DeletePages.ACount"/>
+<element name="TGenLazPagedList.MoveRowsQuick"/>
+<element name="TGenLazPagedList.MoveRowsQuick.AFromIndex"/>
+<element name="TGenLazPagedList.MoveRowsQuick.AToIndex"/>
+<element name="TGenLazPagedList.MoveRowsQuick.ACount"/>
+
+
+<!-- protected -->
+<element name="TGenLazPagedList.FItemSize">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedList.FPageSize">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedList.FInitMem">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedList.FIndexChecker">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedList.FCapacity">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedList.PagePointer">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedList.PagePointer.PageIndex">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<!-- public -->
+<element name="TGenLazPagedList.Create">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedList.Create.APageSizeExp">
+<short></short>
+</element>
+
+<element name="TGenLazPagedList.Destroy">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazPagedList.InsertRows">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedList.InsertRows.AnIndex">
+<short></short>
+</element>
+<element name="TGenLazPagedList.InsertRows.ACount">
+<short></short>
+</element>
+
+<element name="TGenLazPagedList.DeleteRows">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedList.DeleteRows.AnIndex">
+<short></short>
+</element>
+<element name="TGenLazPagedList.DeleteRows.ACount">
+<short></short>
+</element>
+
+<element name="TGenLazPagedList.MoveRows">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedList.MoveRows.AFromIndex">
+<short></short>
+</element>
+<element name="TGenLazPagedList.MoveRows.AToIndex">
+<short></short>
+</element>
+<element name="TGenLazPagedList.MoveRows.ACount">
+<short></short>
+</element>
+
+<element name="TGenLazPagedList.DebugDump">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazPagedList.IndexOf">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedList.IndexOf.Result">
+<short></short>
+</element>
+<element name="TGenLazPagedList.IndexOf.AnItem">
+<short></short>
+</element>
+
+<element name="TGenLazPagedList.Capacity">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazPagedList.Count">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazPagedList.PageCount">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazPagedList.ItemPointer">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedList.ItemPointer.Index">
+<short></short>
+</element>
+
+<element name="TGenLazPagedList.GrowProc">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazPagedList.ShrinkProc">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazPagedList.ItemSize">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazPagedListVarSize">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedListVarSize.TPItemT">
+<short></short>
+</element>
+<element name="TGenLazPagedListVarSize._TConfT">
+<short></short>
+</element>
+<element name="TGenLazPagedListVarSize._TPageConfT">
+<short></short>
+</element>
+
+<element name="TGenLazPagedListVarSize.Create">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedListVarSize.Create.AnItemSize">
+<short></short>
+</element>
+<element name="TGenLazPagedListVarSize.Create.APageSizeExp">
+<short></short>
+</element>
+
+<element name="TLazPagedListObjBase">
+<short>Deprecated.</short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazPagedListObj">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TGenLazPagedListFixedSize">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedListFixedSize.T">
+<short></short>
+</element>
+<element name="TGenLazPagedListFixedSize._TConfT">
+<short></short>
+</element>
+<element name="TGenLazPagedListFixedSize._TPageConfT">
+<short></short>
+</element>
+
+
+<element name="TGenLazPagedListFixedType">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedListFixedType.T">
+<short></short>
+</element>
+<element name="TGenLazPagedListFixedType._TConfT">
+<short></short>
+</element>
+<element name="TGenLazPagedListFixedType._TPageConfT">
+<short></short>
+</element>
+
+<!-- private -->
+<element name="TGenLazPagedListFixedType.PT"/>
+<element name="TGenLazPagedListFixedType.Get"/>
+<element name="TGenLazPagedListFixedType.Get.Result"/>
+<element name="TGenLazPagedListFixedType.Get.Index"/>
+<element name="TGenLazPagedListFixedType.Put"/>
+<element name="TGenLazPagedListFixedType.Put.Index"/>
+<element name="TGenLazPagedListFixedType.Put.AValue"/>
+
+<!-- public -->
+<element name="TGenLazPagedListFixedType.IndexOf">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedListFixedType.IndexOf.Result">
+<short></short>
+</element>
+<element name="TGenLazPagedListFixedType.IndexOf.AnItem">
+<short></short>
+</element>
+
+<element name="TGenLazPagedListFixedType.Items">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TGenLazPagedListFixedType.Items.Index">
+<short></short>
+</element>
+
+<element name="TLazShiftList">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<!-- private -->
+<element name="TLazShiftList.FListMem"/>
+<element name="TLazShiftList.GetCapacity"/>
+<element name="TLazShiftList.GetCapacity.Result"/>
+<element name="TLazShiftList.GetCount"/>
+<element name="TLazShiftList.GetCount.Result"/>
+<element name="TLazShiftList.GetItemPointer"/>
+<element name="TLazShiftList.GetItemPointer.Result"/>
+<element name="TLazShiftList.GetItemPointer.Index"/>
+<element name="TLazShiftList.SetCapacity"/>
+<element name="TLazShiftList.SetCapacity.AValue"/>
+<element name="TLazShiftList.SetCount"/>
+<element name="TLazShiftList.SetCount.AValue"/>
+
+<!-- public -->
+<element name="TLazShiftList.Create">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazShiftList.Create.AnItemSize">
+<short></short>
+</element>
+
+<element name="TLazShiftList.Destroy">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazShiftList.Add">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazShiftList.Add.Result">
+<short></short>
+</element>
+<element name="TLazShiftList.Add.ItemPointer">
+<short></short>
+</element>
+
+<element name="TLazShiftList.Clear">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazShiftList.Delete">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazShiftList.Delete.Index">
+<short></short>
+</element>
+
+<element name="TLazShiftList.Insert">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazShiftList.Insert.Index">
+<short></short>
+</element>
+<element name="TLazShiftList.Insert.ItemPointer">
+<short></short>
+</element>
+
+<element name="TLazShiftList.Capacity">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazShiftList.Count">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazShiftList.ItemPointer">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazShiftList.ItemPointer.Index">
+<short></short>
+</element>
+
+<element name="TLazShiftBufferListGen">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazShiftBufferListGen.T">
+<short></short>
+</element>
+
+<!-- private -->
+<element name="TLazShiftBufferListGen.TListMem"/>
+<element name="TLazShiftBufferListGen.PT"/>
+<element name="TLazShiftBufferListGen.FListMem"/>
+<element name="TLazShiftBufferListGen.Get"/>
+<element name="TLazShiftBufferListGen.Get.Result"/>
+<element name="TLazShiftBufferListGen.Get.Index"/>
+<element name="TLazShiftBufferListGen.GetCapacity"/>
+<element name="TLazShiftBufferListGen.GetCapacity.Result"/>
+<element name="TLazShiftBufferListGen.GetCount"/>
+<element name="TLazShiftBufferListGen.GetCount.Result"/>
+<element name="TLazShiftBufferListGen.GetItemPointer"/>
+<element name="TLazShiftBufferListGen.GetItemPointer.Result"/>
+<element name="TLazShiftBufferListGen.GetItemPointer.Index"/>
+<element name="TLazShiftBufferListGen.Put"/>
+<element name="TLazShiftBufferListGen.Put.Index"/>
+<element name="TLazShiftBufferListGen.Put.AValue"/>
+<element name="TLazShiftBufferListGen.SetCapacity"/>
+<element name="TLazShiftBufferListGen.SetCapacity.AValue"/>
+<element name="TLazShiftBufferListGen.SetCount"/>
+<element name="TLazShiftBufferListGen.SetCount.AValue"/>
+
+<!-- public -->
+<element name="TLazShiftBufferListGen.Create">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazShiftBufferListGen.Destroy">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazShiftBufferListGen.Add">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazShiftBufferListGen.Add.Result">
+<short></short>
+</element>
+<element name="TLazShiftBufferListGen.Add.Item">
+<short></short>
+</element>
+
+<element name="TLazShiftBufferListGen.Clear">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazShiftBufferListGen.Delete">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazShiftBufferListGen.Delete.Index">
+<short></short>
+</element>
+
+<element name="TLazShiftBufferListGen.IndexOf">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazShiftBufferListGen.IndexOf.Result">
+<short></short>
+</element>
+<element name="TLazShiftBufferListGen.IndexOf.Item">
+<short></short>
+</element>
+
+<element name="TLazShiftBufferListGen.Insert">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazShiftBufferListGen.Insert.Index">
+<short></short>
+</element>
+<element name="TLazShiftBufferListGen.Insert.Item">
+<short></short>
+</element>
+
+<element name="TLazShiftBufferListGen.Remove">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazShiftBufferListGen.Remove.Result">
+<short></short>
+</element>
+<element name="TLazShiftBufferListGen.Remove.Item">
+<short></short>
+</element>
+
+<element name="TLazShiftBufferListGen.Capacity">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazShiftBufferListGen.Count">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+
+<element name="TLazShiftBufferListGen.ItemPointer">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazShiftBufferListGen.ItemPointer.Index">
+<short></short>
+</element>
+
+<element name="TLazShiftBufferListGen.Items">
+<short></short>
+<descr></descr>
+<seealso></seealso>
+</element>
+<element name="TLazShiftBufferListGen.Items.Index">
+<short></short>
+</element>
+
+</module>
+<!-- LazListClasses -->
+</package>
+</fpdoc-descriptions>

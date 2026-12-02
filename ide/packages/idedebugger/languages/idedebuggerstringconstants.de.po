@@ -1,0 +1,2397 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Karl-Michael Schindler <tonne1.schindler@web.de>\n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Poedit-SourceCharset: utf-8\n"
+"X-Generator: Poedit 3.9\n"
+
+#: idedebuggerstringconstants.arrnavautohide
+msgid "Hide automatically"
+msgstr "Automatisch verstecken"
+
+#: idedebuggerstringconstants.arrnavenforcebounds
+msgctxt "idedebuggerstringconstants.arrnavenforcebounds"
+msgid "Enforce bounds"
+msgstr "Grenzen durchsetzen"
+
+#: idedebuggerstringconstants.breakviewheaderaddgroup
+msgid "- Add new group -"
+msgstr "- Neue Gruppe hinzufügen -"
+
+#: idedebuggerstringconstants.breakviewheadernogroup
+msgid "No group"
+msgstr "Keine Gruppe"
+
+#: idedebuggerstringconstants.brkhandleignorebreakpoints
+msgid "Handle/Ignore breakpoints"
+msgstr "Haltepunkte verarbeiten/ignorieren"
+
+#: idedebuggerstringconstants.brkhandleignoreexceptions
+msgid "Handle/Ignore exceptions"
+msgstr "Exceptions verarbeiten/ignorieren"
+
+#: idedebuggerstringconstants.brkshowbreakpointsandwatchpo
+msgid "Show breakpoints and watchpoints"
+msgstr "Halte- und Überwachungspunkte anzeigen"
+
+#: idedebuggerstringconstants.brkshowbreakwatchpointsandex
+msgid "Show break/watchpoints and exception-filter"
+msgstr "Halte-, Überwachungspunkte und Exception-Filter anzeigen"
+
+#: idedebuggerstringconstants.brkshowexceptionfilter
+msgid "Show exception-filter"
+msgstr "Exception-Filter anzeigen"
+
+#: idedebuggerstringconstants.dbgasmwindowlinktarget
+msgid "Link target line"
+msgstr "Ziel-Linken-Zeile"
+
+#: idedebuggerstringconstants.dbgasmwindowsourcefunc
+msgid "Function name"
+msgstr "Funktionsname"
+
+#: idedebuggerstringconstants.dbgasmwindowsourceline
+msgid "Source line"
+msgstr "Quellcodezeile"
+
+#: idedebuggerstringconstants.dbgbreakgroupdlgcaption
+msgctxt "lazarusidestrconsts.dbgbreakgroupdlgcaption"
+msgid "Select Groups"
+msgstr "Gruppen auswählen"
+
+#: idedebuggerstringconstants.dbgbreakgroupdlgheaderdisable
+msgid "Select groups to disable when breakpoint is hit"
+msgstr "Gruppen auswählen zum Deaktivieren bei Haltepunkt"
+
+#: idedebuggerstringconstants.dbgbreakgroupdlgheaderenable
+msgid "Select groups to enable when breakpoint is hit"
+msgstr "Gruppen auswählen zum Aktivieren bei Haltepunkt"
+
+#: idedebuggerstringconstants.dbgbreakpropertygroupnotfound
+#, object-pascal-format
+msgid "Some groups in the Enable/Disable list do not exist.%0:sCreate them?%0:s%0:s%1:s"
+msgstr "Einige Gruppen in der Aktivierungsliste existieren nicht.%0:sErzeugen?%0:s%0:s%1:s"
+
+#: idedebuggerstringconstants.dbgconvertordinaltoname
+msgid "Conversion of ordinal to name"
+msgstr "Konvertierung von Ordinal nach Name"
+
+#: idedebuggerstringconstants.dbgdonotshowthismessageagain
+msgid "Do not ask again"
+msgstr "Nicht noch einmal fragen"
+
+#: idedebuggerstringconstants.dbgoptexclrtfilenameequals
+msgid "Filename (equals)"
+msgstr "Dateiname (ist)"
+
+#: idedebuggerstringconstants.dbgoptexclrtfunctionequals
+msgid "Function (equals)"
+msgstr "Funktion (ist)"
+
+#: idedebuggerstringconstants.dbgoptexclrtfunctionregex
+msgid "Function (regex)"
+msgstr "Funktion (regex)"
+
+#: idedebuggerstringconstants.dbgoptexclrtmatchfunctionname
+msgid "Match function name:"
+msgstr "Funktionsname anpassen:"
+
+#: idedebuggerstringconstants.dbgoptexclrtmatchpathorfile
+msgid "Match path or file:"
+msgstr "Pfad oder Datei anpassen:"
+
+#: idedebuggerstringconstants.dbgoptexclrtnewsteppingexclusion
+msgid "New stepping exclusion"
+msgstr "Neuer Ausschluss von Schritten"
+
+#: idedebuggerstringconstants.dbgoptexclrtpathfileregex
+msgid "Path/File (regex)"
+msgstr "Pfad/Datei (regex)"
+
+#: idedebuggerstringconstants.dbgoptexclrtsomebackendsmaycomparecas
+msgid "Some backends may compare case-sensitive. Regex may be limited, if supported."
+msgstr "Einige Backends vergleichen möglicherweise case-sensitiv. Regex kann begrenzt sein, wenn unterstützt."
+
+#: idedebuggerstringconstants.dbgoptexclrtsomebackendsmayonlysuppor
+msgid "Some backends may only support function name (equal) checks."
+msgstr "Einige Backends überprüfen möglicherweise nur, ob Funktionsnamen gleich sind."
+
+#: idedebuggerstringconstants.dbgoptexclrtsteppingexclusions
+msgid "Stepping exclusions"
+msgstr "Ausschlüsse von Schritten"
+
+#: idedebuggerstringconstants.dbgoptexclrtstorestepexclusionsinsess
+msgid "Store step-exclusions in session"
+msgstr "Ausschlüsse von Schritten in Sitzung speichern"
+
+#: idedebuggerstringconstants.dbgoptexclrtthisonlyaffectsthelistofe
+msgid "This only affects the list of exclusions below. The settings which list to use are always stored in the session."
+msgstr "Betrifft nur die Liste von Ausschlüssen unten. Welche Liste benutzt wird, wird immer mit der Sitzung gespeichert."
+
+#: idedebuggerstringconstants.dbgoptexclrtusetheidegloballistofexcl
+msgid "Use the IDE global list of exclusions"
+msgstr "Globale Liste der IDE von Ausschlüssen benutzen"
+
+#: idedebuggerstringconstants.dbgoptexclrtusetheprojectlistofexclus
+msgid "Use the project list of exclusions"
+msgstr "Liste von Ausschlüssen des Projekts benutzen"
+
+#: idedebuggerstringconstants.dbgoptfrmchooseformatter
+msgid "Choose formatter"
+msgstr "Formatierer auswählen"
+
+#: idedebuggerstringconstants.dbgoptfrmformatterclass
+msgid "Formatter class:"
+msgstr "Formatierer-Klasse:"
+
+#: idedebuggerstringconstants.dbgoptfrmname
+msgid "Name:"
+msgstr "Name:"
+
+#: idedebuggerstringconstants.dbgoptfrmpleasechoosetheformattert
+msgid "Please choose the formatter to add."
+msgstr "Wähle den Formatierer aus, der hinzu gefügt wird."
+
+#: idedebuggerstringconstants.dbgvaluedisabled
+msgctxt "idedebuggerstringconstants.dbgvaluedisabled"
+msgid "Disabled"
+msgstr "Deaktiviert"
+
+#: idedebuggerstringconstants.dbgvalueerror
+#, object-pascal-format
+msgid "Error: %s"
+msgstr "Fehler: %s"
+
+#: idedebuggerstringconstants.dbgvalueevaluating
+msgctxt "idedebuggerstringconstants.dbgvalueevaluating"
+msgid "Evaluating"
+msgstr "Auswerten"
+
+#: idedebuggerstringconstants.dbgvalueinvalid
+msgid "Invalid"
+msgstr "Ungültig"
+
+#: idedebuggerstringconstants.dbgvaluenotevaluated
+msgid "Not evaluated"
+msgstr "Nicht ausgewertet"
+
+#: idedebuggerstringconstants.dbgvalueunavailable
+msgid "Unavailable"
+msgstr "Nicht verfügbar"
+
+#: idedebuggerstringconstants.dbgwatchcolorautoopenconsolewindowlinu
+msgid "Auto open console Window (Linux):"
+msgstr "Konsolenfenster (Linux) automatisch öffnen:"
+
+#: idedebuggerstringconstants.dbgwatchcolordisabled
+msgctxt "idedebuggerstringconstants.dbgwatchcolordisabled"
+msgid "Disabled"
+msgstr "Deaktiviert"
+
+#: idedebuggerstringconstants.dbgwatchcolorellipsis
+msgid "Ellipsis"
+msgstr "Ellipse"
+
+#: idedebuggerstringconstants.dbgwatchcolorerror
+msgctxt "idedebuggerstringconstants.dbgwatchcolorerror"
+msgid "Error"
+msgstr "Fehler"
+
+#: idedebuggerstringconstants.dbgwatchcolorevaluating
+msgctxt "idedebuggerstringconstants.dbgwatchcolorevaluating"
+msgid "Evaluating"
+msgstr "Auswerten"
+
+#: idedebuggerstringconstants.dbgwatchcolornever
+msgctxt "idedebuggerstringconstants.dbgwatchcolornever"
+msgid "Never"
+msgstr "Niemals"
+
+#: idedebuggerstringconstants.dbgwatchcoloronoutputalways
+msgid "On output (always)"
+msgstr "Bei der Ausgabe (immer)"
+
+#: idedebuggerstringconstants.dbgwatchcoloronoutputonceperdebugsessi
+msgid "On output (once per debug session)"
+msgstr "Bei der Ausgabe (einmal pro Debug-Sitzung)"
+
+#: idedebuggerstringconstants.dbgwatchcolors
+msgid "Watches/Locals"
+msgstr "Überwachte/Lokale Variablen"
+
+#: idedebuggerstringconstants.dbgwatchcolorshadowlast
+msgid "From previous pause"
+msgstr "Von voriger Pause"
+
+#: idedebuggerstringconstants.dbgwatchcolorunknown
+msgid "Unknown"
+msgstr "Unbekannt"
+
+#: idedebuggerstringconstants.dbgwatchfoundstackframe
+msgid "Stack frame (found)"
+msgstr "Stack Frame (gefunden)"
+
+#: idedebuggerstringconstants.dispformatarrayhidelenifless
+msgctxt "idedebuggerstringconstants.dispformatarrayhidelenifless"
+msgid "Max len"
+msgstr "Maximale Länge"
+
+#: idedebuggerstringconstants.dispformatarrayhidelenkeepdepth
+msgid "Min nested"
+msgstr "Minimal eingebettet"
+
+#: idedebuggerstringconstants.dispformatarrayhidelenthreseach
+msgctxt "idedebuggerstringconstants.dispformatarrayhidelenthreseach"
+msgid "Max sub-values"
+msgstr "Maximale Unter-Werte"
+
+#: idedebuggerstringconstants.dispformatarrayhidelenthresfulllen
+msgctxt "idedebuggerstringconstants.dispformatarrayhidelenthresfulllen"
+msgid "Max text len"
+msgstr "Maximale Textlänge"
+
+#: idedebuggerstringconstants.dispformatarrayhidelentoggle
+msgid "Hide \"Len\", if ..."
+msgstr "Verstecke \"Länge\", wenn ..."
+
+#: idedebuggerstringconstants.dispformatarraynavautohide
+msgid "Auto-hide"
+msgstr "Automatisch verstecken"
+
+#: idedebuggerstringconstants.dispformatarraynavenforcebounds
+msgctxt "idedebuggerstringconstants.dispformatarraynavenforcebounds"
+msgid "Enforce bounds"
+msgstr "Grenzen durchsetzen"
+
+#: idedebuggerstringconstants.dispformatarraynavpagesize
+msgid "Page-size"
+msgstr "Seitenlänge"
+
+#: idedebuggerstringconstants.dispformatbasebin
+msgctxt "idedebuggerstringconstants.dispformatbasebin"
+msgid "Binary"
+msgstr "Binär"
+
+#: idedebuggerstringconstants.dispformatbasechar
+msgctxt "idedebuggerstringconstants.dispformatbasechar"
+msgid "Char"
+msgstr "Zeichen"
+
+#: idedebuggerstringconstants.dispformatbasedecimal
+msgctxt "idedebuggerstringconstants.dispformatbasedecimal"
+msgid "Decimal"
+msgstr "Dezimal"
+
+#: idedebuggerstringconstants.dispformatbasehex
+msgctxt "idedebuggerstringconstants.dispformatbasehex"
+msgid "Hex"
+msgstr "Hex"
+
+#: idedebuggerstringconstants.dispformatbaseoct
+msgid "Oct"
+msgstr "Oct"
+
+#: idedebuggerstringconstants.dispformatboolname
+msgctxt "idedebuggerstringconstants.dispformatboolname"
+msgid "Name"
+msgstr "Name"
+
+#: idedebuggerstringconstants.dispformatboolnameandord
+msgctxt "idedebuggerstringconstants.dispformatboolnameandord"
+msgid "Both"
+msgstr "Beide"
+
+#: idedebuggerstringconstants.dispformatboolord
+msgctxt "idedebuggerstringconstants.dispformatboolord"
+msgid "Ordinal"
+msgstr "Ordinal"
+
+#: idedebuggerstringconstants.dispformatcategorydata
+msgctxt "idedebuggerstringconstants.dispformatcategorydata"
+msgid "Value"
+msgstr "Wert"
+
+#: idedebuggerstringconstants.dispformatcategorymemdump
+msgid "Memory dump"
+msgstr "Speicher-Dump"
+
+#: idedebuggerstringconstants.dispformatcharletter
+msgid "Letter"
+msgstr "Buchstabe"
+
+#: idedebuggerstringconstants.dispformatcharletterandord
+msgctxt "idedebuggerstringconstants.dispformatcharletterandord"
+msgid "Both"
+msgstr "Beide"
+
+#: idedebuggerstringconstants.dispformatcharord
+msgctxt "idedebuggerstringconstants.dispformatcharord"
+msgid "Ordinal"
+msgstr "Ordinal"
+
+#: idedebuggerstringconstants.dispformatdlgaddrprefix
+msgid "Address marker"
+msgstr "Adresskennzeichnung"
+
+#: idedebuggerstringconstants.dispformatdlgarraycombine
+msgid "Combine lengths"
+msgstr "Längen kombinieren"
+
+#: idedebuggerstringconstants.dispformatdlgarraycombineall
+msgid "Always"
+msgstr "Immer"
+
+#: idedebuggerstringconstants.dispformatdlgarraycombinedyn
+msgid "Dynamic"
+msgstr "Dynamisch"
+
+#: idedebuggerstringconstants.dispformatdlgarraycombinenone
+msgctxt "idedebuggerstringconstants.dispformatdlgarraycombinenone"
+msgid "Never"
+msgstr "Niemals"
+
+#: idedebuggerstringconstants.dispformatdlgarraycombinestat
+msgid "Static"
+msgstr "Statisch"
+
+#: idedebuggerstringconstants.dispformatdlgarraylen
+msgid "Array len"
+msgstr "Arraylänge"
+
+#: idedebuggerstringconstants.dispformatdlgarraymaxnest
+msgid "Nested"
+msgstr "Eingebettet"
+
+#: idedebuggerstringconstants.dispformatdlgarraynav
+msgid "Array navigation"
+msgstr "Array-Navigation"
+
+#: idedebuggerstringconstants.dispformatdlgarrayshowprefix
+msgid "Show len"
+msgstr "Länge anzeigen"
+
+#: idedebuggerstringconstants.dispformatdlgarrayshowprefixembedded
+msgid "Include embedded"
+msgstr "Einschließlich embedded"
+
+#: idedebuggerstringconstants.dispformatdlgbtnadrformat
+msgid "Address"
+msgstr "Adresse"
+
+#: idedebuggerstringconstants.dispformatdlgbtnadrformatdata
+msgid "Data-address"
+msgstr "Datenadresse"
+
+#: idedebuggerstringconstants.dispformatdlgbtnall
+msgid "All"
+msgstr "Alle"
+
+#: idedebuggerstringconstants.dispformatdlgbtnarray
+msgid "Array"
+msgstr "Array"
+
+#: idedebuggerstringconstants.dispformatdlgbtnbool
+msgid "Boolean"
+msgstr "Boolesch"
+
+#: idedebuggerstringconstants.dispformatdlgbtnchar
+msgctxt "idedebuggerstringconstants.dispformatdlgbtnchar"
+msgid "Char"
+msgstr "Zeichen"
+
+#: idedebuggerstringconstants.dispformatdlgbtncurrent
+msgctxt "idedebuggerstringconstants.dispformatdlgbtncurrent"
+msgid "Current"
+msgstr "Aktuell"
+
+#: idedebuggerstringconstants.dispformatdlgbtnenum
+msgctxt "idedebuggerstringconstants.dispformatdlgbtnenum"
+msgid "Enum"
+msgstr "Aufzählung"
+
+#: idedebuggerstringconstants.dispformatdlgbtnenumval
+msgid "Enum (Identifier)"
+msgstr "Aufzählung (Bezeichner)"
+
+#: idedebuggerstringconstants.dispformatdlgbtnfloat
+msgctxt "idedebuggerstringconstants.dispformatdlgbtnfloat"
+msgid "Float"
+msgstr "Gleitkommazahl"
+
+#: idedebuggerstringconstants.dispformatdlgbtnnum2visible
+msgid "Show value in a second format"
+msgstr "Wert im zweiten Format anzeigen"
+
+#: idedebuggerstringconstants.dispformatdlgbtnnumber
+msgid "Number"
+msgstr "Zahl"
+
+#: idedebuggerstringconstants.dispformatdlgbtnnumber2
+msgid "Number (2nd)"
+msgstr "Zahl (2.)"
+
+#: idedebuggerstringconstants.dispformatdlgbtnoptions
+msgid "Options"
+msgstr "Optionen"
+
+#: idedebuggerstringconstants.dispformatdlgbtnpointer
+msgctxt "idedebuggerstringconstants.dispformatdlgbtnpointer"
+msgid "Pointer"
+msgstr "Pointer"
+
+#: idedebuggerstringconstants.dispformatdlgbtnstruct
+msgid "Structure"
+msgstr "Struktur"
+
+#: idedebuggerstringconstants.dispformatdlgcaptionaddress
+msgid "(Address)"
+msgstr "(Adresse)"
+
+#: idedebuggerstringconstants.dispformatdlgcaptionderef
+msgid "(Deref)"
+msgstr "(Deref)"
+
+#: idedebuggerstringconstants.dispformatdlgcaptionnumber
+msgid "(Number)"
+msgstr "(Zahl)"
+
+#: idedebuggerstringconstants.dispformatdlgcaptionshowchar
+msgid "(Show Char)"
+msgstr "(Zeichen anzeigen)"
+
+#: idedebuggerstringconstants.dispformatdlgcaptionsign
+msgid "(Sign)"
+msgstr "(Vorzeichen)"
+
+#: idedebuggerstringconstants.dispformatdlgcaptiontyped
+msgid "(Typed)"
+msgstr "(Typisiert)"
+
+#: idedebuggerstringconstants.dispformatdlgindent
+msgctxt "idedebuggerstringconstants.dispformatdlgindent"
+msgid "Multiline"
+msgstr "Mehrzeilig"
+
+#: idedebuggerstringconstants.dispformatdlgnumprefix
+msgid "Number marker"
+msgstr "Zahlenkennzeichnung"
+
+#: idedebuggerstringconstants.dispformatenumname
+msgctxt "idedebuggerstringconstants.dispformatenumname"
+msgid "Name"
+msgstr "Name"
+
+#: idedebuggerstringconstants.dispformatenumnameandord
+msgctxt "idedebuggerstringconstants.dispformatenumnameandord"
+msgid "Both"
+msgstr "Beide"
+
+#: idedebuggerstringconstants.dispformatenumord
+msgctxt "idedebuggerstringconstants.dispformatenumord"
+msgid "Ordinal"
+msgstr "Ordinal"
+
+#: idedebuggerstringconstants.dispformatfloatpoint
+msgctxt "idedebuggerstringconstants.dispformatfloatpoint"
+msgid "Decimal"
+msgstr "Dezimal"
+
+#: idedebuggerstringconstants.dispformatfloatscientific
+msgid "Exponent"
+msgstr "Exponent"
+
+#: idedebuggerstringconstants.dispformatforcesinglelinearraylen
+msgctxt "idedebuggerstringconstants.dispformatforcesinglelinearraylen"
+msgid "Max len"
+msgstr "Maximale Länge"
+
+#: idedebuggerstringconstants.dispformatforcesinglelinedepth
+msgid "Max sub-levels"
+msgstr "Maximale Unterebenen"
+
+#: idedebuggerstringconstants.dispformatforcesinglelinedigitsany
+msgid "Any"
+msgstr "Jede"
+
+#: idedebuggerstringconstants.dispformatforcesinglelineeach
+msgctxt "idedebuggerstringconstants.dispformatforcesinglelineeach"
+msgid "Max sub-values"
+msgstr "Maximale Unter-Werte"
+
+#: idedebuggerstringconstants.dispformatforcesinglelinelen
+msgctxt "idedebuggerstringconstants.dispformatforcesinglelinelen"
+msgid "Max text len"
+msgstr "Maximale Textlänge"
+
+#: idedebuggerstringconstants.dispformatforcesinglelinestructfld
+msgid "Max fields"
+msgstr "Maximale Felder"
+
+#: idedebuggerstringconstants.dispformatforcesinglelinetoggle
+msgid "Keep singleline, if ..."
+msgstr "Einzeilig halten, wenn ..."
+
+#: idedebuggerstringconstants.dispformatgroupaddress
+msgctxt "idedebuggerstringconstants.dispformatgroupaddress"
+msgid "Pointer (Addr)"
+msgstr "Pointer (Adresse)"
+
+#: idedebuggerstringconstants.dispformatgroupbase
+msgid "Number base"
+msgstr "Zahlenbasis"
+
+#: idedebuggerstringconstants.dispformatgroupbool
+msgid "Bool"
+msgstr "Boolesch"
+
+#: idedebuggerstringconstants.dispformatgroupcategory
+msgid "Display type"
+msgstr "Anzeigetyp"
+
+#: idedebuggerstringconstants.dispformatgroupchar
+msgctxt "idedebuggerstringconstants.dispformatgroupchar"
+msgid "Char"
+msgstr "Zeichen"
+
+#: idedebuggerstringconstants.dispformatgroupenum
+msgctxt "idedebuggerstringconstants.dispformatgroupenum"
+msgid "Enum"
+msgstr "Aufzählung"
+
+#: idedebuggerstringconstants.dispformatgroupfloat
+msgctxt "idedebuggerstringconstants.dispformatgroupfloat"
+msgid "Float"
+msgstr "Gleitkommazahl"
+
+#: idedebuggerstringconstants.dispformatgrouppointerderef
+msgid "Deref Pointer"
+msgstr "Deref Pointer"
+
+#: idedebuggerstringconstants.dispformatgroupsign
+msgid "Number sign"
+msgstr "Vorzeichen"
+
+#: idedebuggerstringconstants.dispformatgroupstruct
+msgid "Structures"
+msgstr "Strukturen"
+
+#: idedebuggerstringconstants.dispformatgroupstructaddress
+msgid "Structures (Addr)"
+msgstr "Strukturen (Adressen)"
+
+#: idedebuggerstringconstants.dispformatindentmaxwrap
+msgid "Max multiline level"
+msgstr "Maximale Mehrzeilen"
+
+#: idedebuggerstringconstants.dispformatnoleadzero
+msgid "Hide leading zeros"
+msgstr "Führende Nullen verstecken"
+
+#: idedebuggerstringconstants.dispformatnumdigits
+msgid "Digits"
+msgstr "Ziffern"
+
+#: idedebuggerstringconstants.dispformatnumdigitsfull
+msgctxt "idedebuggerstringconstants.dispformatnumdigitsfull"
+msgid "Full"
+msgstr "Voll"
+
+#: idedebuggerstringconstants.dispformatnumseperator
+msgid "Separator (1000)"
+msgstr "Trenner (1000)"
+
+#: idedebuggerstringconstants.dispformatnumsepgroup
+msgctxt "idedebuggerstringconstants.dispformatnumsepgroup"
+msgid "Group"
+msgstr "Gruppe"
+
+#: idedebuggerstringconstants.dispformatnumsepgroupbyte
+msgctxt "idedebuggerstringconstants.dispformatnumsepgroupbyte"
+msgid "Byte"
+msgstr "Byte"
+
+#: idedebuggerstringconstants.dispformatnumsepgrouplong
+msgid "DWord"
+msgstr "DWORD"
+
+#: idedebuggerstringconstants.dispformatnumsepgroupnone
+msgctxt "idedebuggerstringconstants.dispformatnumsepgroupnone"
+msgid "Off"
+msgstr "Aus"
+
+#: idedebuggerstringconstants.dispformatnumsepgroupword
+msgid "Word"
+msgstr "Word"
+
+#: idedebuggerstringconstants.dispformatoptchangingdescrall
+msgctxt "idedebuggerstringconstants.dispformatoptchangingdescrall"
+msgid "Setting fallback options for all windows."
+msgstr "Rückfalloption für alle Fenster setzen."
+
+#: idedebuggerstringconstants.dispformatoptchangingdescrpreset
+msgid "Presets that can be applied to individual watches/locals."
+msgstr "Vorgaben für die Anwendung auf individuelle überwachte/lokale Variablen."
+
+#: idedebuggerstringconstants.dispformatoptchangingdescrsome
+msgctxt "idedebuggerstringconstants.dispformatoptchangingdescrsome"
+msgid "Setting fallback options for selected windows."
+msgstr "Rückfalloption für ausgewählte Fenster setzen."
+
+#: idedebuggerstringconstants.dispformatoptprojecttext
+msgid "General and specific project settings will be used first. Only if none of them sets a default, then the IDE-wide settings will be used."
+msgstr "Allgemeine und spezifische Projekt-Einstellungen werden zuerst benutzt. Nur wenn dies nicht der Fall ist, werden IDE-weite Einstellungen verwendet."
+
+#: idedebuggerstringconstants.dispformatpointeraddressplain
+msgctxt "idedebuggerstringconstants.dispformatpointeraddressplain"
+msgid "Plain address"
+msgstr "Einfache Adresse"
+
+#: idedebuggerstringconstants.dispformatpointeraddresstyped
+msgctxt "idedebuggerstringconstants.dispformatpointeraddresstyped"
+msgid "Typed address"
+msgstr "Typisierte Adresse"
+
+#: idedebuggerstringconstants.dispformatpointerderefoff
+msgctxt "idedebuggerstringconstants.dispformatpointerderefoff"
+msgid "No deref data"
+msgstr "Keine Deref-Daten"
+
+#: idedebuggerstringconstants.dispformatpointerderefon
+msgctxt "idedebuggerstringconstants.dispformatpointerderefon"
+msgid "Show deref data"
+msgstr "Deref-Daten anzeigen"
+
+#: idedebuggerstringconstants.dispformatpointerderefonly
+msgctxt "idedebuggerstringconstants.dispformatpointerderefonly"
+msgid "Only deref data"
+msgstr "Nur Deref-Daten"
+
+#: idedebuggerstringconstants.dispformatpresetdefaults
+msgid "Add Defaults"
+msgstr "Standards hinzufügen"
+
+#: idedebuggerstringconstants.dispformatpresetdel
+msgctxt "idedebuggerstringconstants.dispformatpresetdel"
+msgid "Delete"
+msgstr "Löschen"
+
+#: idedebuggerstringconstants.dispformatpresetdown
+msgctxt "idedebuggerstringconstants.dispformatpresetdown"
+msgid "Down"
+msgstr "Runter"
+
+#: idedebuggerstringconstants.dispformatpresetname
+msgctxt "idedebuggerstringconstants.dispformatpresetname"
+msgid "Name"
+msgstr "Name"
+
+#: idedebuggerstringconstants.dispformatpresetnew
+msgid "New"
+msgstr "Neu"
+
+#: idedebuggerstringconstants.dispformatpresetup
+msgctxt "idedebuggerstringconstants.dispformatpresetup"
+msgid "Up"
+msgstr "Hoch"
+
+#: idedebuggerstringconstants.dispformatsignauto
+msgctxt "idedebuggerstringconstants.dispformatsignauto"
+msgid "Auto-sign"
+msgstr "Auto-Vorzeichen"
+
+#: idedebuggerstringconstants.dispformatsignsigned
+msgid "Signed"
+msgstr "Mit Vorzeichen"
+
+#: idedebuggerstringconstants.dispformatsignunsigned
+msgctxt "idedebuggerstringconstants.dispformatsignunsigned"
+msgid "Unsigned"
+msgstr "Ohne Vorzeichen"
+
+#: idedebuggerstringconstants.dispformatstructaddressoff
+msgid "Hide pointer"
+msgstr "Pointer verstecken"
+
+#: idedebuggerstringconstants.dispformatstructaddresson
+msgid "Show pointer"
+msgstr "Pointer anzeigen"
+
+#: idedebuggerstringconstants.dispformatstructaddressonly
+msgid "Only pointer"
+msgstr "Nur Pointer"
+
+#: idedebuggerstringconstants.dispformatstructfields
+msgid "Field names"
+msgstr "Feldnamen"
+
+#: idedebuggerstringconstants.dispformatstructfull
+msgctxt "idedebuggerstringconstants.dispformatstructfull"
+msgid "Full"
+msgstr "Voll"
+
+#: idedebuggerstringconstants.dispformatstructvalonly
+msgid "Values only"
+msgstr "Nur Werte"
+
+#: idedebuggerstringconstants.dispformattargetevalmod
+msgid "Eval/Modify"
+msgstr "Auswerten/Ändern"
+
+#: idedebuggerstringconstants.dispformattargetglobal
+msgid "General"
+msgstr "Allgemein"
+
+#: idedebuggerstringconstants.dispformattargethint
+msgid "Hints"
+msgstr "Hinweise"
+
+#: idedebuggerstringconstants.dispformattargetinspect
+msgctxt "idedebuggerstringconstants.dispformattargetinspect"
+msgid "Inspect"
+msgstr "Überprüfe"
+
+#: idedebuggerstringconstants.dispformattargetlocals
+msgid "Locals"
+msgstr "Lokale Variablen"
+
+#: idedebuggerstringconstants.dispformattargetpreset
+msgid "Presets"
+msgstr "Vorgaben"
+
+#: idedebuggerstringconstants.dispformattargetwatches
+msgctxt "idedebuggerstringconstants.dispformattargetwatches"
+msgid "Watches"
+msgstr "Überwachungen"
+
+#: idedebuggerstringconstants.dlgaddhiattrdefault
+msgid "Default Text"
+msgstr "Standard-Text"
+
+#: idedebuggerstringconstants.dlgaddhiattrlinehighlight
+msgid "Current line highlight"
+msgstr "Aktuelle Zeile hervorheben"
+
+#: idedebuggerstringconstants.dlgaddhiattrmouselink
+msgid "Mouse link"
+msgstr "Maus-Link"
+
+#: idedebuggerstringconstants.dlgaddhiattrtextblock
+msgid "Selected text"
+msgstr "Ausgewählter Text"
+
+#: idedebuggerstringconstants.dlgbackconvoptaction
+msgctxt "idedebuggerstringconstants.dlgbackconvoptaction"
+msgid "Action"
+msgstr "Aktion"
+
+#: idedebuggerstringconstants.dlgbackconvoptaddnew
+msgid "Add"
+msgstr "Hinzufügen"
+
+#: idedebuggerstringconstants.dlgbackconvoptdebugoptions
+msgid "Backend Converter"
+msgstr "Backend-Konverter"
+
+#: idedebuggerstringconstants.dlgbackconvoptmatchtypesbyname
+msgid "Match types by name"
+msgstr "Typen auf Namen anpassen"
+
+#: idedebuggerstringconstants.dlgbackconvoptname
+msgctxt "idedebuggerstringconstants.dlgbackconvoptname"
+msgid "Name"
+msgstr "Name"
+
+#: idedebuggerstringconstants.dlgbackconvoptnesting
+msgid "Limit to (un)nested"
+msgstr "Grenze für (nicht) eingebettet"
+
+#: idedebuggerstringconstants.dlgbackconvoptnestlvl
+msgid "Min/Max level"
+msgstr "Min/Max Ebene"
+
+#: idedebuggerstringconstants.dlgbackconvoptremove
+msgid "Remove"
+msgstr "Entferne"
+
+#: idedebuggerstringconstants.dlgbackendconvoptdebugconverter
+msgid "Backend Converter:"
+msgstr "Backend-Konverter:"
+
+#: idedebuggerstringconstants.dlgbackendconvoptdefault
+msgid "- Default -"
+msgstr "- Standard -"
+
+#: idedebuggerstringconstants.dlgbackendconvoptdisabled
+msgid "- Disabled -"
+msgstr "- Ausgeschaltet -"
+
+#: idedebuggerstringconstants.dlgdebugconsolewindowchangetakeseffect
+msgid "A change takes effect when the next debug session starts."
+msgstr ""
+
+#: idedebuggerstringconstants.dlgdebugconsolewindoweditdiv
+msgid "Edit IDE console provider"
+msgstr ""
+
+#: idedebuggerstringconstants.dlgdebugconsolewindowediting
+#, object-pascal-format
+msgid "Currently editing %s"
+msgstr ""
+
+#: idedebuggerstringconstants.dlgdebugconsolewindownone
+msgid "No console window is available."
+msgstr ""
+
+#: idedebuggerstringconstants.dlgdebugconsolewindowoptions
+msgid "Debug Console Window"
+msgstr ""
+
+#: idedebuggerstringconstants.dlgdebugconsolewindowrunparamshint
+msgid ""
+"Selects the default Console for showing the target's StdIn/Out in the IDE.\n"
+"Project can override this in their \"Run Parameters\". The default there is \"use IDE default\"."
+msgstr ""
+
+#: idedebuggerstringconstants.dlgdebugconsolewindowselectdiv
+msgid "Select provider for IDE console window"
+msgstr ""
+
+#: idedebuggerstringconstants.dlgdisplayformatdebugoptions
+msgid "Display Format"
+msgstr "Anzeigeformat"
+
+#: idedebuggerstringconstants.dlgenvtype
+msgctxt "lazarusidestrconsts.dlgenvtype"
+msgid "Type"
+msgstr "Typ"
+
+#: idedebuggerstringconstants.dlgfilterall
+msgctxt "lazarusidestrconsts.dlgfilterall"
+msgid "All files"
+msgstr "Alle Dateien"
+
+#: idedebuggerstringconstants.dlgfilterxml
+msgctxt "lazarusidestrconsts.dlgfilterxml"
+msgid "XML files"
+msgstr "XML-Dateien"
+
+#: idedebuggerstringconstants.dlghistorydeleteallconfirm
+msgid "Delete complete History?"
+msgstr "Komplette Historie löschen?"
+
+#: idedebuggerstringconstants.dlgidedbgdebugger
+msgid "Debugger"
+msgstr "Debugger"
+
+#: idedebuggerstringconstants.dlgidedbgentername
+msgid "Enter name"
+msgstr "Name eingeben"
+
+#: idedebuggerstringconstants.dlgidedbgnewitem
+msgid "New Item"
+msgstr "Neues Element"
+
+#: idedebuggerstringconstants.dlginspectamountofitemstoshow
+msgid "Amount of items to show"
+msgstr "Anzahl der angezeigten Elemente"
+
+#: idedebuggerstringconstants.dlginspectboundsdd
+#, object-pascal-format
+msgid "Bounds: %d .. %d"
+msgstr "Grenzen: %d .. %d"
+
+#: idedebuggerstringconstants.dlginspectindexoffirstitemtoshow
+msgid "Index of first item to show"
+msgstr "Index des ersten angezeigten Elements"
+
+#: idedebuggerstringconstants.dlgsortdown
+msgctxt "idedebuggerstringconstants.dlgsortdown"
+msgid "Down"
+msgstr "Runter"
+
+#: idedebuggerstringconstants.dlgsortup
+msgctxt "idedebuggerstringconstants.dlgsortup"
+msgid "Up"
+msgstr "Hoch"
+
+#: idedebuggerstringconstants.dlgunitdeprefresh
+msgctxt "lazarusidestrconsts.dlgunitdeprefresh"
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+#: idedebuggerstringconstants.dlgvaluecolor
+msgctxt "lazarusidestrconsts.dlgvaluecolor"
+msgid "Value"
+msgstr "Wert"
+
+#: idedebuggerstringconstants.dlgvaluedataaddr
+msgid "Data-Address"
+msgstr "Daten-Adresse"
+
+#: idedebuggerstringconstants.dlgvarformatterdebugoptions
+msgid "Value Formatter"
+msgstr "Wertformatierer"
+
+#: idedebuggerstringconstants.dlgwatchesdeleteallconfirm
+msgid "Delete all watches?"
+msgstr "Alle Überwachungen löschen?"
+
+#: idedebuggerstringconstants.dlgwatchpropertyunknown
+msgid ">> Mixed/Keep <<"
+msgstr ">> Gemischt/Halten <<"
+
+#: idedebuggerstringconstants.drsaddwatch
+msgctxt "idedebuggerstringconstants.drsaddwatch"
+msgid "Add watch"
+msgstr "Überwachung hinzufügen"
+
+#: idedebuggerstringconstants.drsappendresultatbottomofhis
+msgid "Append result at bottom of history"
+msgstr "Ergebnis am Ende der Historie anhängen"
+
+#: idedebuggerstringconstants.drsbreakpointcolwidthaction
+msgid "Action column"
+msgstr "Aktionsspalte"
+
+#: idedebuggerstringconstants.drsbreakpointcolwidthcondition
+msgid "Condition column"
+msgstr "Bedingungsspalte"
+
+#: idedebuggerstringconstants.drsbreakpointcolwidthfile
+msgid "File/address column"
+msgstr "Datei/Adressenspalte"
+
+#: idedebuggerstringconstants.drsbreakpointcolwidthgroup
+msgid "Group column"
+msgstr "Gruppenspalte"
+
+#: idedebuggerstringconstants.drsbreakpointcolwidthline
+msgctxt "idedebuggerstringconstants.drsbreakpointcolwidthline"
+msgid "Line column"
+msgstr "Zeilenspalte"
+
+#: idedebuggerstringconstants.drsbreakpointcolwidthpasscount
+msgid "Pass-count column"
+msgstr "Durchgangszähler-Spalte"
+
+#: idedebuggerstringconstants.drscolwidthaddr
+msgid "Address column"
+msgstr "Adressenspalte"
+
+#: idedebuggerstringconstants.drscolwidthbrkpointimg
+msgid "Break indication column"
+msgstr "Haltepunktanzeigespalte"
+
+#: idedebuggerstringconstants.drscolwidthexpression
+msgid "Expression column"
+msgstr "Ausdrucksspalte"
+
+#: idedebuggerstringconstants.drscolwidthfunc
+msgid "Function name column"
+msgstr "Funktionsnamenspalte"
+
+#: idedebuggerstringconstants.drscolwidthindex
+msgid "Index column"
+msgstr "Indexspalte"
+
+#: idedebuggerstringconstants.drscolwidthline
+msgctxt "idedebuggerstringconstants.drscolwidthline"
+msgid "Line column"
+msgstr "Zeilenspalte"
+
+#: idedebuggerstringconstants.drscolwidthname
+msgid "Name column"
+msgstr "Namenspalte"
+
+#: idedebuggerstringconstants.drscolwidthsource
+msgid "Source column"
+msgstr "Quellenspalte"
+
+#: idedebuggerstringconstants.drscolwidthstate
+msgid "State column"
+msgstr "Statusspalte"
+
+#: idedebuggerstringconstants.drscolwidthtid
+msgid "Thread ID column"
+msgstr "Thread-ID-Spalte"
+
+#: idedebuggerstringconstants.drscolwidthvalue
+msgid "Value column"
+msgstr "Wertespalte"
+
+#: idedebuggerstringconstants.drsdebugconverter
+msgid "Converter"
+msgstr "Konverter"
+
+#: idedebuggerstringconstants.drsdebugvalformatter
+msgid "Value formatter"
+msgstr "Wertformatierer"
+
+#: idedebuggerstringconstants.drsdisableenableupdatesforth
+msgctxt "idedebuggerstringconstants.drsdisableenableupdatesforth"
+msgid "Disable/Enable updates for the entire window"
+msgstr "Aktualisierungen für das gesamte Fenster deaktivieren/aktivieren"
+
+#: idedebuggerstringconstants.drsenterexpression
+msgid "Enter Expression"
+msgstr "Ausdruck eingeben"
+
+#: idedebuggerstringconstants.drsevaluate
+msgid "Evaluate"
+msgstr "Auswerten"
+
+#: idedebuggerstringconstants.drshistory
+msgctxt "idedebuggerstringconstants.drshistory"
+msgid "History"
+msgstr "Verlauf"
+
+#: idedebuggerstringconstants.drshistorycolwidthcurrent
+msgid "Current column"
+msgstr "Aktuelle Spalte"
+
+#: idedebuggerstringconstants.drshistorycolwidthlocation
+msgid "Location column"
+msgstr "Positionsspalte"
+
+#: idedebuggerstringconstants.drshistorycolwidthtime
+msgid "Time column"
+msgstr "Zeit-Spalte"
+
+#: idedebuggerstringconstants.drsinsertresultattopofhistor
+msgid "Insert result at top of history"
+msgstr "Ergebnis am Anfang der Historie einfügen"
+
+#: idedebuggerstringconstants.drsinspect
+msgctxt "idedebuggerstringconstants.drsinspect"
+msgid "Inspect"
+msgstr "Überprüfe"
+
+#: idedebuggerstringconstants.drsinspectcolwidthdataclass
+msgid "Data class column"
+msgstr "Daten-Klasse-Spalte"
+
+#: idedebuggerstringconstants.drsinspectcolwidthdataname
+msgid "Data name column"
+msgstr "Daten-Namen-Spalte"
+
+#: idedebuggerstringconstants.drsinspectcolwidthdatatype
+msgid "Data type column"
+msgstr "Daten-Typ-Spalte"
+
+#: idedebuggerstringconstants.drsinspectcolwidthdatavalue
+msgid "Data value column"
+msgstr "Daten-Wert-Spalte"
+
+#: idedebuggerstringconstants.drsinspectcolwidthdatavisibility
+msgid "Data visibility column"
+msgstr "Daten-Sichtbarkeit-Spalte"
+
+#: idedebuggerstringconstants.drsinspectcolwidthmethaddress
+msgid "Method address column"
+msgstr "Methoden-Adresse-Spalte"
+
+#: idedebuggerstringconstants.drsinspectcolwidthmethname
+msgid "Method name column"
+msgstr "Methoden-Namen-Spalte"
+
+#: idedebuggerstringconstants.drsinspectcolwidthmethreturns
+msgid "Method returns column"
+msgstr "Methoden-Rückgabe-Spalte"
+
+#: idedebuggerstringconstants.drsinspectcolwidthmethtype
+msgid "Method type column"
+msgstr "Methoden-Typ-Spalte"
+
+#: idedebuggerstringconstants.drslen
+#, object-pascal-format
+msgid "Len=%d: "
+msgstr "Länge=%d: "
+
+#: idedebuggerstringconstants.drslen2
+#, object-pascal-format
+msgid "Len=%s: "
+msgstr "Länge=%s: "
+
+#: idedebuggerstringconstants.drsnewvalue
+msgid "New Value"
+msgstr "Neuer Wert"
+
+#: idedebuggerstringconstants.drsnewvaluetoassigntothevari
+msgid "New value to assign to the variable in the debugged process (use Shift-Enter to confirm)"
+msgstr "Neuer Wert für die Zuweisung auf die Variable im Debugged-Prozess (mit Shift-Enter bestätigen)"
+
+#: idedebuggerstringconstants.drsnodebugconverter
+msgid "No Converter"
+msgstr "Kein Konverter"
+
+#: idedebuggerstringconstants.drsnohistorykept
+msgid "No history kept"
+msgstr "Keine Historie aufgehoben"
+
+#: idedebuggerstringconstants.drsnovalformatter
+msgid "No value formatter"
+msgstr "Kein Wert-Formatierer"
+
+#: idedebuggerstringconstants.drsrunallthreadswhileevaluat
+msgid "Run all threads while evaluating"
+msgstr "Während der Auswertung alle Threads laufen lassen"
+
+#: idedebuggerstringconstants.drssuspend
+msgid "Suspend"
+msgstr "Anhalten"
+
+#: idedebuggerstringconstants.drsusefunctioncalls
+msgctxt "idedebuggerstringconstants.drsusefunctioncalls"
+msgid "Function"
+msgstr "Funktion"
+
+#: idedebuggerstringconstants.drsusefunctioncallshint
+msgid "Allow function calls"
+msgstr "Funktionsaufrufe erlauben"
+
+#: idedebuggerstringconstants.drsuseinstanceclass
+msgctxt "idedebuggerstringconstants.drsuseinstanceclass"
+msgid "Instance"
+msgstr "Instanz"
+
+#: idedebuggerstringconstants.drsuseinstanceclasshint
+msgctxt "idedebuggerstringconstants.drsuseinstanceclasshint"
+msgid "Use Instance class type"
+msgstr "Instanz-Klassentyp benutzen"
+
+#: idedebuggerstringconstants.drsuseinstanceclasstype
+msgctxt "idedebuggerstringconstants.drsuseinstanceclasstype"
+msgid "Use Instance class type"
+msgstr "Instanz-Klassentyp benutzen"
+
+#: idedebuggerstringconstants.drswatchsplitterinspect
+msgctxt "idedebuggerstringconstants.drswatchsplitterinspect"
+msgid "Inspect pane"
+msgstr "Inspektionsbereich"
+
+#: idedebuggerstringconstants.dsrevalusedebugconverter
+msgid "Use Backend Converter"
+msgstr "Backend-Konverter benutzen"
+
+#: idedebuggerstringconstants.histdlgbtnclearhint
+msgid "Clear all snapshots"
+msgstr "Alle Snapshots löschen"
+
+#: idedebuggerstringconstants.histdlgbtnenablehint
+msgid "Toggle view snapshot or current"
+msgstr "Ansicht Snapshot/Aktuell umschalten"
+
+#: idedebuggerstringconstants.histdlgbtnmakesnaphint
+msgid "Take Snapshot"
+msgstr "Snapshot nehmen"
+
+#: idedebuggerstringconstants.histdlgbtnpowerhint
+msgid "Switch on/off automatic snapshots"
+msgstr "Automatische Snapshots ein-/ausschalten"
+
+#: idedebuggerstringconstants.histdlgbtnremovehint
+msgid "Remove selected entry"
+msgstr "Ausgewählten Eintrag entfernen"
+
+#: idedebuggerstringconstants.histdlgbtnshowhisthint
+msgid "View history"
+msgstr "Historie anzeigen"
+
+#: idedebuggerstringconstants.histdlgbtnshowsnaphint
+msgid "View Snapshots"
+msgstr "Snapshots anzeigen"
+
+#: idedebuggerstringconstants.histdlgcolumnloc
+msgctxt "lazarusidestrconsts.histdlgcolumnloc"
+msgid "Location"
+msgstr "Position"
+
+#: idedebuggerstringconstants.histdlgcolumntime
+msgid "Time"
+msgstr "Zeit"
+
+#: idedebuggerstringconstants.histdlgformname
+msgctxt "lazarusidestrconsts.histdlgformname"
+msgid "History"
+msgstr "Historie"
+
+#: idedebuggerstringconstants.lisactions
+msgid "Actions:"
+msgstr "Aktionen:"
+
+#: idedebuggerstringconstants.lisaddress
+msgid "Address:"
+msgstr "Adresse:"
+
+#: idedebuggerstringconstants.lisaddressbreakpoint
+msgctxt "lazarusidestrconsts.lisaddressbreakpoint"
+msgid "&Address Breakpoint ..."
+msgstr "&Adresshaltepunkt ..."
+
+#: idedebuggerstringconstants.lisallowfunctio
+msgid "Allow Function Calls"
+msgstr "Funktionsaufrufe zulassen"
+
+#: idedebuggerstringconstants.lisautocontinueafter
+msgid "Auto continue after:"
+msgstr "Automatisch fortsetzen nach:"
+
+#: idedebuggerstringconstants.lisbpsdisabled
+msgctxt "lazarusidestrconsts.lisbpsdisabled"
+msgid "Disabled"
+msgstr "Ausgeschaltet"
+
+#: idedebuggerstringconstants.lisbpsenabled
+msgctxt "lazarusidestrconsts.lisbpsenabled"
+msgid "Enabled"
+msgstr "Eingeschaltet"
+
+#: idedebuggerstringconstants.lisbreak
+msgctxt "lazarusidestrconsts.lisbreak"
+msgid "Break"
+msgstr "Halt"
+
+#: idedebuggerstringconstants.lisbreakpointproperties
+msgid "Breakpoint Properties"
+msgstr "Haltepunkt-Eigenschaften"
+
+#: idedebuggerstringconstants.lisbrkpointaction
+msgctxt "idedebuggerstringconstants.lisbrkpointaction"
+msgid "Action"
+msgstr "Aktion"
+
+#: idedebuggerstringconstants.lisbrkpointstate
+msgctxt "idedebuggerstringconstants.lisbrkpointstate"
+msgid "State"
+msgstr "Status"
+
+#: idedebuggerstringconstants.lisc0ascontrolpictures
+msgid "C0 as Control Pictures"
+msgstr "C0 als Kontrollbilder"
+
+#: idedebuggerstringconstants.lisc0asiso2047
+msgid "C0 as ISO 2047"
+msgstr "C0 als ISO 2047"
+
+#: idedebuggerstringconstants.lisc1asc0underbar
+msgid "C1 as C0 + Underbar"
+msgstr "C1 als C0 + Unterstrich"
+
+#: idedebuggerstringconstants.liscallstacknotevaluated
+msgid "Stack not evaluated"
+msgstr "Stack nicht ausgewertet"
+
+#: idedebuggerstringconstants.lisccoerrorcaption
+msgctxt "lazarusidestrconsts.lisccoerrorcaption"
+msgid "Error"
+msgstr "Fehler"
+
+#: idedebuggerstringconstants.lisclear
+msgid "Clear"
+msgstr "Löschen"
+
+#: idedebuggerstringconstants.liscoladdress
+msgid "Function Address"
+msgstr "Funktionsadresse"
+
+#: idedebuggerstringconstants.liscolclass
+msgid "Class"
+msgstr "Klasse"
+
+#: idedebuggerstringconstants.liscolinstance
+msgid "Object Instance"
+msgstr "Objekt-Instanz"
+
+#: idedebuggerstringconstants.liscolreturns
+msgid "Returns"
+msgstr "Rückgabewerte"
+
+#: idedebuggerstringconstants.liscolvisibility
+msgid "Visibility"
+msgstr "Sichtbarkeit"
+
+#: idedebuggerstringconstants.liscondition
+msgid "Condition"
+msgstr "Bedingung"
+
+#: idedebuggerstringconstants.lisconsolelocalecho
+msgid "Echo typed input"
+msgstr "Eingabe anzeigen"
+
+#: idedebuggerstringconstants.liscopyall
+msgid "Copy All"
+msgstr "Alle &kopieren"
+
+#: idedebuggerstringconstants.liscopyalloutputclipboard
+msgid "Copy all output to clipboard"
+msgstr "Alle Ausgaben in die Zwischenablage kopieren"
+
+#: idedebuggerstringconstants.liscopyline
+msgid "Copy Line"
+msgstr "Zeile kopieren"
+
+#: idedebuggerstringconstants.liscsbottom
+msgctxt "lazarusidestrconsts.liscsbottom"
+msgid "Bottom"
+msgstr "Unten"
+
+#: idedebuggerstringconstants.liscsdown
+msgid "Page down"
+msgstr "Eine Seite runter"
+
+#: idedebuggerstringconstants.liscstop
+msgctxt "lazarusidestrconsts.liscstop"
+msgid "Top"
+msgstr "Oben"
+
+#: idedebuggerstringconstants.liscsup
+msgid "Page up"
+msgstr "Eine Seite hoch"
+
+#: idedebuggerstringconstants.liscurrent
+msgctxt "lazarusidestrconsts.liscurrent"
+msgid "Select as context"
+msgstr "Als Kontext auswählen"
+
+#: idedebuggerstringconstants.lisdadattach
+msgid "Attach"
+msgstr "Anhängen"
+
+#: idedebuggerstringconstants.lisdadimagename
+msgid "Image Name"
+msgstr "Bildname"
+
+#: idedebuggerstringconstants.lisdadpid
+msgid "PID"
+msgstr "Prozesskennung (PID)"
+
+#: idedebuggerstringconstants.lisdadrunningprocesses
+msgid "Running Processes"
+msgstr "Laufende Prozesse"
+
+#: idedebuggerstringconstants.lisdbgallitemdelete
+msgctxt "lazarusidestrconsts.lisdbgallitemdelete"
+msgid "Delete all"
+msgstr "Alle löschen"
+
+#: idedebuggerstringconstants.lisdbgallitemdeletehint
+msgctxt "lazarusidestrconsts.lisdbgallitemdeletehint"
+msgid "Delete all"
+msgstr "Alle löschen"
+
+#: idedebuggerstringconstants.lisdbgallitemdisable
+msgctxt "lazarusidestrconsts.lisdbgallitemdisable"
+msgid "Disable all"
+msgstr "Alle abschalten"
+
+#: idedebuggerstringconstants.lisdbgallitemdisablehint
+msgctxt "lazarusidestrconsts.lisdbgallitemdisablehint"
+msgid "Disable all"
+msgstr "Alle abschalten"
+
+#: idedebuggerstringconstants.lisdbgallitemenable
+msgctxt "lazarusidestrconsts.lisdbgallitemenable"
+msgid "Enable all"
+msgstr "Alle aktivieren"
+
+#: idedebuggerstringconstants.lisdbgallitemenablehint
+msgctxt "lazarusidestrconsts.lisdbgallitemenablehint"
+msgid "Enable all"
+msgstr "Alle aktivieren"
+
+#: idedebuggerstringconstants.lisdbgasmcopyaddresstoclipboard
+msgid "Copy address to Clipboard"
+msgstr "Adresse in das Clipboard kopieren"
+
+#: idedebuggerstringconstants.lisdbgasmcopytoclipboard
+msgid "Copy to Clipboard"
+msgstr "In Zwischenablage kopieren"
+
+#: idedebuggerstringconstants.lisdbgbreakpointgroupshint
+msgid "Show breakpoints by group"
+msgstr "Haltepunkte nach Gruppe sortiert anzeigen"
+
+#: idedebuggerstringconstants.lisdbgbreakpointpropertieshint
+msgctxt "lazarusidestrconsts.lisdbgbreakpointpropertieshint"
+msgid "Breakpoint Properties ..."
+msgstr "Haltepunkt-Eigenschaften ..."
+
+#: idedebuggerstringconstants.lisdbgitemdeletehint
+msgctxt "lazarusidestrconsts.lisdbgitemdeletehint"
+msgid "Delete"
+msgstr "Löschen"
+
+#: idedebuggerstringconstants.lisdbgitemdisable
+msgctxt "lazarusidestrconsts.lisdbgitemdisable"
+msgid "Disable"
+msgstr "Deaktivieren"
+
+#: idedebuggerstringconstants.lisdbgitemdisablehint
+msgctxt "lazarusidestrconsts.lisdbgitemdisablehint"
+msgid "Disable"
+msgstr "Deaktivieren"
+
+#: idedebuggerstringconstants.lisdbgitemenable
+msgctxt "lazarusidestrconsts.lisdbgitemenable"
+msgid "Enable"
+msgstr "Aktivieren"
+
+#: idedebuggerstringconstants.lisdbgitemenablehint
+msgctxt "lazarusidestrconsts.lisdbgitemenablehint"
+msgid "Enable"
+msgstr "Aktivieren"
+
+#: idedebuggerstringconstants.lisdbgterminal
+msgid "Console In/Output"
+msgstr "Ein/Ausgabe über Konsole"
+
+#: idedebuggerstringconstants.lisdbgwinpower
+msgid "On/Off"
+msgstr "An/Aus"
+
+#: idedebuggerstringconstants.lisdbgwinpowerhint
+msgctxt "idedebuggerstringconstants.lisdbgwinpowerhint"
+msgid "Disable/Enable updates for the entire window"
+msgstr "Aktualisierungen für das ganze Fenster de-/aktivieren"
+
+#: idedebuggerstringconstants.lisdebugconsolebuiltinname
+msgid "IDE Debug Console"
+msgstr ""
+
+#: idedebuggerstringconstants.lisdebuggerfeedbackerror
+msgid "Debugger Error"
+msgstr "Debugger-Fehler"
+
+#: idedebuggerstringconstants.lisdebuggerfeedbackinformation
+msgid "Debugger Information"
+msgstr "Debuggerinformation"
+
+#: idedebuggerstringconstants.lisdebuggerfeedbackwarning
+msgid "Debugger Warning"
+msgstr "Debugger-Warnung"
+
+#: idedebuggerstringconstants.lisdebugoptionsfrmresume
+msgid "Resume"
+msgstr "Fortsetzen"
+
+#: idedebuggerstringconstants.lisdebugoptionsfrmresumehandled
+msgid "Resume Handled"
+msgstr "Behandelt fortsetzen"
+
+#: idedebuggerstringconstants.lisdebugoptionsfrmresumeunhandled
+msgid "Resume Unhandled"
+msgstr "Unbehandelt fortsetzen"
+
+#: idedebuggerstringconstants.lisdecorations
+msgid "Decorations"
+msgstr "Verzierungen"
+
+#: idedebuggerstringconstants.lisdeleteall
+msgid "&Delete All"
+msgstr "Alle &löschen"
+
+#: idedebuggerstringconstants.lisdeleteallbreakpoints
+msgid "Delete all breakpoints?"
+msgstr "Alle Haltepunkte löschen?"
+
+#: idedebuggerstringconstants.lisdeleteallbreakpoints2
+#, object-pascal-format
+msgid "Delete all breakpoints in file \"%s\"?"
+msgstr "Alle Haltepunkte in Datei \"%s\" löschen?"
+
+#: idedebuggerstringconstants.lisdeleteallinsamesource
+msgid "Delete All in same source"
+msgstr "Alle in der gleichen Quelle löschen"
+
+#: idedebuggerstringconstants.lisdeleteallselectedbreakpoints
+msgid "Delete all selected breakpoints?"
+msgstr "Alle ausgewählten Haltepunkte löschen?"
+
+#: idedebuggerstringconstants.lisdeletebreakpoint
+msgid "Delete Breakpoint"
+msgstr "Haltepunkt löschen"
+
+#: idedebuggerstringconstants.lisdeletebreakpointatline
+#, object-pascal-format
+msgid "Delete breakpoint at%s\"%s\" line %d?"
+msgstr "Haltepunkt bei %s»%s«, Zeile %d löschen?"
+
+#: idedebuggerstringconstants.lisdeletebreakpointforaddress
+#, object-pascal-format
+msgid "Delete breakpoint for address %s?"
+msgstr "Haltepunkt für Adresse %s löschen?"
+
+#: idedebuggerstringconstants.lisdeletebreakpointforwatch
+#, object-pascal-format
+msgid "Delete watchpoint for \"%s\"?"
+msgstr "Überwachung für \"%s\" löschen?"
+
+#: idedebuggerstringconstants.lisdeletetracepointforexception
+#, object-pascal-format
+msgid "Delete exception filter for \"%s\"?"
+msgstr "Exceptionfilter für \"%s\" löschen?"
+
+#: idedebuggerstringconstants.lisdigits
+msgid "Digits:"
+msgstr "Ziffern:"
+
+#: idedebuggerstringconstants.lisdisableallinsamesource
+msgid "Disable All in same source"
+msgstr "Alle Haltepunkte in der gleichen Datei abschalten"
+
+#: idedebuggerstringconstants.lisdisablebreakpoint
+msgid "Disable Breakpoint"
+msgstr "Haltepunkt deaktivieren"
+
+#: idedebuggerstringconstants.lisdisablegroups
+msgid "Disable Groups"
+msgstr "Gruppen deaktivieren"
+
+#: idedebuggerstringconstants.lisdisassassembler
+msgctxt "idedebuggerstringconstants.lisdisassassembler"
+msgid "Assembler"
+msgstr "Assembler"
+
+#: idedebuggerstringconstants.lisdisassgotoaddredittexthint
+msgid "($address)"
+msgstr "($address)"
+
+#: idedebuggerstringconstants.lisdisassgotoaddress
+msgctxt "idedebuggerstringconstants.lisdisassgotoaddress"
+msgid "Goto Address"
+msgstr "Gehe zu Adresse"
+
+#: idedebuggerstringconstants.lisdisassgotoaddresshint
+msgctxt "idedebuggerstringconstants.lisdisassgotoaddresshint"
+msgid "Goto Address"
+msgstr "Gehe zu Adresse"
+
+#: idedebuggerstringconstants.lisdisassgotocurrentaddress
+msgctxt "idedebuggerstringconstants.lisdisassgotocurrentaddress"
+msgid "Goto Current Address"
+msgstr "Gehe zu aktueller Adresse"
+
+#: idedebuggerstringconstants.lisdisassgotocurrentaddresshint
+msgctxt "idedebuggerstringconstants.lisdisassgotocurrentaddresshint"
+msgid "Goto Current Address"
+msgstr "Gehe zu aktueller Adresse"
+
+#: idedebuggerstringconstants.lisenableall
+msgid "&Enable All"
+msgstr "Alle &aktivieren"
+
+#: idedebuggerstringconstants.lisenableallinsamesource
+msgid "Enable All in same source"
+msgstr "Alle in der gleichen Quelle aktivieren"
+
+#: idedebuggerstringconstants.lisenablebreakpoint
+msgid "Enable Breakpoint"
+msgstr "Haltepunkt aktivieren"
+
+#: idedebuggerstringconstants.lisenablegroups
+msgid "Enable Groups"
+msgstr "Gruppen aktivieren"
+
+#: idedebuggerstringconstants.lisevalexpression
+msgctxt "lazarusidestrconsts.lisevalexpression"
+msgid "Eval expression"
+msgstr "Ausdruck berechnen"
+
+#: idedebuggerstringconstants.lisevaluateall
+msgid "Evaluate all"
+msgstr "Alle auswerten"
+
+#: idedebuggerstringconstants.lisevaluatemodify
+msgid "&Evaluate/Modify"
+msgstr "Ausw&erten/Ändern"
+
+#: idedebuggerstringconstants.liseventlogclear
+msgid "Clear Events"
+msgstr "Ereignisse löschen"
+
+#: idedebuggerstringconstants.liseventlogoptions
+msgid "Event Log Options ..."
+msgstr "Ereignisprotokoll-Einstellungen ..."
+
+#: idedebuggerstringconstants.liseventlogsavetofile
+msgid "Save Events to File"
+msgstr "Ereignisse in Datei speichern"
+
+#: idedebuggerstringconstants.liseventslogaddcomment
+msgid "Add Comment ..."
+msgstr "Kommentar hinzufügen ..."
+
+#: idedebuggerstringconstants.liseventslogaddcomment2
+msgid "Add Comment"
+msgstr "Kommentar hinzufügen"
+
+#: idedebuggerstringconstants.lisexceptionclass
+msgid "Class:"
+msgstr "Klasse:"
+
+#: idedebuggerstringconstants.lisexceptiondialog
+msgid "Debugger Exception Notification"
+msgstr "Debugger-Exception-Nachricht"
+
+#: idedebuggerstringconstants.lisexceptionfilter
+msgid "&Exception filter ..."
+msgstr "&Exceptionfilter ..."
+
+#: idedebuggerstringconstants.lisexport
+msgctxt "lazarusidestrconsts.lisexport"
+msgid "Export"
+msgstr "Export ..."
+
+#: idedebuggerstringconstants.lisexpression
+msgid "Expression:"
+msgstr "Ausdruck:"
+
+#: idedebuggerstringconstants.lisfilenameaddress
+msgid "Filename/Address"
+msgstr "Dateiname/Adresse"
+
+#: idedebuggerstringconstants.lisfunction
+msgctxt "lazarusidestrconsts.lisfunction"
+msgid "Function"
+msgstr "Funktion"
+
+#: idedebuggerstringconstants.lisgotoselected
+msgid "Goto selected"
+msgstr "Zur Auswahl springen"
+
+#: idedebuggerstringconstants.lisgroup
+msgctxt "idedebuggerstringconstants.lisgroup"
+msgid "Group"
+msgstr "Gruppe"
+
+#: idedebuggerstringconstants.lisgroupassignexisting
+#, object-pascal-format
+msgid "Assign to existing \"%s\" group?"
+msgstr "Zur vorhandenen Gruppe “%s” zuweisen?"
+
+#: idedebuggerstringconstants.lisgroupemptydelete
+#, object-pascal-format
+msgid "No more breakpoints are assigned to group \"%s\", delete it?"
+msgstr "Keine weiteren Haltepunkte sind zur Gruppe \"%s\" zugewiesen, löschen?"
+
+#: idedebuggerstringconstants.lisgroupemptydeletemore
+#, object-pascal-format
+msgid "%sThere are %d more empty groups, delete all?"
+msgstr "%sEs gibt %d weitere leere Gruppen. Alle löschen?"
+
+#: idedebuggerstringconstants.lisgroupnameemptyclearinstead
+msgid "The group name cannot be empty. Clear breakpoints' group(s)?"
+msgstr "Gruppenname darf nicht leer sein. Haltepunkt-Gruppe(n) löschen?"
+
+#: idedebuggerstringconstants.lisgroupnameinput
+msgid "Group name:"
+msgstr "Gruppenname:"
+
+#: idedebuggerstringconstants.lisgroupnameinvalid
+msgid "BreakpointGroup name must be a valid Pascal identifier name."
+msgstr "Haltepunkt-Gruppenname muss ein gültiger Pascal-Bezeichner sein."
+
+#: idedebuggerstringconstants.lisgroupsetnew
+msgid "Set new group ..."
+msgstr "Neue Gruppe setzen ..."
+
+#: idedebuggerstringconstants.lisgroupsetnone
+msgid "Clear group(s)"
+msgstr "Gruppe(n) löschen"
+
+#: idedebuggerstringconstants.lishexascii
+msgid "Hex + ASCII"
+msgstr "Hex und ASCII"
+
+#: idedebuggerstringconstants.lishitcount
+msgid "Hitcount"
+msgstr "Anzahl der Treffer"
+
+#: idedebuggerstringconstants.lisid
+msgctxt "lazarusidestrconsts.lisid"
+msgid "ID"
+msgstr "ID"
+
+#: idedebuggerstringconstants.lisignoreexceptiontype
+msgid "Ignore this exception type"
+msgstr "Diesen Exceptiontyp übergehen"
+
+#: idedebuggerstringconstants.lisimport
+msgctxt "lazarusidestrconsts.lisimport"
+msgid "Import"
+msgstr "Import ..."
+
+#: idedebuggerstringconstants.lisindex
+msgid "Index"
+msgstr "Index"
+
+#: idedebuggerstringconstants.lisinspect
+msgid "&Inspect"
+msgstr "Überprüfung"
+
+#: idedebuggerstringconstants.lisinspectaddwatch
+msgctxt "lazarusidestrconsts.lisinspectaddwatch"
+msgid "Add watch"
+msgstr "Überwachung hinzufügen"
+
+#: idedebuggerstringconstants.lisinspectclassinherit
+#, object-pascal-format
+msgid "%s: class %s inherits from %s"
+msgstr "%s: Klasse %s erbt von %s"
+
+#: idedebuggerstringconstants.lisinspectdata
+msgid "Data"
+msgstr "Daten"
+
+#: idedebuggerstringconstants.lisinspectdialog
+msgid "Debug Inspector"
+msgstr "Debug-Inspektor"
+
+#: idedebuggerstringconstants.lisinspectmethods
+msgid "Methods"
+msgstr "Methoden"
+
+#: idedebuggerstringconstants.lisinspectpointerto
+#, object-pascal-format
+msgid "Pointer to %s"
+msgstr "Pointer auf %s"
+
+#: idedebuggerstringconstants.lisinspectproperties
+msgctxt "lazarusidestrconsts.lisinspectproperties"
+msgid "Properties"
+msgstr "Properties"
+
+#: idedebuggerstringconstants.lisinspectshowcolclass
+msgid "Show class column"
+msgstr "Klassenspalte anzeigen"
+
+#: idedebuggerstringconstants.lisinspectshowcoltype
+msgid "Show type column"
+msgstr "Typenspalte anzeigen"
+
+#: idedebuggerstringconstants.lisinspectshowcolvisibility
+msgid "Show visibility column"
+msgstr "Sichtbarkeitsspalte anzeigen"
+
+#: idedebuggerstringconstants.lisinspectunavailableerror
+#, object-pascal-format
+msgid "%s: unavailable (error: %s)"
+msgstr "%s: nicht verfügbar (Fehler: %s)"
+
+#: idedebuggerstringconstants.lisinspectuseinstance
+msgctxt "idedebuggerstringconstants.lisinspectuseinstance"
+msgid "Instance"
+msgstr "Instanz"
+
+#: idedebuggerstringconstants.lisinspectuseinstancehint
+msgid "Use instance class"
+msgstr "Instanzklasse benutzen"
+
+#: idedebuggerstringconstants.lisinvalidoff
+msgid "Invalid (Off)"
+msgstr "Ungültig (Aus)"
+
+#: idedebuggerstringconstants.lisinvalidon
+msgid "Invalid (On)"
+msgstr "Ungültig (An)"
+
+#: idedebuggerstringconstants.liskmevaluatemodify
+msgid "Evaluate/Modify"
+msgstr "Auswerten/Ändern"
+
+#: idedebuggerstringconstants.lisless
+msgctxt "lazarusidestrconsts.lisless"
+msgid "Less"
+msgstr "Weniger"
+
+#: idedebuggerstringconstants.lisline
+msgid "Line:"
+msgstr "Zeile:"
+
+#: idedebuggerstringconstants.lislinelength
+msgid "Line/Length"
+msgstr "Zeile/Länge"
+
+#: idedebuggerstringconstants.lislinelimit
+msgid "Line limit"
+msgstr "Zeilenlimit"
+
+#: idedebuggerstringconstants.lislinenumbers
+msgid "Line numbers"
+msgstr "Zeilennummern"
+
+#: idedebuggerstringconstants.lislocals
+msgctxt "lazarusidestrconsts.lislocals"
+msgid "Local Variables"
+msgstr "Lokale Variablen"
+
+#: idedebuggerstringconstants.lislocalsdlgcopyaddr
+msgid "Copy &Data-Address"
+msgstr "&Daten-Adresse kopieren"
+
+#: idedebuggerstringconstants.lislocalsdlgcopyall
+msgid "Copy &all entries"
+msgstr "&Alle Einträge kopieren"
+
+#: idedebuggerstringconstants.lislocalsdlgcopyentry
+msgid "Copy entire entry"
+msgstr "Kompletten Eintrag kopieren"
+
+#: idedebuggerstringconstants.lislocalsdlgcopyname
+msgid "&Copy Name"
+msgstr "Namen kopieren"
+
+#: idedebuggerstringconstants.lislocalsdlgcopynamevalue
+msgid "Co&py Name and Value"
+msgstr "Name und Wert ko&pieren"
+
+#: idedebuggerstringconstants.lislocalsdlgcopyrawvalue
+msgid "Copy &RAW Value"
+msgstr "&RAW-Wert kopieren"
+
+#: idedebuggerstringconstants.lislocalsdlgcopyvalue
+msgid "C&opy Value (quoted)"
+msgstr "Wert k&opieren (in Anführungszeichen)"
+
+#: idedebuggerstringconstants.lislocalsnotevaluated
+msgid "Locals not evaluated"
+msgstr "Lokale Variablen nicht ausgewertet"
+
+#: idedebuggerstringconstants.lislogcallstack
+msgid "Log Call Stack"
+msgstr "Aufrufstack protokollieren"
+
+#: idedebuggerstringconstants.lislogcallstacklimit
+msgid "(frames limit. 0 - no limits)"
+msgstr "(Grenze für Frames. 0 - keine Grenzen)"
+
+#: idedebuggerstringconstants.lislogevalexpression
+msgctxt "lazarusidestrconsts.lislogevalexpression"
+msgid "Eval expression"
+msgstr "Ausdruck berechnen"
+
+#: idedebuggerstringconstants.lislogmessage
+msgid "Log Message"
+msgstr "Protokoll"
+
+#: idedebuggerstringconstants.lismaxs
+#, object-pascal-format
+msgid "Max %d"
+msgstr "Max %d"
+
+#: idedebuggerstringconstants.lismenubreak
+msgid "&Break"
+msgstr "&Haltepunkt"
+
+#: idedebuggerstringconstants.lismenucontinuelaststep
+msgid "Continue last Step"
+msgstr "Letzten Schritt fortsetzen"
+
+#: idedebuggerstringconstants.lismenuhelp
+msgid "&Help"
+msgstr "&Hilfe"
+
+#: idedebuggerstringconstants.lismenustepinto
+msgid "Step In&to"
+msgstr "Einen Schritt hinein"
+
+#: idedebuggerstringconstants.lismenustepintocontext
+msgid "Step Into (Context)"
+msgstr "Einzelschritt hinein (Kontext)"
+
+#: idedebuggerstringconstants.lismenustepintoinstr
+msgctxt "idedebuggerstringconstants.lismenustepintoinstr"
+msgid "Step Into Instruction"
+msgstr "Einzelschritt in die Anweisung hinein"
+
+#: idedebuggerstringconstants.lismenustepintoinstrhint
+msgctxt "idedebuggerstringconstants.lismenustepintoinstrhint"
+msgid "Step Into Instruction"
+msgstr "Einzelschritt in die Anweisung hinein"
+
+#: idedebuggerstringconstants.lismenustepout
+msgid "Step O&ut"
+msgstr "Hinausgehen"
+
+#: idedebuggerstringconstants.lismenustepover
+msgid "&Step Over"
+msgstr "Einen Schritt weiter"
+
+#: idedebuggerstringconstants.lismenustepovercontext
+msgid "Step Over (Context)"
+msgstr "Einzelschritt weiter (Kontext)"
+
+#: idedebuggerstringconstants.lismenustepoverinstr
+msgctxt "idedebuggerstringconstants.lismenustepoverinstr"
+msgid "Step Over Instruction"
+msgstr "Einzelschritt über die Anweisung"
+
+#: idedebuggerstringconstants.lismenustepoverinstrhint
+msgctxt "idedebuggerstringconstants.lismenustepoverinstrhint"
+msgid "Step Over Instruction"
+msgstr "Einzelschritt über die Anweisung"
+
+#: idedebuggerstringconstants.lismenusteptocursor
+msgid "Step over to &Cursor"
+msgstr "Zum &Cursor weiter springen"
+
+#: idedebuggerstringconstants.lismenuviewassembler
+msgctxt "idedebuggerstringconstants.lismenuviewassembler"
+msgid "Assembler"
+msgstr "Assembler"
+
+#: idedebuggerstringconstants.lismenuviewbreakpointsandexceptions
+msgid "Breakpoints/Exceptions"
+msgstr "Haltepunkte/Exceptions"
+
+#: idedebuggerstringconstants.lismenuviewcallstack
+msgid "Call Stack"
+msgstr "Aufrufstack"
+
+#: idedebuggerstringconstants.lismenuviewdebugevents
+msgctxt "lazarusidestrconsts.lismenuviewdebugevents"
+msgid "Event Log"
+msgstr "Ereignis-Protokoll"
+
+#: idedebuggerstringconstants.lismenuviewdebugoutput
+msgid "Debug Output"
+msgstr "Debuggerausgaben"
+
+#: idedebuggerstringconstants.lismenuviewmemviewer
+msgid "Memory Viewer"
+msgstr "Speicherbetrachter"
+
+#: idedebuggerstringconstants.lismore
+msgctxt "lazarusidestrconsts.lismore"
+msgid "More"
+msgstr "Weiter"
+
+#: idedebuggerstringconstants.lisms
+msgid "(ms)"
+msgstr "(ms)"
+
+#: idedebuggerstringconstants.lismvsavemessagestofiletxt
+msgid "Save messages to file (*.txt)"
+msgstr "Meldungen in Datei (*.txt) schreiben"
+
+#: idedebuggerstringconstants.lisname
+msgctxt "lazarusidestrconsts.lisname"
+msgid "Name"
+msgstr "Name"
+
+#: idedebuggerstringconstants.lisoff
+msgid "? (Off)"
+msgstr "? (Aus)"
+
+#: idedebuggerstringconstants.lison
+msgid "? (On)"
+msgstr "? (An)"
+
+#: idedebuggerstringconstants.lisoutputstyle
+msgid "Output Style"
+msgstr "Ausgabestil"
+
+#: idedebuggerstringconstants.lispasscount
+msgid "Pass Count"
+msgstr "Laufzähler"
+
+#: idedebuggerstringconstants.lispefilename
+msgid "Filename:"
+msgstr "Dateiname:"
+
+#: idedebuggerstringconstants.lispendingon
+msgid "Pending (On)"
+msgstr "Ausstehend (An)"
+
+#: idedebuggerstringconstants.lisrawoutput
+msgid "Raw Output"
+msgstr "RAW-Ausgabe"
+
+#: idedebuggerstringconstants.lisregisters
+msgctxt "lazarusidestrconsts.lisregisters"
+msgid "Registers"
+msgstr "Register"
+
+#: idedebuggerstringconstants.lisrepeatcount
+msgid "Repeat Count:"
+msgstr "Wiederholungen:"
+
+#: idedebuggerstringconstants.lissearchparent
+msgid "Search Stack:"
+msgstr "Such-Stack:"
+
+#: idedebuggerstringconstants.lissearchparenterr
+msgid "Invalid limit for \"Search Stack\"."
+msgstr "Limit für “Such-Stack” ungültig."
+
+#: idedebuggerstringconstants.lissearchparenthint
+msgid "MaxCount:NamePattern"
+msgstr "MaxAnzahl:Namensmuster"
+
+#: idedebuggerstringconstants.lisskipexception
+msgid "Continue"
+msgstr "Fortsetzen"
+
+#: idedebuggerstringconstants.lissourcebreakpoint
+msgid "&Source Breakpoint ..."
+msgstr "&Quelltexthaltepunkt ..."
+
+#: idedebuggerstringconstants.lissrcline
+msgctxt "idedebuggerstringconstants.lissrcline"
+msgid "Line"
+msgstr "Zeile"
+
+#: idedebuggerstringconstants.lisstop
+msgctxt "lazarusidestrconsts.lisstop"
+msgid "Stop"
+msgstr "Halt"
+
+#: idedebuggerstringconstants.lisstyle
+msgctxt "lazarusidestrconsts.lisstyle"
+msgid "Style"
+msgstr "Stil"
+
+#: idedebuggerstringconstants.listakesnapshot
+msgid "Take a Snapshot"
+msgstr "Snapshot aufnehmen"
+
+#: idedebuggerstringconstants.listhreadid
+msgid "Thread ID"
+msgstr "Thread ID"
+
+#: idedebuggerstringconstants.listhreads
+msgctxt "lazarusidestrconsts.listhreads"
+msgid "Threads"
+msgstr "Threads"
+
+#: idedebuggerstringconstants.listhreadscurrent
+msgctxt "lazarusidestrconsts.listhreadscurrent"
+msgid "Current"
+msgstr "Aktuell"
+
+#: idedebuggerstringconstants.listhreadsfunc
+msgctxt "lazarusidestrconsts.listhreadsfunc"
+msgid "Function"
+msgstr "Funktion"
+
+#: idedebuggerstringconstants.listhreadsgoto
+msgid "Goto"
+msgstr "Gehe zu"
+
+#: idedebuggerstringconstants.listhreadsline
+msgctxt "lazarusidestrconsts.listhreadsline"
+msgid "Line"
+msgstr "Zeile"
+
+#: idedebuggerstringconstants.listhreadsnotevaluated
+msgid "Threads not evaluated"
+msgstr "Threads nicht ausgewertet"
+
+#: idedebuggerstringconstants.listhreadssrc
+msgctxt "lazarusidestrconsts.listhreadssrc"
+msgid "Source"
+msgstr "Quelle"
+
+#: idedebuggerstringconstants.listhreadsstate
+msgctxt "lazarusidestrconsts.listhreadsstate"
+msgid "State"
+msgstr "Status"
+
+#: idedebuggerstringconstants.lisunformatted
+msgid "Unformatted"
+msgstr "Unformatiert"
+
+#: idedebuggerstringconstants.lisvalue
+msgctxt "idedebuggerstringconstants.lisvalue"
+msgid "Value"
+msgstr "Wert"
+
+#: idedebuggerstringconstants.lisviewbreakpointproperties
+msgctxt "lazarusidestrconsts.lisviewbreakpointproperties"
+msgid "Breakpoint Properties ..."
+msgstr "Haltepunkt-Eigenschaften ..."
+
+#: idedebuggerstringconstants.lisviewsource
+msgid "View Source"
+msgstr "Quelle anzeigen"
+
+#: idedebuggerstringconstants.lisviewsourcedisass
+msgctxt "lazarusidestrconsts.lisviewsourcedisass"
+msgid "View Assembler"
+msgstr "Assembler anzeigen"
+
+#: idedebuggerstringconstants.liswatch
+msgid "&Watch"
+msgstr "Über&wachen"
+
+#: idedebuggerstringconstants.liswatchdata
+msgid "Watch:"
+msgstr "Überwachen:"
+
+#: idedebuggerstringconstants.liswatchkind
+msgid "Watch action"
+msgstr "Aktion überwachen"
+
+#: idedebuggerstringconstants.liswatchkindread
+msgid "Read"
+msgstr "Lesen"
+
+#: idedebuggerstringconstants.liswatchkindreadwrite
+msgid "Read/Write"
+msgstr "Lesen/Schreiben"
+
+#: idedebuggerstringconstants.liswatchkindwrite
+msgid "Write"
+msgstr "Schreiben"
+
+#: idedebuggerstringconstants.liswatchkindwritechanged
+msgid "Change (Write)"
+msgstr "Ändern (Schreiben)"
+
+#: idedebuggerstringconstants.liswatchpoint
+msgid "&Data/Watch Breakpoint ..."
+msgstr "&Datenhaltepunkt ..."
+
+#: idedebuggerstringconstants.liswatchpointbreakpoint
+msgid "&Data/watch Breakpoint ..."
+msgstr "&Datenhaltepunkt ..."
+
+#: idedebuggerstringconstants.liswatchpropert
+msgid "Watch Properties"
+msgstr "Eigenschaften überwachen"
+
+#: idedebuggerstringconstants.liswatchscope
+msgid "Watch scope"
+msgstr "Bereich überwachen"
+
+#: idedebuggerstringconstants.liswatchscopeglobal
+msgctxt "lazarusidestrconsts.liswatchscopeglobal"
+msgid "Global"
+msgstr "Allgemein"
+
+#: idedebuggerstringconstants.liswatchscopelocal
+msgid "Declaration"
+msgstr "Deklaration"
+
+#: idedebuggerstringconstants.liswatchtowatchpoint
+msgid "Create &Data/Watch Breakpoint ..."
+msgstr "&Datenhaltepunkt erzeugen ..."
+
+#: idedebuggerstringconstants.liswldeleteall
+msgid "De&lete All"
+msgstr "Alle &Löschen"
+
+#: idedebuggerstringconstants.liswldisableall
+msgid "D&isable All"
+msgstr "Alle A&bschalten"
+
+#: idedebuggerstringconstants.liswlenableall
+msgid "E&nable All"
+msgstr "Alle &einschalten"
+
+#: idedebuggerstringconstants.liswlexpression
+msgid "Expression"
+msgstr "Ausdruck"
+
+#: idedebuggerstringconstants.liswlinspectpane
+msgctxt "idedebuggerstringconstants.liswlinspectpane"
+msgid "Inspect pane"
+msgstr "Inspektionsbereich"
+
+#: idedebuggerstringconstants.liswlmemview
+msgid "Memory"
+msgstr "Speicher"
+
+#: idedebuggerstringconstants.liswlproperties
+msgid "&Properties"
+msgstr "&Eigenschaften"
+
+#: idedebuggerstringconstants.liswlquickformat
+msgid "&Format"
+msgstr "&Format"
+
+#: idedebuggerstringconstants.liswlwatchlist
+msgctxt "lazarusidestrconsts.liswlwatchlist"
+msgid "Watches"
+msgstr "Liste der überwachten Ausdrücke"
+
+#: idedebuggerstringconstants.liswordwrapbtnhint
+msgid "Word wrap"
+msgstr "Wort-Umbruch"
+
+#: idedebuggerstringconstants.memviewgroupbyte
+msgctxt "idedebuggerstringconstants.memviewgroupbyte"
+msgid "Byte"
+msgstr "Byte"
+
+#: idedebuggerstringconstants.memviewgroupdwordbigendian
+msgid "DWord (Big Endian)"
+msgstr "DWord (Big Endian)"
+
+#: idedebuggerstringconstants.memviewgroupdwordlittleendian
+msgid "DWord (Little Endian)"
+msgstr "DWord (Little Endian)"
+
+#: idedebuggerstringconstants.memviewgroupqwordbigendian
+msgid "QWord (Big Endian)"
+msgstr "QWord (Big Endian)"
+
+#: idedebuggerstringconstants.memviewgroupqwordlittleendian
+msgid "QWord (Little Endian)"
+msgstr "QWord (Little Endian)"
+
+#: idedebuggerstringconstants.memviewgroupwordbigendian
+msgid "Word (Big Endian)"
+msgstr "Word (Big Endian)"
+
+#: idedebuggerstringconstants.memviewgroupwordlittleendian
+msgid "Word (Little Endian)"
+msgstr "Word (Little Endian)"
+
+#: idedebuggerstringconstants.mnuconsoleinoutputwindow
+msgid "Console In/Output (Lazarus)"
+msgstr ""
+
+#: idedebuggerstringconstants.optdispguttercustomdisplayformat
+msgid "Custom Display Format"
+msgstr "Benutzerdefiniertes Anzeigeformat"
+
+#: idedebuggerstringconstants.regdlgbinary
+msgctxt "lazarusidestrconsts.regdlgbinary"
+msgid "Binary"
+msgstr "Binär"
+
+#: idedebuggerstringconstants.regdlgdecimal
+msgctxt "lazarusidestrconsts.regdlgdecimal"
+msgid "Decimal"
+msgstr "Dezimal"
+
+#: idedebuggerstringconstants.regdlgdefault
+msgctxt "idedebuggerstringconstants.regdlgdefault"
+msgid "Default"
+msgstr "Standard"
+
+#: idedebuggerstringconstants.regdlgdisplaytypeforselectedregisters
+msgid "Display type for selected Registers"
+msgstr "Anzeigetyp für ausgewählte Register"
+
+#: idedebuggerstringconstants.regdlgformat
+msgid "Format"
+msgstr "Format"
+
+#: idedebuggerstringconstants.regdlghex
+msgctxt "idedebuggerstringconstants.regdlghex"
+msgid "Hex"
+msgstr "Hex"
+
+#: idedebuggerstringconstants.regdlgoctal
+msgid "Octal"
+msgstr "Oktal"
+
+#: idedebuggerstringconstants.regdlgraw
+msgid "Raw"
+msgstr "RAW"
+
+#: idedebuggerstringconstants.rsaddressoffset
+msgid "Address-offset"
+msgstr "Adressen-Offset"
+
+#: idedebuggerstringconstants.rsattachto
+msgid "Attach to"
+msgstr "Anhängen an"
+
+#: idedebuggerstringconstants.rsbaseaddress
+msgid "Base-address"
+msgstr "Basisadresse"
+
+#: idedebuggerstringconstants.rsenterpid
+msgid "Enter PID"
+msgstr "PID eingeben"
+
+#: idedebuggerstringconstants.rslength
+msgid "Length"
+msgstr "Länge"
+
+#: idedebuggerstringconstants.synfnewvalueisempty
+msgid "\"New value\" is empty."
+msgstr "\"Neuer Wert\" ist leer."
+
+#: idedebuggerstringconstants.synfthedebuggerwasnotabletomodifythevalue
+msgid "The debugger was not able to modify the value."
+msgstr "Debugger konnte den Wert nicht ändern."
+
+#: idedebuggerstringconstants.uemtogglebreakpoint
+msgid "Toggle &Breakpoint"
+msgstr "Haltepunkt umschal&ten"
+
+#: idedebuggerstringconstants.valformatterchararraytostringname
+msgid "CharArray as String"
+msgstr "Char-Array als String"
+
+#: idedebuggerstringconstants.valformatterchararraytostringstopnull
+msgid "Stop at #0"
+msgstr "Bei #0 anhalten"
+
+#: idedebuggerstringconstants.valformattercolorname
+msgid "TColor"
+msgstr "TColor"
+
+#: idedebuggerstringconstants.valformattercolornamealpha
+msgid "TAlphaColor"
+msgstr "TAlphaColor"
+
+#: idedebuggerstringconstants.valformattercolorrgbdec
+msgid "RGB in decimal"
+msgstr "RGB in Dezimal"
+
+#: idedebuggerstringconstants.valformattercolorshowboth
+msgid "Show Both"
+msgstr "Beide anzeigen"
+
+#: idedebuggerstringconstants.valformattercolorshowname
+msgid "Show name"
+msgstr "Name anzeigen"
+
+#: idedebuggerstringconstants.valformattercolorshowrgb
+msgid "Show RGB"
+msgstr "RGB anzeigen"
+
+#: idedebuggerstringconstants.valformattercurrencyname
+msgid "Currency"
+msgstr "Währung"
+
+#: idedebuggerstringconstants.valformatterdatetimeformatd
+msgid "Format for date"
+msgstr "Datumsformat"
+
+#: idedebuggerstringconstants.valformatterdatetimeformatdt
+msgid "Format for date-time"
+msgstr "Datums/Zeitformat"
+
+#: idedebuggerstringconstants.valformatterdatetimeformatt
+msgid "Format for time"
+msgstr "Zeitformat"
+
+#: idedebuggerstringconstants.valformatterdatetimename
+msgid "DateTime"
+msgstr "DateTime"
+
+#: idedebuggerstringconstants.valformatterorigvalatend
+msgid "Show original value at end"
+msgstr "Ursprünglichen Wert am Ende anzeigen"
+
+#: idedebuggerstringconstants.valformatterorigvalatstart
+msgid "Show original value at start"
+msgstr "Ursprünglichen Wert am Anfang anzeigen"
+
+#: idedebuggerstringconstants.valformatterorigvalhide
+msgid "Replace/Hide original value"
+msgstr "Ursprünglichen Wert ersetzen/verstecken"
+

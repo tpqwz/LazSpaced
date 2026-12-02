@@ -1,0 +1,88 @@
+object CompilerMessagesOptionsFrame: TCompilerMessagesOptionsFrame
+  Left = 0
+  Height = 455
+  Top = 0
+  Width = 631
+  ClientHeight = 455
+  ClientWidth = 631
+  LCLVersion = '4.99.0.0'
+  TabOrder = 0
+  DesignLeft = 239
+  DesignTop = 167
+  object grpCompilerMessages: TGroupBox
+    Left = 0
+    Height = 455
+    Top = 0
+    Width = 631
+    Align = alClient
+    Caption = 'grpCompilerMessages'
+    ClientHeight = 426
+    ClientWidth = 627
+    TabOrder = 0
+    object chklistCompMsg: TCheckListBox
+      AnchorSideLeft.Control = grpCompilerMessages
+      AnchorSideTop.Control = editMsgFilter
+      AnchorSideTop.Side = asrBottom
+      AnchorSideRight.Control = grpCompilerMessages
+      AnchorSideRight.Side = asrBottom
+      AnchorSideBottom.Control = grpCompilerMessages
+      AnchorSideBottom.Side = asrBottom
+      Left = 6
+      Height = 360
+      Top = 60
+      Width = 615
+      Anchors = [akTop, akLeft, akRight, akBottom]
+      BorderSpacing.Left = 6
+      BorderSpacing.Top = 3
+      BorderSpacing.Right = 6
+      BorderSpacing.Bottom = 6
+      ItemHeight = 0
+      Sorted = True
+      TabOrder = 1
+      TopIndex = -1
+      OnItemClick = chklistCompMsgItemClick
+    end
+    object lblFilter: TLabel
+      AnchorSideTop.Control = editMsgFilter
+      AnchorSideTop.Side = asrCenter
+      Left = 6
+      Height = 18
+      Top = 32
+      Width = 47
+      Caption = 'lblFilter'
+      ParentColor = False
+    end
+    object editMsgFilter: TListFilterEdit
+      AnchorSideLeft.Control = lblFilter
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = cbTranslate
+      AnchorSideTop.Side = asrBottom
+      Left = 59
+      Height = 32
+      Top = 25
+      Width = 562
+      OnCheckItem = CheckItem
+      ButtonWidth = 23
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Left = 6
+      BorderSpacing.Top = 3
+      BorderSpacing.Right = 6
+      NumGlyphs = 1
+      MaxLength = 0
+      ParentFont = False
+      TabOrder = 0
+      FilteredListbox = chklistCompMsg
+    end
+    object cbTranslate: TCheckBox
+      AnchorSideLeft.Control = editMsgFilter
+      AnchorSideTop.Control = grpCompilerMessages
+      Left = 59
+      Height = 22
+      Top = 0
+      Width = 80
+      Caption = 'Translate'
+      TabOrder = 2
+      OnChange = cbTranslateChange
+    end
+  end
+end

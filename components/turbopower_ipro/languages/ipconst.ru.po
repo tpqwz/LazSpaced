@@ -1,0 +1,283 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: 2019-02-06 02:54+0300\n"
+"Last-Translator: Maxim Ganetsky <maxkill@mail.ru>\n"
+"Language-Team: \n"
+"Language: ru\n"
+"X-Generator: Poedit 2.2.1\n"
+
+#: ipconst.providerunknownpicture
+msgid "Invalid picture format"
+msgstr "Неверный формат изображения"
+
+#: ipconst.rsiphtmlpreviewclose
+msgid "Close"
+msgstr "Закрыть"
+
+#: ipconst.rsiphtmlpreviewfitall
+msgid "Fit all"
+msgstr "Уместить"
+
+#: ipconst.rsiphtmlpreviewfitheight
+msgid "Height"
+msgstr "Высота"
+
+#: ipconst.rsiphtmlpreviewfitwidth
+msgid "Width"
+msgstr "Ширина"
+
+#: ipconst.rsiphtmlpreviewof
+msgid "of"
+msgstr "из"
+
+#: ipconst.rsiphtmlpreviewpage
+msgid "Page:"
+msgstr "Страница:"
+
+#: ipconst.rsiphtmlpreviewprint
+msgid "Print"
+msgstr "Печать"
+
+#: ipconst.rsiphtmlpreviewprintpreview
+msgid "Print preview"
+msgstr "Предварительный просмотр"
+
+#: ipconst.rsiphtmlpreviewselectprinter
+msgid "Select printer ..."
+msgstr "Выбрать принтер ..."
+
+#: ipconst.rsiphtmlpreviewzoom
+msgid "Zoom:"
+msgstr "Масштаб:"
+
+#: ipconst.sbadframelistobject
+#, object-pascal-format
+msgid "Unrecognized object of class %s in GIF Frame List"
+msgstr "Неопознанный объект класса %s в списке фреймов GIF"
+
+#: ipconst.sbadlinelength
+msgid "Invalid line length"
+msgstr "Неверная длина строки"
+
+#: ipconst.sbadlineterminator
+msgid "Invalid line terminator"
+msgstr "Неверный признак конца строки"
+
+#: ipconst.sbadoffset
+msgid "Invalid stream offset"
+msgstr "Неверное смещение в потоке (stream)"
+
+#: ipconst.sbadpath
+msgid "Path does not exist"
+msgstr "Путь не существует"
+
+#: ipconst.sbadseekorigin
+msgid "Invalid seek origin"
+msgstr "Неверное место начала поиска"
+
+#: ipconst.sbinhexbadchar
+msgid "Invalid BinHex character"
+msgstr "Неверный символ BinHex"
+
+#: ipconst.sbinhexbaddatacrc
+msgctxt "ipconst.sbinhexbaddatacrc"
+msgid "Bad header CRC"
+msgstr "Не сходится CRC заголовка"
+
+#: ipconst.sbinhexbadformat
+msgid "Invalid BinHex format"
+msgstr "Неверный формат BinHex"
+
+#: ipconst.sbinhexbadheadercrc
+msgctxt "ipconst.sbinhexbadheadercrc"
+msgid "Bad header CRC"
+msgstr "Не сходится CRC заголовка"
+
+#: ipconst.sbinhexcolonexpected
+msgid "\":\" expected"
+msgstr "ожидается \":\""
+
+#: ipconst.sbinhexlengtherr
+msgid "Invalid data length"
+msgstr "Неверная длина данных"
+
+#: ipconst.sbinhexoddchar
+msgid "One odd character"
+msgstr "Один нечетный символ"
+
+#: ipconst.sbinhexresourceforkerr
+msgid "Resource fork present"
+msgstr "Имеется ресурс-форк"
+
+#: ipconst.scannotwritetostream
+msgid "Cannot write to stream"
+msgstr "Невозможно записать в поток"
+
+#: ipconst.shtmlcharstackoverfl
+msgid "Character stack overflow"
+msgstr "Переполнение стека символов"
+
+#: ipconst.shtmldashexp
+msgid "- expected"
+msgstr "- ожидается"
+
+#: ipconst.shtmldefbrowsecaption
+msgid "Browse ..."
+msgstr "Обзор ..."
+
+#: ipconst.shtmldefresetcaption
+msgid "Reset"
+msgstr "Сброс"
+
+#: ipconst.shtmldefsubmitcaption
+msgid "Submit"
+msgstr "Отправить"
+
+#: ipconst.shtmlexp
+msgid " expected"
+msgstr " ожидается"
+
+#: ipconst.shtmlinternal
+msgid "Internal error"
+msgstr "Внутренняя ошибка"
+
+#: ipconst.shtmlinvalign
+msgid "Invalid alignment specified"
+msgstr "Задано неверное выравнивание"
+
+#: ipconst.shtmlinvcolor
+msgid "Invalid color constant:"
+msgstr "Неверная цветовая константа:"
+
+#: ipconst.shtmlinvdir
+msgid "Invalid dir value specified"
+msgstr "Указано неверное имя каталога"
+
+#: ipconst.shtmlinvframe
+msgid "Invalid frame specified"
+msgstr "Указан неверный фрейм"
+
+#: ipconst.shtmlinvgraphic
+msgid "Invalid graphic returned"
+msgstr "Возвращена неверная графика"
+
+#: ipconst.shtmlinvint
+msgid "Invalid integer constant"
+msgstr "Неверная целая константа"
+
+#: ipconst.shtmlinvmethod
+msgid "Invalid method specified"
+msgstr "Указан неверный метод"
+
+#: ipconst.shtmlinvpicture
+msgid "Invalid picture returned"
+msgstr "Возвращено неверное изображение"
+
+#: ipconst.shtmlinvrule
+msgid "Invalid rule specified"
+msgstr "Задано неверное правило"
+
+#: ipconst.shtmlinvscroll
+msgid "Invalid scrolling specified"
+msgstr "Задана неверный шаг прокрутки"
+
+#: ipconst.shtmlinvshape
+msgid "Invalid shape specified"
+msgstr "Задан неверный шаблон"
+
+#: ipconst.shtmlinvtype
+msgid "Invalid type specified"
+msgstr "Задан неверный тип"
+
+#: ipconst.shtmlinvvaltype
+msgid "Invalid value type specified"
+msgstr "Указан неверный тип значения"
+
+#: ipconst.shtmllineerror
+#, object-pascal-format
+msgid "Error \"%s\" at line %d, position %d"
+msgstr "Ошибка \"%s\" на строке %d, позиция %d"
+
+#: ipconst.shtmlnodataprovider
+msgid "No data provider assigned"
+msgstr "Не присвоен провайдер данных"
+
+#: ipconst.shtmlnogetimage
+msgid "No OnGetImage event handler assigned"
+msgstr "Не присвоен обработчик события OnGetImage"
+
+#: ipconst.shtmlnographic
+msgid "Picture object contains no graphic object"
+msgstr "Объект изображения не содержит графического объекта"
+
+#: ipconst.shtmlnotcontainer
+msgid "Parent is not a container"
+msgstr "Родитель не является контейнером"
+
+#: ipconst.shtmlresunavail
+msgid "Resource unavailable:"
+msgstr "Ресурс недоступен:"
+
+#: ipconst.shtmltokenstackoverfl
+msgid "Token stack overflow"
+msgstr "Переполнение стека элементов"
+
+#: ipconst.shtmlunknowntok
+msgid "Unknown token"
+msgstr "Неизвестный элемент"
+
+#: ipconst.slinelengtherr
+msgid "Invalid line length for encoded text"
+msgstr "Неверная длина строки для закодированного текста"
+
+#: ipconst.smemmapfilenamerequired
+msgid "You must specify a file name for TIpMemMapStream"
+msgstr "Вы должны указать имя файла для TIpMemMapStream"
+
+#: ipconst.smemmapmustbeclosed
+#, object-pascal-format
+msgid "The %s method requires the TIpMemMapStream instance to be closed"
+msgstr "Метод %s требует закрытия экземпляра TIpMemMapStream"
+
+#: ipconst.smemmapmustbeopen
+#, object-pascal-format
+msgid "The %s method requires the TIpMemMapStream instance to be opened"
+msgstr "Метод %s требует открытия экземпляра TIpMemMapStream"
+
+#: ipconst.snoboundary
+msgid "No Mime boundary"
+msgstr "Нет границы Mime"
+
+#: ipconst.snomemorystreamerr
+msgid "No Memory Stream assigned"
+msgstr "Не присвоен поток для записи в память"
+
+#: ipconst.snoseekforread
+msgid "No seek for read"
+msgstr "Поиск для чтения не производился"
+
+#: ipconst.snoseekforwrite
+msgid "No seek for write"
+msgstr "Поиск для записи не производился"
+
+#: ipconst.snostreamerr
+msgid "Stream not assigned"
+msgstr "Поток не присвоен"
+
+#: ipconst.soriginfrombegin
+msgid "When origin is soFromBeginning, Offset must be >= 0"
+msgstr "Когда начальной точкой является soFromBeginning, смещение должно быть >= 0"
+
+#: ipconst.soriginfromend
+msgid "When origin is soFromEnd, Offset must be <= 0"
+msgstr "Когда начальной точкой является soFromEnd, смещение должно быть <= 0"
+
+#: ipconst.suuencodecounterr
+msgid "Count <> Len or Count > 63"
+msgstr "Count <> Len или Count > 63"
+

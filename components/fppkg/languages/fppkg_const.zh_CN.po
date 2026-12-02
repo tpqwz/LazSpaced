@@ -1,0 +1,263 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: X-1.9\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: 2025-05-21 22:18+0800\n"
+"Last-Translator: ACTom <i@actom.me>\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh_CN\n"
+"X-Generator: TyPoEditor 0.2\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+
+#: fppkg_const.lisfppkgbuildmethodboth
+msgid "Both"
+msgstr "两者均"
+
+#: fppkg_const.lisfppkgbuildmethodfpmake
+msgctxt "fppkg_const.lisfppkgbuildmethodfpmake"
+msgid "FPMake"
+msgstr "FPMake"
+
+#: fppkg_const.lisfppkgbuildmethodlazarus
+msgid "Lazbuild"
+msgstr "Lazbuild"
+
+#: fppkg_const.lisfppkgpckoptsbuildmethod
+msgid "Supported build methods"
+msgstr "支持的构建方法"
+
+#: fppkg_const.lisfppkgpckoptstitle
+msgctxt "fppkg_const.lisfppkgpckoptstitle"
+msgid "Fppkg"
+msgstr "Fppkg"
+
+#: fppkg_const.rsaboutform
+msgid "About form"
+msgstr "关于form"
+
+#: fppkg_const.rsarchivesdirectory
+msgid "Archives directory"
+msgstr "档案目录"
+
+#: fppkg_const.rsbuilddirectory
+msgid "Build directory"
+msgstr "构建目录"
+
+#: fppkg_const.rscompiler
+msgid "Compiler"
+msgstr "编译器"
+
+#: fppkg_const.rscompilerconfigdirectory
+msgid "Compiler config directory"
+msgstr "编译器配置目录"
+
+#: fppkg_const.rscompilertarget
+msgid "Compiler target"
+msgstr "编译器目标"
+
+#: fppkg_const.rscompilerversion
+msgid "Compiler version"
+msgstr "编译器版本"
+
+#: fppkg_const.rscustomfpmakeoptions
+msgid "Custom fpmake options"
+msgstr "自定义fpmake选项"
+
+#: fppkg_const.rsdefaultcompilerconfig
+msgid "Default compiler config"
+msgstr "默认编译器配置"
+
+#: fppkg_const.rsdownloader
+msgid "Downloader"
+msgstr "下载器"
+
+#: fppkg_const.rsfpmakecompilerconfig
+msgid "fpmake compiler config"
+msgstr "fpmake编译器配置"
+
+#: fppkg_const.rsfppkgenvironmentoptions
+msgctxt "fppkg_const.rsfppkgenvironmentoptions"
+msgid "Fppkg"
+msgstr "Fppkg"
+
+#: fppkg_const.rsfppkgenvironmentoptionscaption
+msgid "Compilation"
+msgstr "编译"
+
+#: fppkg_const.rsfppkgoptions
+msgid "fppkg options"
+msgstr "fppkg 选项"
+
+#: fppkg_const.rsfppkgsfailedresultds
+#, object-pascal-format
+msgid "Fppkg %s failed: Result %d%s%s"
+msgstr "Fppkg %s失败: 导致/结果%d%s%s"
+
+#: fppkg_const.rsfreepascalpackagemanagerforlazarus
+msgid "Free Pascal package manager for Lazarus"
+msgstr "Free Pascal包管理器用于Lazarus"
+
+#: fppkg_const.rsglobalinstalldir
+msgid "Global install dir"
+msgstr "整体安装目录"
+
+#: fppkg_const.rsglobalprefix
+msgid "Global prefix"
+msgstr "整体prefix(前置代码)"
+
+#: fppkg_const.rslocalinstalldir
+msgid "Local install dir"
+msgstr "本地安装目录"
+
+#: fppkg_const.rslocalprefix
+msgid "Local prefix"
+msgstr "局部prefix(前置代码)"
+
+#: fppkg_const.rslocalrepository
+msgid "Local repository"
+msgstr "本地存储库"
+
+#: fppkg_const.rsnofppkgexecutablefound
+msgid "No fppkg executable found"
+msgstr "没有找到ppkg可执行文件"
+
+#: fppkg_const.rsoptions
+msgid "Options"
+msgstr "选项"
+
+#: fppkg_const.rspackagefileoptionstitle
+msgctxt "fppkg_const.rspackagefileoptionstitle"
+msgid "FPMake"
+msgstr "FPMake"
+
+#: fppkg_const.rsremotemirrorsurl
+msgid "Remote mirrors URL"
+msgstr "远程mirrors URL"
+
+#: fppkg_const.rsremoterepository
+msgid "Remote repository"
+msgstr "远程存储库"
+
+#: fppkg_const.rsshowfppkgpackagemanager
+msgid "Show Fppkg Package Manager"
+msgstr "显示Fppkg包管理器"
+
+#: fppkg_const.sactarchivepackages
+msgid "create archive(s) for package(s)"
+msgstr "为软件包创建归档文件"
+
+#: fppkg_const.sactbuildpackages
+msgid "build package(s)"
+msgstr "构建软件包"
+
+#: fppkg_const.sactcleanpackages
+msgid "clean package(s)"
+msgstr "清理软件包"
+
+#: fppkg_const.sactcompilepackages
+msgid "compile packages"
+msgstr "编译软件包"
+
+#: fppkg_const.sactdownloadpackages
+msgid "download packages"
+msgstr "下载软件包"
+
+#: fppkg_const.sactfixbroken
+msgid "fix broken packages"
+msgstr "修复损坏的软件包"
+
+#: fppkg_const.sactinitializefppkg
+msgid "initialize fppkg"
+msgstr "初始化 fppkg"
+
+#: fppkg_const.sactinstallpackages
+msgid "install package(s)"
+msgstr "安装软件包"
+
+#: fppkg_const.sactuninstpackages
+msgid "uninstall package(s)"
+msgstr "卸载软件包"
+
+#: fppkg_const.sactupdate
+msgid "update repository"
+msgstr "更新仓库"
+
+#: fppkg_const.sauthor
+msgid "Author"
+msgstr "作者"
+
+#: fppkg_const.savailable
+msgid "Available"
+msgstr "可用"
+
+#: fppkg_const.scategory
+msgid "Category"
+msgstr "类别"
+
+#: fppkg_const.scpu
+msgid "CPU"
+msgstr "CPU"
+
+#: fppkg_const.sdownload
+msgid "Download"
+msgstr "下载"
+
+#: fppkg_const.semail
+msgid "Email"
+msgstr "电子邮件"
+
+#: fppkg_const.serractionfailed
+#, object-pascal-format
+msgid ""
+"Failed to %s: \n"
+"\n"
+"%s"
+msgstr ""
+"无法 %s：\n"
+"\n"
+"%s"
+
+#: fppkg_const.sfilename
+msgid "Filename"
+msgstr "文件名"
+
+#: fppkg_const.shomepage
+msgid "Homepage"
+msgstr "主页"
+
+#: fppkg_const.sinstalled
+msgid "Installed"
+msgstr "已安装"
+
+#: fppkg_const.skeywords
+msgid "Keywords"
+msgstr "关键字"
+
+#: fppkg_const.slicense
+msgid "License"
+msgstr "许可"
+
+#: fppkg_const.smsgactionsucceeded
+#, object-pascal-format
+msgid "%s succeeded."
+msgstr "%s 成功。"
+
+#: fppkg_const.smsgfppkgrunning
+msgid "A prior command is still in progress."
+msgstr "上一个命令仍在执行中。"
+
+#: fppkg_const.sos
+msgid "OS"
+msgstr "操作系统"
+
+#: fppkg_const.ssupport
+msgid "Support"
+msgstr "支持"
+
+#: fppkg_const.sunknown
+msgid "Unknown"
+msgstr "未知"
+

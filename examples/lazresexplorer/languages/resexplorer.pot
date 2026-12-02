@@ -1,0 +1,117 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8"
+
+#: reconstsunit.sabout
+msgid "About ..."
+msgstr ""
+
+#: reconstsunit.sallfilesexcutablefilesexeexedlldlldll
+msgid "All files (*.*)|*.*|Excutable files (*.exe)|*.exe|DLL (*.dll)|*.dll"
+msgstr ""
+
+#: reconstsunit.sallfilessharedlibsoso
+msgid "All files (*)|*|Shared libraries (*.so)|*.so"
+msgstr ""
+
+#: reconstsunit.sbinary
+msgid "Binary view"
+msgstr ""
+
+#: reconstsunit.sbuilddate
+msgid "Build date: "
+msgstr ""
+
+#: reconstsunit.sexit
+msgid "Exit"
+msgstr ""
+
+#: reconstsunit.sfile
+msgid "File"
+msgstr ""
+
+#: reconstsunit.sfpcversion
+msgid "FPC version: "
+msgstr ""
+
+#: reconstsunit.sheight
+msgid "Height:"
+msgstr ""
+
+#: reconstsunit.shelp
+msgid "Help"
+msgstr ""
+
+#: reconstsunit.simage
+msgid "Image"
+msgstr ""
+
+#: reconstsunit.simageindex
+msgid "Image index:"
+msgstr ""
+
+#: reconstsunit.sindexofcount
+#, object-pascal-format
+msgid "%d of %d"
+msgstr ""
+
+#: reconstsunit.slclversion
+msgid "LCL Version: "
+msgstr ""
+
+#: reconstsunit.slicense
+msgid "This program is free software under GNU GPL 2 license, see COPYING file"
+msgstr ""
+
+#: reconstsunit.snextimage
+msgid "Next image"
+msgstr ""
+
+#: reconstsunit.sopen
+msgid "Open ..."
+msgstr ""
+
+#: reconstsunit.sotherguiwidgetset
+msgid "Other GUI"
+msgstr ""
+
+#: reconstsunit.spixelformat
+msgid "Pixel format:"
+msgstr ""
+
+#: reconstsunit.sprevimage
+msgid "Previous image"
+msgstr ""
+
+#: reconstsunit.sresourceexplorer
+msgid "Resource explorer"
+msgstr ""
+
+#: reconstsunit.sresources
+msgid "Resources"
+msgstr ""
+
+#: reconstsunit.ssaveresource
+msgid "Save resource ..."
+msgstr ""
+
+#: reconstsunit.sstrings
+msgid "Strings"
+msgstr ""
+
+#: reconstsunit.stargetcpu
+msgid "Target CPU: "
+msgstr ""
+
+#: reconstsunit.stargetos
+msgid "Target OS: "
+msgstr ""
+
+#: reconstsunit.swidgetset
+#, object-pascal-format
+msgid "%s widget set"
+msgstr ""
+
+#: reconstsunit.swidth
+msgid "Width:"
+msgstr ""
+

@@ -1,0 +1,585 @@
+object DesktopOptionsFrame: TDesktopOptionsFrame
+  Left = 0
+  Height = 669
+  Top = 0
+  Width = 667
+  ClientHeight = 669
+  ClientWidth = 667
+  LCLVersion = '4.99.0.0'
+  TabOrder = 0
+  Visible = False
+  DesignLeft = 284
+  DesignTop = 216
+  object AutoSaveIntervalInSecsLabel: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = AutoSaveProjectCheckBox
+    AnchorSideTop.Side = asrBottom
+    Left = 6
+    Height = 16
+    Top = 375
+    Width = 170
+    BorderSpacing.Left = 6
+    BorderSpacing.Top = 6
+    Caption = 'AutoSaveIntervalInSecsLabel'
+    Enabled = False
+    ParentColor = False
+    Visible = False
+  end
+  object lblButtons: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = PanelGlyphsButtonsOptions
+    AnchorSideTop.Side = asrCenter
+    Left = 6
+    Height = 16
+    Top = 209
+    Width = 67
+    BorderSpacing.Left = 6
+    Caption = 'lblButtons'
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object lblMenus: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = PanelGlyphsMenusOptions
+    AnchorSideTop.Side = asrCenter
+    Left = 6
+    Height = 16
+    Top = 235
+    Width = 58
+    BorderSpacing.Left = 6
+    Caption = 'lblMenus'
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object CheckDiskChangesWithLoadingCheckBox: TCheckBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = lblCheckAndAutoSave
+    AnchorSideTop.Side = asrBottom
+    Left = 6
+    Height = 23
+    Top = 277
+    Width = 276
+    BorderSpacing.Left = 6
+    Caption = 'CheckDiskChangesWithLoadingCheckBox'
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 6
+  end
+  object ShowHintsForComponentPaletteCheckBox: TCheckBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = ShowHintsForMainSpeedButtonsCheckBox
+    AnchorSideTop.Side = asrBottom
+    Left = 6
+    Height = 23
+    Top = 158
+    Width = 283
+    BorderSpacing.Left = 6
+    Caption = 'ShowHintsForComponentPaletteCheckBox'
+    TabOrder = 3
+  end
+  object ShowHintsForMainSpeedButtonsCheckBox: TCheckBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = lblHints
+    AnchorSideTop.Side = asrBottom
+    Left = 6
+    Height = 23
+    Top = 135
+    Width = 284
+    BorderSpacing.Left = 6
+    Caption = 'ShowHintsForMainSpeedButtonsCheckBox'
+    TabOrder = 2
+  end
+  object LanguageComboBox: TComboBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = lblLanguage
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 6
+    Height = 30
+    Top = 19
+    Width = 655
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Left = 6
+    BorderSpacing.Top = 3
+    BorderSpacing.Right = 6
+    ItemHeight = 0
+    ParentShowHint = False
+    ShowHint = True
+    Style = csDropDownList
+    TabOrder = 0
+    OnChange = LanguageComboBoxChange
+  end
+  object AutoSaveIntervalInSecsComboBox: TComboBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = AutoSaveIntervalInSecsLabel
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 6
+    Height = 28
+    Top = 397
+    Width = 655
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Around = 6
+    Enabled = False
+    ItemHeight = 0
+    Items.Strings = (
+      '1200'
+      '600'
+      '300'
+      '120'
+    )
+    TabOrder = 10
+    Visible = False
+  end
+  object AutoSaveProjectCheckBox: TCheckBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = AutoSaveEditorFilesCheckBox
+    AnchorSideTop.Side = asrBottom
+    Left = 6
+    Height = 23
+    Top = 346
+    Width = 184
+    BorderSpacing.Left = 6
+    Caption = 'AutoSaveProjectCheckBox'
+    Enabled = False
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 9
+    Visible = False
+  end
+  object AutoSaveEditorFilesCheckBox: TCheckBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = AskSavingOnlySessionCheckBox
+    AnchorSideTop.Side = asrBottom
+    Left = 6
+    Height = 23
+    Top = 323
+    Width = 204
+    BorderSpacing.Left = 6
+    Caption = 'AutoSaveEditorFilesCheckBox'
+    Enabled = False
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 8
+    Visible = False
+  end
+  object ImportDesktopButton: TButton
+    AnchorSideLeft.Control = ExportDesktopButton
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = ExportDesktopButton
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 334
+    Height = 30
+    Top = 450
+    Width = 327
+    Anchors = [akTop, akLeft, akRight]
+    AutoSize = True
+    BorderSpacing.Left = 6
+    BorderSpacing.Right = 6
+    Caption = 'Import desktop'
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 12
+    Visible = False
+    OnClick = ImportDesktopButtonClick
+  end
+  object ExportDesktopButton: TButton
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = lblImportExport
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = lblCenter
+    Left = 6
+    Height = 30
+    Top = 450
+    Width = 322
+    Anchors = [akTop, akLeft, akRight]
+    AutoSize = True
+    BorderSpacing.Left = 6
+    BorderSpacing.Top = 3
+    BorderSpacing.Right = 3
+    Caption = 'Export desktop'
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 11
+    Visible = False
+    OnClick = ExportDesktopButtonClick
+  end
+  object PanelGlyphsButtonsOptions: TPanel
+    AnchorSideLeft.Control = lblButtons
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = lblGlyphs
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 79
+    Height = 23
+    Top = 206
+    Width = 582
+    Anchors = [akTop, akLeft, akRight]
+    AutoSize = True
+    BorderSpacing.Left = 6
+    BorderSpacing.Top = 3
+    BorderSpacing.Right = 6
+    BevelOuter = bvNone
+    ChildSizing.Layout = cclLeftToRightThenTopToBottom
+    ChildSizing.ControlsPerLine = 3
+    ClientHeight = 23
+    ClientWidth = 582
+    TabOrder = 4
+    object rbBtnGlyphShowSystem: TRadioButton
+      AnchorSideRight.Side = asrBottom
+      Left = 0
+      Height = 23
+      Top = 0
+      Width = 170
+      Caption = 'rbBtnGlyphShowSystem'
+      Checked = True
+      TabOrder = 0
+      TabStop = True
+    end
+    object rbBtnGlyphShowNever: TRadioButton
+      AnchorSideLeft.Side = asrCenter
+      Left = 170
+      Height = 23
+      Top = 0
+      Width = 162
+      Caption = 'rbBtnGlyphShowNever'
+      TabOrder = 1
+    end
+    object rbBtnGlyphShowAlways: TRadioButton
+      Left = 332
+      Height = 23
+      Top = 0
+      Width = 168
+      Caption = 'rbBtnGlyphShowAlways'
+      TabOrder = 2
+    end
+  end
+  object PanelGlyphsMenusOptions: TPanel
+    AnchorSideLeft.Control = PanelGlyphsButtonsOptions
+    AnchorSideTop.Control = PanelGlyphsButtonsOptions
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 79
+    Height = 23
+    Top = 232
+    Width = 582
+    Anchors = [akTop, akLeft, akRight]
+    AutoSize = True
+    BorderSpacing.Top = 3
+    BorderSpacing.Right = 6
+    BevelOuter = bvNone
+    ChildSizing.Layout = cclLeftToRightThenTopToBottom
+    ChildSizing.ControlsPerLine = 3
+    ClientHeight = 23
+    ClientWidth = 582
+    TabOrder = 5
+    object rbMenuGlyphShowSystem: TRadioButton
+      AnchorSideRight.Control = PanelGlyphsMenusOptions
+      AnchorSideRight.Side = asrBottom
+      Left = 0
+      Height = 23
+      Top = 0
+      Width = 184
+      Caption = 'rbMenuGlyphShowSystem'
+      Checked = True
+      TabOrder = 0
+      TabStop = True
+    end
+    object rbMenuGlyphShowNever: TRadioButton
+      AnchorSideLeft.Side = asrCenter
+      Left = 184
+      Height = 23
+      Top = 0
+      Width = 176
+      Caption = 'rbMenuGlyphShowNever'
+      TabOrder = 1
+    end
+    object rbMenuGlyphShowAlways: TRadioButton
+      Left = 360
+      Height = 23
+      Top = 0
+      Width = 182
+      Caption = 'rbMenuGlyphShowAlways'
+      TabOrder = 2
+    end
+  end
+  object lblCenter: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideLeft.Side = asrCenter
+    AnchorSideTop.Control = lblImportExport
+    AnchorSideTop.Side = asrBottom
+    Left = 331
+    Height = 5
+    Top = 447
+    Width = 5
+    AutoSize = False
+    ParentColor = False
+  end
+  object AskSavingOnlySessionCheckBox: TCheckBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = CheckDiskChangesWithLoadingCheckBox
+    AnchorSideTop.Side = asrBottom
+    Left = 6
+    Height = 23
+    Top = 300
+    Width = 219
+    BorderSpacing.Left = 6
+    Caption = 'AskSavingOnlySessionCheckBox'
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 7
+  end
+  object PreferDoubleClickCheckBox: TCheckBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = lblMouseAction
+    AnchorSideTop.Side = asrBottom
+    Left = 6
+    Height = 23
+    Top = 90
+    Width = 192
+    BorderSpacing.Left = 6
+    Caption = 'PreferDoubleClickCheckBox'
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 1
+  end
+  object lblLanguage: TDividerBevel
+    AnchorSideTop.Control = Owner
+    Left = 0
+    Height = 16
+    Top = 0
+    Width = 614
+    Caption = 'Language'
+    Anchors = [akTop, akLeft, akRight]
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object lblCheckAndAutoSave: TDividerBevel
+    AnchorSideTop.Control = PanelGlyphsMenusOptions
+    AnchorSideTop.Side = asrBottom
+    Left = 0
+    Height = 16
+    Top = 261
+    Width = 614
+    Caption = 'Check and Auto Save Files'
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 6
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object lblImportExport: TDividerBevel
+    AnchorSideTop.Control = AutoSaveIntervalInSecsComboBox
+    AnchorSideTop.Side = asrBottom
+    Left = 0
+    Height = 16
+    Top = 431
+    Width = 614
+    Caption = 'Import / Export'
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 6
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+    Visible = False
+  end
+  object lblGlyphs: TDividerBevel
+    AnchorSideTop.Control = ShowHintsForComponentPaletteCheckBox
+    AnchorSideTop.Side = asrBottom
+    Left = 0
+    Height = 16
+    Top = 187
+    Width = 614
+    Caption = 'Show Glyphs for'
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 6
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object lblHints: TDividerBevel
+    AnchorSideTop.Control = PreferDoubleClickCheckBox
+    AnchorSideTop.Side = asrBottom
+    Left = 0
+    Height = 16
+    Top = 119
+    Width = 614
+    Caption = 'Hints'
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 6
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object lblMouseAction: TDividerBevel
+    AnchorSideTop.Control = lblLangChangeHint
+    AnchorSideTop.Side = asrBottom
+    Left = 0
+    Height = 16
+    Top = 74
+    Width = 614
+    Caption = 'Mouse Action'
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 6
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object lblComboBoxes: TDividerBevel
+    AnchorSideTop.Control = ExportDesktopButton
+    AnchorSideTop.Side = asrBottom
+    Left = 0
+    Height = 16
+    Top = 486
+    Width = 614
+    Caption = 'ComboBoxes'
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 6
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object lblDropDownCount: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = spDropDownCount
+    AnchorSideTop.Side = asrCenter
+    Left = 6
+    Height = 16
+    Top = 511
+    Width = 134
+    BorderSpacing.Left = 6
+    Caption = 'DropDownCountLabel'
+    ParentColor = False
+  end
+  object spDropDownCount: TSpinEdit
+    AnchorSideLeft.Control = lblDropDownCount
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = lblComboBoxes
+    AnchorSideTop.Side = asrBottom
+    Left = 146
+    Height = 28
+    Top = 505
+    Width = 75
+    BorderSpacing.Left = 6
+    BorderSpacing.Top = 3
+    MaxValue = 100
+    MinValue = 3
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 13
+    Value = 8
+  end
+  object lblLangChangeHint: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = LanguageComboBox
+    AnchorSideTop.Side = asrBottom
+    Left = 6
+    Height = 16
+    Top = 52
+    Width = 109
+    BorderSpacing.Left = 6
+    BorderSpacing.Top = 3
+    Caption = 'lblLangChangeHint'
+    Font.Style = [fsItalic]
+    ParentFont = False
+    Visible = False
+  end
+  object divWheel: TDividerBevel
+    AnchorSideTop.Control = spDropDownCount
+    AnchorSideTop.Side = asrBottom
+    Left = 0
+    Height = 16
+    Top = 539
+    Width = 614
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 6
+    Font.Style = [fsBold]
+    ParentColor = False
+    ParentFont = False
+  end
+  object checkWheel: TCheckBox
+    AnchorSideLeft.Control = lblDropDownCount
+    AnchorSideTop.Control = divWheel
+    AnchorSideTop.Side = asrBottom
+    Left = 6
+    Height = 23
+    Top = 555
+    Width = 97
+    Caption = 'checkWheel'
+    TabOrder = 14
+  end
+  object lblOpenSymlinkPolicy: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = pnlOpenSymlinkPolicy
+    AnchorSideTop.Side = asrCenter
+    Left = 6
+    Height = 16
+    Top = 581
+    Width = 81
+    BorderSpacing.Left = 6
+    Caption = 'Open symlink'
+    ParentShowHint = False
+  end
+  object pnlOpenSymlinkPolicy: TPanel
+    AnchorSideLeft.Control = lblOpenSymlinkPolicy
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = checkWheel
+    AnchorSideTop.Side = asrBottom
+    Left = 97
+    Height = 23
+    Top = 578
+    Width = 318
+    AutoSize = True
+    BorderSpacing.Left = 10
+    BevelOuter = bvNone
+    ClientHeight = 23
+    ClientWidth = 318
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 15
+    object rbOSPAsk: TRadioButton
+      AnchorSideLeft.Control = pnlOpenSymlinkPolicy
+      AnchorSideTop.Control = pnlOpenSymlinkPolicy
+      Left = 0
+      Height = 23
+      Top = 0
+      Width = 85
+      Caption = 'rbOSPAsk'
+      Checked = True
+      TabOrder = 0
+      TabStop = True
+    end
+    object rbOSPTarget: TRadioButton
+      AnchorSideLeft.Control = rbOSPAsk
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = pnlOpenSymlinkPolicy
+      Left = 95
+      Height = 23
+      Top = 0
+      Width = 103
+      BorderSpacing.Left = 10
+      Caption = 'rbOSPTarget'
+      TabOrder = 1
+    end
+    object rbOSPSymlink: TRadioButton
+      AnchorSideLeft.Control = rbOSPTarget
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = pnlOpenSymlinkPolicy
+      Left = 208
+      Height = 23
+      Top = 0
+      Width = 110
+      BorderSpacing.Left = 10
+      Caption = 'rbOSPSymlink'
+      TabOrder = 2
+    end
+  end
+end

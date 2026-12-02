@@ -1,0 +1,120 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Karl-Michael Schindler <tonne1.schindler@web.de>\n"
+"Language-Team: Deutsch <lazarus@miraclec.com>\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Poedit-SourceCharset: utf-8\n"
+"X-Generator: Poedit 3.9\n"
+
+#: messagecomposer.rscancel
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: messagecomposer.rsok
+msgid "OK"
+msgstr "OK"
+
+#: messagecomposer.rstest
+msgid "Test"
+msgstr "Test"
+
+#: messagecomposer.sadd
+msgid "Add"
+msgstr "Hinzufügen"
+
+#: messagecomposer.sbuttonsarrayofconst
+msgid "Buttons (array of const)"
+msgstr "Buttons (array of const)"
+
+#: messagecomposer.sbuttonstmsgdlgbuttons
+msgid "Buttons (TMsgDlgButtons)"
+msgstr "Buttons (TMsgDlgButtons)"
+
+#: messagecomposer.scaseresult
+msgid "\"Case\" result"
+msgstr "\"Case\" Ergebnis"
+
+#: messagecomposer.sdefault
+msgid "Default"
+msgstr "Standard"
+
+#: messagecomposer.sdelete
+msgid "Delete"
+msgstr "Löschen"
+
+#: messagecomposer.sdlgcaption
+msgid "Dialog caption"
+msgstr "Dialogtitel"
+
+#: messagecomposer.sdlgtype
+msgid "Dialog type"
+msgstr "Dialogtyp"
+
+#: messagecomposer.shelpcontext
+msgid "Help context"
+msgstr "Hilfe-Kontext"
+
+#: messagecomposer.shelpfilename
+msgid "Help filename"
+msgstr "Hilfe-Dateiname"
+
+#: messagecomposer.shelpkeyword
+msgid "Help keyword"
+msgstr "Hilfe-Schlüsselwort"
+
+#: messagecomposer.sifresult
+msgid "\"If\" result"
+msgstr "\"If\" Ergebnis"
+
+#: messagecomposer.skindofmessage
+msgid "Kind of message"
+msgstr "Art der Message"
+
+#: messagecomposer.smaskinput
+#, fuzzy
+#| msgid "Mask Input"
+msgid "Mask input"
+msgstr "Maskeneingabe"
+
+#: messagecomposer.smessagecomposercaption
+msgctxt "messagecomposer.smessagecomposercaption"
+msgid "Message Composer"
+msgstr "Message-Composer"
+
+#: messagecomposer.smessagecomposermenucaption
+#, fuzzy
+#| msgid "Message Composer ..."
+msgctxt "messagecomposer.smessagecomposermenucaption"
+msgid "Message Composer ..."
+msgstr "Message-Composer ..."
+
+#: messagecomposer.smodalresult
+msgid "Modal result"
+msgstr "Modales Ergebnis"
+
+#: messagecomposer.smsgcaption
+msgid "The message to be shown"
+msgstr "Anzuzeigende Message"
+
+#: messagecomposer.snotimplementedyet
+msgid "Not implemented yet"
+msgstr "Noch nicht implementiert"
+
+#: messagecomposer.spromptcaption
+msgid "Text asking the user for input"
+msgstr "Text um nach einer Eingabe zu fragen"
+
+#: messagecomposer.ssourcewrapper
+msgid "Source wrapper"
+msgstr "Quellcode-Wrapper"
+
+#: messagecomposer.svaluevar
+msgid "Value (var)"
+msgstr "Wert (Variable)"
+

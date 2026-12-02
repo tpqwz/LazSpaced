@@ -1,0 +1,902 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: X-1.9\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: 2025-05-21 23:53+0800\n"
+"Last-Translator: ACTom <i@actom.me>\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh_CN\n"
+"X-Generator: TyPoEditor 0.2\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+
+#: syneditstrconst.scannotpause
+msgid "Can only pause when recording"
+msgstr "只能在录制时暂停"
+
+#: syneditstrconst.scannotplay
+msgid "Cannot playback macro when recording"
+msgstr "不能在录制时回放宏"
+
+#: syneditstrconst.scannotrecord
+msgid "Cannot record macro when recording"
+msgstr "无法在录制时记录宏"
+
+#: syneditstrconst.scannotresume
+msgid "Can only resume when paused"
+msgstr "只能在暂停时恢复"
+
+#: syneditstrconst.syns_attrannotation
+msgid "Annotation"
+msgstr "注释"
+
+#: syneditstrconst.syns_attrasp
+msgid "Asp"
+msgstr "Asp"
+
+#: syneditstrconst.syns_attrassembler
+msgid "Assembler"
+msgstr "汇编"
+
+#: syneditstrconst.syns_attrattributename
+msgid "Attribute Name"
+msgstr "属性名称"
+
+#: syneditstrconst.syns_attrattributevalue
+msgid "Attribute Value"
+msgstr "属性值"
+
+#: syneditstrconst.syns_attrblock
+msgid "Block"
+msgstr "语句块"
+
+#: syneditstrconst.syns_attrbrackets
+msgid "Brackets"
+msgstr "括号"
+
+#: syneditstrconst.syns_attrcaselabel
+msgid "Case label"
+msgstr "Case 标签"
+
+#: syneditstrconst.syns_attrcdata
+msgid "CDATA"
+msgstr "CDATA"
+
+#: syneditstrconst.syns_attrcdatasection
+msgid "CDATA Section"
+msgstr "CDATA 节"
+
+#: syneditstrconst.syns_attrcharacter
+msgid "Character"
+msgstr "字符"
+
+#: syneditstrconst.syns_attrcharset
+msgid "Charset"
+msgstr ""
+
+#: syneditstrconst.syns_attrchunkmarker
+msgid "Diff Chunk Marker"
+msgstr "差异块标记"
+
+#: syneditstrconst.syns_attrchunkmixed
+msgid "Diff Chunk Line Counts"
+msgstr "差异块行数计数"
+
+#: syneditstrconst.syns_attrchunknew
+msgid "Diff Chunk New Line Count"
+msgstr "差异块新行数"
+
+#: syneditstrconst.syns_attrchunkorig
+msgid "Diff Chunk Original Line Count"
+msgstr "差异块原始行数"
+
+#: syneditstrconst.syns_attrclass
+msgid "Class"
+msgstr "类"
+
+#: syneditstrconst.syns_attrclientkeyword
+msgid "Keyword (Client)"
+msgstr ""
+
+#: syneditstrconst.syns_attrcollation
+msgid "Collation"
+msgstr ""
+
+#: syneditstrconst.syns_attrcomment
+msgid "Comment"
+msgstr "注释"
+
+#: syneditstrconst.syns_attrcommentansi
+msgid "ANSI Comment"
+msgstr "ANSI 注释"
+
+#: syneditstrconst.syns_attrcommentcurly
+msgid "Curly Comment"
+msgstr "花括号注释"
+
+#: syneditstrconst.syns_attrcommentslash
+msgid "Slash Comment"
+msgstr "斜杠注释"
+
+#: syneditstrconst.syns_attrcommentsym
+msgid "Comment Symbol"
+msgstr ""
+
+#: syneditstrconst.syns_attrcondition
+msgid "Condition"
+msgstr "状态"
+
+#: syneditstrconst.syns_attrdatatype
+msgid "Data type"
+msgstr "数据类型"
+
+#: syneditstrconst.syns_attrdeclarationtype
+msgid "Declaration block type"
+msgstr "声明块类型"
+
+#: syneditstrconst.syns_attrdeclarationtypename
+msgid "Declaration block (Type) name"
+msgstr "声明块 (类型) 名称"
+
+#: syneditstrconst.syns_attrdeclarationvalue
+msgid "Declaration block value"
+msgstr "声明块值"
+
+#: syneditstrconst.syns_attrdeclarationvarconstname
+msgid "Declaration block (Var, Const) name"
+msgstr "声明块 (变量，常量) 名称"
+
+#: syneditstrconst.syns_attrdefaultpackage
+msgid "Default packages"
+msgstr "默认软件包"
+
+#: syneditstrconst.syns_attrdir
+msgid "Direction"
+msgstr "方向"
+
+#: syneditstrconst.syns_attrdirective
+msgid "Directive"
+msgstr "指令"
+
+#: syneditstrconst.syns_attrdoctype
+msgid "DOCTYPE"
+msgstr "DOCTYPE"
+
+#: syneditstrconst.syns_attrdoctypesection
+msgid "DOCTYPE Section"
+msgstr "DOCTYPE 节"
+
+#: syneditstrconst.syns_attrdocumentation
+msgid "Documentation"
+msgstr "文档"
+
+#: syneditstrconst.syns_attrelementname
+msgid "Element Name"
+msgstr "元素名称"
+
+#: syneditstrconst.syns_attrembedsql
+msgid "Embedded SQL"
+msgstr "嵌入 SQL"
+
+#: syneditstrconst.syns_attrembedtext
+msgid "Embedded text"
+msgstr "嵌入文本"
+
+#: syneditstrconst.syns_attrentityreference
+msgid "Entity Reference"
+msgstr "实体引用"
+
+#: syneditstrconst.syns_attrescapeampersand
+msgid "Escape ampersand"
+msgstr "转义和号"
+
+#: syneditstrconst.syns_attrevent
+msgid "Event"
+msgstr "事件"
+
+#: syneditstrconst.syns_attrexception
+msgid "Exception"
+msgstr "异常"
+
+#: syneditstrconst.syns_attrflags
+msgid "Flags"
+msgstr "标志"
+
+#: syneditstrconst.syns_attrfloat
+msgid "Float"
+msgstr "浮点"
+
+#: syneditstrconst.syns_attrform
+msgid "Form"
+msgstr "窗体"
+
+#: syneditstrconst.syns_attrfunction
+msgid "Function"
+msgstr "函数"
+
+#: syneditstrconst.syns_attrgenericconstraint
+msgid "Generic param constraint"
+msgstr ""
+
+#: syneditstrconst.syns_attrgenericparam
+msgid "Generic param name"
+msgstr ""
+
+#: syneditstrconst.syns_attrgotolabel
+msgid "Goto Label"
+msgstr "Goto 标签"
+
+#: syneditstrconst.syns_attrhexadecimal
+msgid "Hexadecimal"
+msgstr "十六进制"
+
+#: syneditstrconst.syns_attricon
+msgid "Icon reference"
+msgstr "图标参考"
+
+#: syneditstrconst.syns_attridedirective
+msgid "IDE Directive"
+msgstr "IDE 指令"
+
+#: syneditstrconst.syns_attridentifier
+msgid "Identifier"
+msgstr "标识符"
+
+#: syneditstrconst.syns_attrillegalchar
+msgid "Illegal char"
+msgstr "非法字符"
+
+#: syneditstrconst.syns_attrinclude
+msgid "Include"
+msgstr "包含"
+
+#: syneditstrconst.syns_attrindirect
+msgid "Indirect"
+msgstr "间接"
+
+#: syneditstrconst.syns_attrinternalfunction
+msgid "Internal function"
+msgstr "内部函数"
+
+#: syneditstrconst.syns_attrinvalidsymbol
+msgid "Invalid symbol"
+msgstr "无效符号"
+
+#: syneditstrconst.syns_attrkey
+msgid "Key"
+msgstr "键"
+
+#: syneditstrconst.syns_attrlabel
+msgid "Label"
+msgstr "标签"
+
+#: syneditstrconst.syns_attrlineadded
+msgid "Diff Added line"
+msgstr "比较添加的行"
+
+#: syneditstrconst.syns_attrlinechanged
+msgid "Diff Changed Line"
+msgstr "比较变更的行"
+
+#: syneditstrconst.syns_attrlinecontext
+msgid "Diff Context Line"
+msgstr "比较上下文的行"
+
+#: syneditstrconst.syns_attrlineremoved
+msgid "Diff Removed Line"
+msgstr "比较移除的行"
+
+#: syneditstrconst.syns_attrmacro
+msgid "Macro"
+msgstr "宏"
+
+#: syneditstrconst.syns_attrmarker
+msgid "Marker"
+msgstr "标记"
+
+#: syneditstrconst.syns_attrmathmode
+msgid "Math Mode"
+msgstr "数学模式"
+
+#: syneditstrconst.syns_attrmeasurementunitvalue
+msgid "Measurement unit"
+msgstr "测量单元"
+
+#: syneditstrconst.syns_attrmessage
+msgid "Message"
+msgstr "信息"
+
+#: syneditstrconst.syns_attrmiscellaneous
+msgid "Miscellaneous"
+msgstr "杂项"
+
+#: syneditstrconst.syns_attrmodifier
+msgid "Modifier"
+msgstr "修饰符"
+
+#: syneditstrconst.syns_attrnamespaceattrname
+msgid "Namespace Attribute Name"
+msgstr "命名空间属性名称"
+
+#: syneditstrconst.syns_attrnamespaceattrvalue
+msgid "Namespace Attribute Value"
+msgstr "命名空间属性值"
+
+#: syneditstrconst.syns_attrnamespacecolon
+msgid "Namespace Colon"
+msgstr ""
+
+#: syneditstrconst.syns_attrnamespaceidentdef
+msgid "Namespace Identifier Definition"
+msgstr ""
+
+#: syneditstrconst.syns_attrnamespaceidentprefix
+msgid "Namespace Identifier Prefix"
+msgstr ""
+
+#: syneditstrconst.syns_attrnewfile
+msgid "Diff New File"
+msgstr "比较新建文件"
+
+#: syneditstrconst.syns_attrnonreservedkeyword
+msgid "Non-reserved keyword"
+msgstr "非保留关键字"
+
+#: syneditstrconst.syns_attrnull
+msgid "Null"
+msgstr "Null"
+
+#: syneditstrconst.syns_attrnumber
+msgid "Number"
+msgstr "数字"
+
+#: syneditstrconst.syns_attroctal
+msgid "Octal"
+msgstr "八进制"
+
+#: syneditstrconst.syns_attroperator
+msgid "Operator"
+msgstr "操作符"
+
+#: syneditstrconst.syns_attrorigfile
+msgid "Diff Original File"
+msgstr "比较原始文件"
+
+#: syneditstrconst.syns_attrpasdockey
+msgid "PasDoc Keyword"
+msgstr "PasDoc 关键词"
+
+#: syneditstrconst.syns_attrpasdocsymbol
+msgid "PasDoc Symbol"
+msgstr "PasDoc 符号"
+
+#: syneditstrconst.syns_attrpasdocunknown
+msgid "PasDoc Unknown"
+msgstr "PasDoc 未知"
+
+#: syneditstrconst.syns_attrplsql
+msgid "Reserved word (PL/SQL)"
+msgstr "保留字 (PL/SQL)"
+
+#: syneditstrconst.syns_attrpragma
+msgid "Pragma"
+msgstr "附注"
+
+#: syneditstrconst.syns_attrpreprocessor
+msgid "Preprocessor"
+msgstr "预处理程序"
+
+#: syneditstrconst.syns_attrprevvalue
+msgid "Previous value"
+msgstr "前一个值"
+
+#: syneditstrconst.syns_attrprocedureheadername
+msgid "Procedure header name"
+msgstr "过程头名称"
+
+#: syneditstrconst.syns_attrprocedureheaderparam
+msgid "Procedure header param name"
+msgstr "过程头参数名"
+
+#: syneditstrconst.syns_attrprocedureheaderresult
+msgid "Procedure header result"
+msgstr "过程头结果"
+
+#: syneditstrconst.syns_attrprocedureheadertype
+msgid "Procedure header type"
+msgstr "过程头类型"
+
+#: syneditstrconst.syns_attrprocedureheadervalue
+msgid "Procedure header value"
+msgstr "过程头值"
+
+#: syneditstrconst.syns_attrprocessinginstr
+msgid "Processing Instruction"
+msgstr "处理指令"
+
+#: syneditstrconst.syns_attrprocessinginstrsym
+msgid "Processing Instruction Symbol"
+msgstr ""
+
+#: syneditstrconst.syns_attrpropertyname
+msgid "Property name"
+msgstr "属性名称"
+
+#: syneditstrconst.syns_attrqualifier
+msgid "Qualifier"
+msgstr "限定词"
+
+#: syneditstrconst.syns_attrregister
+msgid "Register"
+msgstr "注册"
+
+#: syneditstrconst.syns_attrreservedword
+msgid "Reserved word"
+msgstr "保留字"
+
+#: syneditstrconst.syns_attrroundbracket
+msgid "Round Bracket"
+msgstr "圆括号"
+
+#: syneditstrconst.syns_attrrpl
+msgid "Rpl"
+msgstr "Rpl"
+
+#: syneditstrconst.syns_attrrplcomment
+msgid "Rpl comment"
+msgstr "Rpl 注释"
+
+#: syneditstrconst.syns_attrrplkey
+msgid "Rpl key"
+msgstr "Rpl 键"
+
+#: syneditstrconst.syns_attrsasm
+msgid "SASM"
+msgstr "SASM"
+
+#: syneditstrconst.syns_attrsasmcomment
+msgid "SASM Comment"
+msgstr "SASM 注释"
+
+#: syneditstrconst.syns_attrsasmkey
+msgid "SASM Key"
+msgstr "SASM 键"
+
+#: syneditstrconst.syns_attrsecondreservedword
+msgid "Second reserved word"
+msgstr "第二个保留字"
+
+#: syneditstrconst.syns_attrsection
+msgid "Section"
+msgstr "节"
+
+#: syneditstrconst.syns_attrselectorvalue
+msgid "Selector"
+msgstr "选择器"
+
+#: syneditstrconst.syns_attrspace
+msgid "Space"
+msgstr "空格"
+
+#: syneditstrconst.syns_attrspecializeparam
+msgid "Specialize param"
+msgstr ""
+
+#: syneditstrconst.syns_attrspecialvariable
+msgid "Special variable"
+msgstr "特殊变量"
+
+#: syneditstrconst.syns_attrsqlkey
+msgid "SQL keyword"
+msgstr "SQL 关键字"
+
+#: syneditstrconst.syns_attrsqlplus
+msgid "SQL*Plus command"
+msgstr "SQL*Plus 命令"
+
+#: syneditstrconst.syns_attrsquarebracket
+msgid "Square Bracket"
+msgstr "方括号"
+
+#: syneditstrconst.syns_attrstring
+msgid "String"
+msgstr "字符串"
+
+#: syneditstrconst.syns_attrstringbacktick
+msgid "Backtick String"
+msgstr ""
+
+#: syneditstrconst.syns_attrstringcaret
+msgid "Ctrl Char (Caret)"
+msgstr ""
+
+#: syneditstrconst.syns_attrstringhash
+msgid "Ordinal Char (Hash)"
+msgstr ""
+
+#: syneditstrconst.syns_attrstringsingle
+msgid "Single quoted String"
+msgstr ""
+
+#: syneditstrconst.syns_attrstructmember
+msgid "Structure member"
+msgstr "结构成员"
+
+#: syneditstrconst.syns_attrsymbol
+msgid "Symbol"
+msgstr "符号"
+
+#: syneditstrconst.syns_attrsyntaxerror
+msgid "SyntaxError"
+msgstr "语法错误"
+
+#: syneditstrconst.syns_attrsystem
+msgid "System functions and variables"
+msgstr "系统函数和变量"
+
+#: syneditstrconst.syns_attrsystemvalue
+msgid "System value"
+msgstr "系统值"
+
+#: syneditstrconst.syns_attrtablename
+msgid "Table Name"
+msgstr "表名"
+
+#: syneditstrconst.syns_attrterminator
+msgid "Terminator"
+msgstr "终止符"
+
+#: syneditstrconst.syns_attrtexcommand
+msgid "TeX Command"
+msgstr "TeX命令"
+
+#: syneditstrconst.syns_attrtext
+msgid "Text"
+msgstr "文本"
+
+#: syneditstrconst.syns_attrtextmathmode
+msgid "Text in Math Mode"
+msgstr "文本在数学模式中"
+
+#: syneditstrconst.syns_attrunknownword
+msgid "Unknown word"
+msgstr "未知单词"
+
+#: syneditstrconst.syns_attruser
+msgid "User functions and variables"
+msgstr "用户函数和变量"
+
+#: syneditstrconst.syns_attruserfunction
+msgid "User functions"
+msgstr "用户函数"
+
+#: syneditstrconst.syns_attrvalue
+msgid "Value"
+msgstr "值"
+
+#: syneditstrconst.syns_attrvariable
+msgid "Variable"
+msgstr "变量"
+
+#: syneditstrconst.syns_attrwhitespace
+msgid "Whitespace"
+msgstr "空白"
+
+#: syneditstrconst.syns_copy
+msgid "&Copy"
+msgstr "复制(&C)"
+
+#: syneditstrconst.syns_cut
+msgid "C&ut"
+msgstr "剪切(&U)"
+
+#: syneditstrconst.syns_delete
+msgid "&Delete"
+msgstr "删除(&D)"
+
+#: syneditstrconst.syns_duplicateshortcutmsg
+#, object-pascal-format
+msgid "The keystroke \"%s\" is already assigned to another editor command. (%s)"
+msgstr "键位 \"%s\" 已经分配给其他编辑器命令。(%s)"
+
+#: syneditstrconst.syns_eduplicateshortcut
+msgid "Mouse-Shortcut already exists"
+msgstr "鼠标快捷方式已存在"
+
+#: syneditstrconst.syns_emcbreakpointtoggle
+msgid "Toggle Breakpoint"
+msgstr "切换断点"
+
+#: syneditstrconst.syns_emccodefoldcollaps
+msgid "Fold Code"
+msgstr "折叠代码"
+
+#: syneditstrconst.syns_emccodefoldcollaps_opt
+msgid "Nodes,One,\"All on line\",\"At Caret\",\"Current Node\""
+msgstr "节点，一，“全部在线”，“在光标处”，“当前节点”"
+
+#: syneditstrconst.syns_emccodefoldcontextmenu
+msgid "Fold Menu"
+msgstr "折叠菜单"
+
+#: syneditstrconst.syns_emccodefoldexpand
+msgid "Unfold Code"
+msgstr "展开代码"
+
+#: syneditstrconst.syns_emccodefoldexpand_opt
+msgid "Nodes,One,\"All on line\""
+msgstr "节点，一，“全部在线”"
+
+#: syneditstrconst.syns_emccontextmenu
+msgid "Popup Menu"
+msgstr "弹出式菜单"
+
+#: syneditstrconst.syns_emccontextmenucaretmove_opt
+msgid "\"Move caret, when selection exists\", Never, \"Click outside\", Always"
+msgstr "\"当存在选区时光标移动\"，从不，\"点击外部\"，始终"
+
+#: syneditstrconst.syns_emcmouselink
+msgid "Source Link"
+msgstr "源链接"
+
+#: syneditstrconst.syns_emcmouselink_opt
+msgid "Underline,yes, no"
+msgstr "下划线，是，否"
+
+#: syneditstrconst.syns_emcnone
+msgid "No Action"
+msgstr "没有动作"
+
+#: syneditstrconst.syns_emcoverviewguttergotomark
+msgid "Jump to Mark (Overview Gutter)"
+msgstr "跳到标记 (概览边栏)"
+
+#: syneditstrconst.syns_emcoverviewgutterscrollto
+msgid "Scroll (Overview Gutter)"
+msgstr "滚动 (概览边栏)"
+
+#: syneditstrconst.syns_emcpasteselection
+msgid "Quick Paste Selection"
+msgstr "快速粘贴选择"
+
+#: syneditstrconst.syns_emcpluginextlinkcopyexternallink
+msgid "Copy external link"
+msgstr ""
+
+#: syneditstrconst.syns_emcpluginextlinkopenexternallink
+msgid "Open external link"
+msgstr ""
+
+#: syneditstrconst.syns_emcpluginextlinkselectexternallink
+msgid "Select external link"
+msgstr ""
+
+#: syneditstrconst.syns_emcpluginmulticaretselectiontocarets
+msgid "Set carets at EOL in selected lines"
+msgstr "在选区的行尾设置光标"
+
+#: syneditstrconst.syns_emcpluginmulticarettogglecaret
+msgid "Toggle extra caret"
+msgstr "切换额外光标"
+
+#: syneditstrconst.syns_emcselection_opt
+msgid "Mode,Begin,Continue"
+msgstr "模式开始继续"
+
+#: syneditstrconst.syns_emcselectline
+msgid "Select Line"
+msgstr "选择行"
+
+#: syneditstrconst.syns_emcselectline_opt
+msgid "\"Include spaces\",no,yes"
+msgstr "\"包括空格\",否,是"
+
+#: syneditstrconst.syns_emcselectpara
+msgid "Select Paragraph"
+msgstr "选择段落"
+
+#: syneditstrconst.syns_emcselectword
+msgid "Select Word"
+msgstr "选择单词"
+
+#: syneditstrconst.syns_emcstartcolumnselections
+msgid "Column Selection"
+msgstr "列选择"
+
+#: syneditstrconst.syns_emcstartdragmove
+msgid "Drag Selection"
+msgstr "拖拽选择"
+
+#: syneditstrconst.syns_emcstartdragmove_opt
+msgid "\"Caret on up if not dragged\",yes,no"
+msgstr "\"如果未拖动则光标向上\"，是，否"
+
+#: syneditstrconst.syns_emcstartlineselections
+msgid "Line Selection"
+msgstr "行选区"
+
+#: syneditstrconst.syns_emcstartlineselectionsnoneempty
+msgid "Line Selection (select immediate)"
+msgstr "行选区（立即选择）"
+
+#: syneditstrconst.syns_emcstartselection
+msgid "Selection"
+msgstr "选区"
+
+#: syneditstrconst.syns_emcstartselectlines
+msgid "Selection (lines)"
+msgstr "选区（行）"
+
+#: syneditstrconst.syns_emcstartselecttokens
+msgid "Selection (tokens) "
+msgstr "选区 (tokens)"
+
+#: syneditstrconst.syns_emcstartselectwords
+msgid "Selection (words)"
+msgstr "选区（单词）"
+
+#: syneditstrconst.syns_emcsyneditcommand
+msgid "IDE Command"
+msgstr "IDE 命令"
+
+#: syneditstrconst.syns_emcwheelhorizscrolldown
+msgid "Wheel scroll down (Horizontal)"
+msgstr "滚轮向下滚动 (水平)"
+
+#: syneditstrconst.syns_emcwheelhorizscrollup
+msgid "Wheel scroll up (Horizontal)"
+msgstr "滚轮向上滚动 (水平)"
+
+#: syneditstrconst.syns_emcwheelscrolldown
+msgid "Wheel scroll down"
+msgstr "滚轮向下滚动"
+
+#: syneditstrconst.syns_emcwheelscrollup
+msgid "Wheel scroll up"
+msgstr "滚轮向上滚动"
+
+#: syneditstrconst.syns_emcwheelscroll_opt
+msgid "Speed,\"System settings\",Lines,Pages,\"Pages (less one line)\""
+msgstr "速度,\"系统设置\",行,页,\"页(至少一行)\""
+
+#: syneditstrconst.syns_emcwheelvertscrolldown
+msgid "Wheel scroll down (Vertical)"
+msgstr "滚轮向下滚动 (垂直)"
+
+#: syneditstrconst.syns_emcwheelvertscrollup
+msgid "Wheel scroll up (Vertical)"
+msgstr "向上滚动 (垂直)"
+
+#: syneditstrconst.syns_emcwheelzoomin
+msgid "Wheel zoom in"
+msgstr "滚轮放大"
+
+#: syneditstrconst.syns_emcwheelzoomnorm
+msgid "Wheel zoom default"
+msgstr "滚轮缩放默认值"
+
+#: syneditstrconst.syns_emcwheelzoomout
+msgid "Wheel zoom out"
+msgstr "滚轮缩放缩小"
+
+#: syneditstrconst.syns_exporterformathtml
+msgid "HTML"
+msgstr "HTML"
+
+#: syneditstrconst.syns_exporterformatrtf
+msgid "RTF"
+msgstr "RTF"
+
+#: syneditstrconst.syns_filterbatch
+msgid "MS-DOS Batch Files (*.bat;*.cmd)|*.bat;*.cmd"
+msgstr "MS-DOS 批处理文件 (*.bat;*.cmd)|*.bat;*.cmd"
+
+#: syneditstrconst.syns_filtercpp
+msgid "C++ Files (*.c,*.cpp,*.h,*.hpp,*.hh)|*.c;*.cpp;*.h;*.hpp;*.hh"
+msgstr "C++ 文件 (*.c,*.cpp,*.h,*.hpp,*.hh)|*.c;*.cpp;*.h;*.hpp;*.hh"
+
+#: syneditstrconst.syns_filtercss
+msgid "Cascading Stylesheets (*.css)|*.css"
+msgstr "级联样式表 (*.css)|*.css"
+
+#: syneditstrconst.syns_filterhtml
+msgid "HTML Document (*.htm,*.html)|*.htm;*.html"
+msgstr "HTML 文档 (*.htm,*.html)|*.htm;*.html"
+
+#: syneditstrconst.syns_filterini
+msgid "INI Files (*.ini)|*.ini"
+msgstr "INI 文件 (*.ini)|*.ini"
+
+#: syneditstrconst.syns_filterjava
+msgid "Java Files (*.java)|*.java"
+msgstr "Java 文件 (*.java)|*.java"
+
+#: syneditstrconst.syns_filterjscript
+msgid "Javascript Files (*.js)|*.js"
+msgstr "JavaScript 文件 (*.js)|*.js"
+
+#: syneditstrconst.syns_filterlfm
+msgid "Lazarus Form Files (*.lfm)|*.lfm"
+msgstr "Lazarus 窗体文件 (*.lfm)|*.lfm"
+
+#: syneditstrconst.syns_filterpascal
+msgid "Pascal Files (*.pas,*.dpr,*.dpk,*.inc)|*.pas;*.dpr;*.dpk;*.inc"
+msgstr "Pascal 文件 (*.pas,*.dpr,*.dpk,*.inc)|*.pas;*.dpr;*.dpk;*.inc"
+
+#: syneditstrconst.syns_filterperl
+msgid "Perl Files (*.pl,*.pm,*.cgi)|*.pl;*.pm;*.cgi"
+msgstr "Perl 文件 (*.pl,*.pm,*.cgi)|*.pl;*.pm;*.cgi"
+
+#: syneditstrconst.syns_filterphp
+msgid "PHP Files (*.php,*.php3,*.phtml,*.inc)|*.php;*.php3;*.phtml;*.inc"
+msgstr "PHP 文件 (*.php,*.php3,*.phtml,*.inc)|*.php;*.php3;*.phtml;*.inc"
+
+#: syneditstrconst.syns_filterpo
+msgid "Po Files (*.po)|*.po"
+msgstr "Po 文件 (*.po)|*.po"
+
+#: syneditstrconst.syns_filterpython
+msgid "Python Files (*.py)|*.py"
+msgstr "Python 文件 (*.py)|*.py"
+
+#: syneditstrconst.syns_filtersql
+msgid "SQL Files (*.sql)|*.sql"
+msgstr "SQL 文件 (*.sql)|*.sql"
+
+#: syneditstrconst.syns_filtertex
+msgid "TeX Files (*.tex)|*.tex"
+msgstr "TeX 文件 (*.tex)|*.tex"
+
+#: syneditstrconst.syns_filterunixshellscript
+msgid "UNIX Shell Scripts (*.sh)|*.sh"
+msgstr "UNIX Shell 脚本 (*.sh)|*.sh"
+
+#: syneditstrconst.syns_filtervisualbasic
+msgid "Visual Basic Files (*.bas)|*.bas"
+msgstr "Visual Basic 文件 (*.bas)|*.bas"
+
+#: syneditstrconst.syns_filterxml
+msgid "XML Document (*.xml,*.xsd,*.xsl,*.xslt,*.dtd)|*.xml;*.xsd;*.xsl;*.xslt;*.dtd"
+msgstr "XML 文档 (*.xml,*.xsd,*.xsl,*.xslt,*.dtd)|*.xml;*.xsd;*.xsl;*.xslt;*.dtd"
+
+#: syneditstrconst.syns_paste
+msgid "&Paste"
+msgstr "粘贴(&P)"
+
+#: syneditstrconst.syns_previewscrollinfofmt
+#, object-pascal-format
+msgid "Page: %d"
+msgstr "页: %d"
+
+#: syneditstrconst.syns_redo
+msgid "&Redo"
+msgstr "重做(&R)"
+
+#: syneditstrconst.syns_scrollinfofmt
+#, object-pascal-format
+msgid "%d - %d"
+msgstr "%d - %d"
+
+#: syneditstrconst.syns_scrollinfofmttop
+#, object-pascal-format
+msgid "Top Line: %d"
+msgstr "顶行： %d"
+
+#: syneditstrconst.syns_selectall
+msgid "Select &all"
+msgstr "选择全部(&A)"
+
+#: syneditstrconst.syns_shortcutnone
+msgid "<none>"
+msgstr "<无>"
+
+#: syneditstrconst.syns_undo
+msgid "&Undo"
+msgstr "撤消(&U)"
+
+#: syneditstrconst.syns_untitled
+msgid "Untitled"
+msgstr "未命名"
+

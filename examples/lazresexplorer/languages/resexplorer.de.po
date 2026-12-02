@@ -1,0 +1,127 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Karl-Michael Schindler <tonne1.schindler@web.de>\n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.9\n"
+
+#: reconstsunit.sabout
+msgid "About ..."
+msgstr "Über..."
+
+#: reconstsunit.sallfilesexcutablefilesexeexedlldlldll
+msgid "All files (*.*)|*.*|Excutable files (*.exe)|*.exe|DLL (*.dll)|*.dll"
+msgstr "Alle Dateien (*.*)|*.*|Ausführbare Dateien (*.exe)|*.exe|DLL(*.dll)|*.dll"
+
+#: reconstsunit.sallfilessharedlibsoso
+msgid "All files (*)|*|Shared libraries (*.so)|*.so"
+msgstr "Alle Dateien (*)|Bibliotheksdateien (*.so)|*.so"
+
+#: reconstsunit.sbinary
+msgid "Binary view"
+msgstr "Binäransicht"
+
+#: reconstsunit.sbuilddate
+msgid "Build date: "
+msgstr "Build-Datum: "
+
+#: reconstsunit.sexit
+msgid "Exit"
+msgstr "Beenden"
+
+#: reconstsunit.sfile
+msgid "File"
+msgstr "Datei"
+
+#: reconstsunit.sfpcversion
+msgid "FPC version: "
+msgstr "FPC-Version: "
+
+#: reconstsunit.sheight
+msgid "Height:"
+msgstr "Höhe:"
+
+#: reconstsunit.shelp
+msgid "Help"
+msgstr "Hilfe"
+
+#: reconstsunit.simage
+msgid "Image"
+msgstr "Bild"
+
+#: reconstsunit.simageindex
+msgid "Image index:"
+msgstr "Bild-Index:"
+
+#: reconstsunit.sindexofcount
+#, object-pascal-format
+msgid "%d of %d"
+msgstr "%d von %d"
+
+#: reconstsunit.slclversion
+msgid "LCL Version: "
+msgstr "LCL-Version: "
+
+#: reconstsunit.slicense
+msgid "This program is free software under GNU GPL 2 license, see COPYING file"
+msgstr "Dieses Programm ist freie Software unter der GNU GPL 2 Lizenz, siehe Datei COPYING"
+
+#: reconstsunit.snextimage
+msgid "Next image"
+msgstr "Nächstes Bild"
+
+#: reconstsunit.sopen
+msgid "Open ..."
+msgstr "Öffnen ..."
+
+#: reconstsunit.sotherguiwidgetset
+msgid "Other GUI"
+msgstr "Anderes GUI"
+
+#: reconstsunit.spixelformat
+msgid "Pixel format:"
+msgstr "Pixel-Format:"
+
+#: reconstsunit.sprevimage
+msgid "Previous image"
+msgstr "Voriges Bild"
+
+#: reconstsunit.sresourceexplorer
+msgid "Resource explorer"
+msgstr "Ressource-Explorer"
+
+#: reconstsunit.sresources
+msgid "Resources"
+msgstr "Ressourcen"
+
+#: reconstsunit.ssaveresource
+msgid "Save resource ..."
+msgstr "Ressource speichern ..."
+
+#: reconstsunit.sstrings
+msgid "Strings"
+msgstr "Strings"
+
+#: reconstsunit.stargetcpu
+msgid "Target CPU: "
+msgstr "Ziel-CPU: "
+
+#: reconstsunit.stargetos
+msgid "Target OS: "
+msgstr "Ziel-OS: "
+
+#: reconstsunit.swidgetset
+#, object-pascal-format
+msgid "%s widget set"
+msgstr "%s Widget-Set"
+
+#: reconstsunit.swidth
+msgid "Width:"
+msgstr "Breite:"
+

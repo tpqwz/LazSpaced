@@ -1,0 +1,50 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Karl-Michael Schindler <tonne1.schindler@web.de>\n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.9\n"
+
+#: packagetabsstr.saddtoproject
+msgid "Add To Project"
+msgstr "Zum Projekt hinzufügen"
+
+#: packagetabsstr.scloneto
+msgid "Clone To"
+msgstr "Klonen zu"
+
+#: packagetabsstr.scloseall
+msgid "Close All"
+msgstr "Alle schließen"
+
+#: packagetabsstr.scopyfilepathtoclipboard
+msgid "Copy File Path To Clipboard"
+msgstr "Dateipfad in Zwischenablage kopieren"
+
+#: packagetabsstr.sfindinotherwindow
+msgid "Find In Other Window"
+msgstr "In anderem Fenster suchen"
+
+#: packagetabsstr.smoveto
+msgid "Move To"
+msgstr "Verschieben zu"
+
+#: packagetabsstr.snewwindow
+msgid "New Window"
+msgstr "Neues Fenster"
+
+#: packagetabsstr.sopenpackage
+msgid "Open package"
+msgstr "Package öffnen"
+
+#: packagetabsstr.sother
+msgid "Other"
+msgstr "Andere"
+

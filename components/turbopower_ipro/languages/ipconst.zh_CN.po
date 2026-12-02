@@ -1,0 +1,284 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Project-Id-Version: X-1.9\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: 2025-05-22 00:05+0800\n"
+"Last-Translator: ACTom <i@actom.me>\n"
+"Language-Team: \n"
+"Language: zh_CN\n"
+"X-Generator: TyPoEditor 0.2\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+
+#: ipconst.providerunknownpicture
+msgid "Invalid picture format"
+msgstr "无效的图像格式"
+
+#: ipconst.rsiphtmlpreviewclose
+msgid "Close"
+msgstr "关闭"
+
+#: ipconst.rsiphtmlpreviewfitall
+msgid "Fit all"
+msgstr "适合所有"
+
+#: ipconst.rsiphtmlpreviewfitheight
+msgid "Height"
+msgstr "高度"
+
+#: ipconst.rsiphtmlpreviewfitwidth
+msgid "Width"
+msgstr "宽度"
+
+#: ipconst.rsiphtmlpreviewof
+msgid "of"
+msgstr "的"
+
+#: ipconst.rsiphtmlpreviewpage
+msgid "Page:"
+msgstr "页面:"
+
+#: ipconst.rsiphtmlpreviewprint
+msgid "Print"
+msgstr "打印"
+
+#: ipconst.rsiphtmlpreviewprintpreview
+msgid "Print preview"
+msgstr "打印预览"
+
+#: ipconst.rsiphtmlpreviewselectprinter
+msgid "Select printer ..."
+msgstr "选择打印机 ..."
+
+#: ipconst.rsiphtmlpreviewzoom
+msgid "Zoom:"
+msgstr "缩放:"
+
+#: ipconst.sbadframelistobject
+#, object-pascal-format
+msgid "Unrecognized object of class %s in GIF Frame List"
+msgstr "GIF 帧列表中未识别的 %s 类对象"
+
+#: ipconst.sbadlinelength
+msgid "Invalid line length"
+msgstr "无效的行长度"
+
+#: ipconst.sbadlineterminator
+msgid "Invalid line terminator"
+msgstr "无效的行结束符"
+
+#: ipconst.sbadoffset
+msgid "Invalid stream offset"
+msgstr "无效的流偏移量"
+
+#: ipconst.sbadpath
+msgid "Path does not exist"
+msgstr "路径不存在"
+
+#: ipconst.sbadseekorigin
+msgid "Invalid seek origin"
+msgstr "无效的查询(seek)起源(origin)"
+
+#: ipconst.sbinhexbadchar
+msgid "Invalid BinHex character"
+msgstr "无效的BinHex字符"
+
+#: ipconst.sbinhexbaddatacrc
+msgctxt "ipconst.sbinhexbaddatacrc"
+msgid "Bad header CRC"
+msgstr "坏的头文件(header)循环冗余码校验(CRC)"
+
+#: ipconst.sbinhexbadformat
+msgid "Invalid BinHex format"
+msgstr "无效的BinHex格式"
+
+#: ipconst.sbinhexbadheadercrc
+msgctxt "ipconst.sbinhexbadheadercrc"
+msgid "Bad header CRC"
+msgstr "坏的头文件(header)循环冗余码校验(CRC)"
+
+#: ipconst.sbinhexcolonexpected
+msgid "\":\" expected"
+msgstr "\":\"被要求"
+
+#: ipconst.sbinhexlengtherr
+msgid "Invalid data length"
+msgstr "无效的数据长度"
+
+#: ipconst.sbinhexoddchar
+msgid "One odd character"
+msgstr "一个奇怪的字符"
+
+#: ipconst.sbinhexresourceforkerr
+msgid "Resource fork present"
+msgstr "资源叉存在"
+
+#: ipconst.scannotwritetostream
+msgid "Cannot write to stream"
+msgstr "不能写到流"
+
+#: ipconst.shtmlcharstackoverfl
+msgid "Character stack overflow"
+msgstr "字符堆栈溢出"
+
+#: ipconst.shtmldashexp
+msgid "- expected"
+msgstr "- 要求"
+
+#: ipconst.shtmldefbrowsecaption
+msgid "Browse ..."
+msgstr "浏览..."
+
+#: ipconst.shtmldefresetcaption
+msgid "Reset"
+msgstr "重置"
+
+#: ipconst.shtmldefsubmitcaption
+msgid "Submit"
+msgstr "提交(Submit)"
+
+#: ipconst.shtmlexp
+msgid " expected"
+msgstr "要求"
+
+#: ipconst.shtmlinternal
+msgid "Internal error"
+msgstr "内部错误"
+
+#: ipconst.shtmlinvalign
+msgid "Invalid alignment specified"
+msgstr "无效的对齐指定"
+
+#: ipconst.shtmlinvcolor
+msgid "Invalid color constant:"
+msgstr "无效的颜色常数:"
+
+#: ipconst.shtmlinvdir
+msgid "Invalid dir value specified"
+msgstr "无效的目录指定"
+
+#: ipconst.shtmlinvframe
+msgid "Invalid frame specified"
+msgstr "无效的帧指定"
+
+#: ipconst.shtmlinvgraphic
+msgid "Invalid graphic returned"
+msgstr "无效的图像返回"
+
+#: ipconst.shtmlinvint
+msgid "Invalid integer constant"
+msgstr "无效的整数常数"
+
+#: ipconst.shtmlinvmethod
+msgid "Invalid method specified"
+msgstr "无效的方法指定"
+
+#: ipconst.shtmlinvpicture
+msgid "Invalid picture returned"
+msgstr "无效的图片返回"
+
+#: ipconst.shtmlinvrule
+msgid "Invalid rule specified"
+msgstr "无效的规则指定"
+
+#: ipconst.shtmlinvscroll
+msgid "Invalid scrolling specified"
+msgstr "无效的滚动指定"
+
+#: ipconst.shtmlinvshape
+msgid "Invalid shape specified"
+msgstr "无效的形状指定"
+
+#: ipconst.shtmlinvtype
+msgid "Invalid type specified"
+msgstr "无效的类型指定"
+
+#: ipconst.shtmlinvvaltype
+msgid "Invalid value type specified"
+msgstr "无效的数值类型指定"
+
+#: ipconst.shtmllineerror
+#, object-pascal-format
+msgid "Error \"%s\" at line %d, position %d"
+msgstr "错误\"%s\"在行%d, 位置%d"
+
+#: ipconst.shtmlnodataprovider
+msgid "No data provider assigned"
+msgstr "未分配数据提供程序"
+
+#: ipconst.shtmlnogetimage
+msgid "No OnGetImage event handler assigned"
+msgstr "未分配 OnGetImage 事件处理程序"
+
+#: ipconst.shtmlnographic
+msgid "Picture object contains no graphic object"
+msgstr "图片对象不包含任何图形对象"
+
+#: ipconst.shtmlnotcontainer
+msgid "Parent is not a container"
+msgstr "Parent不是容器"
+
+#: ipconst.shtmlresunavail
+msgid "Resource unavailable:"
+msgstr "资源不可用:"
+
+#: ipconst.shtmltokenstackoverfl
+msgid "Token stack overflow"
+msgstr "令牌栈溢出"
+
+#: ipconst.shtmlunknowntok
+msgid "Unknown token"
+msgstr "未知记号()token"
+
+#: ipconst.slinelengtherr
+msgid "Invalid line length for encoded text"
+msgstr "编码文本的行长度无效"
+
+#: ipconst.smemmapfilenamerequired
+msgid "You must specify a file name for TIpMemMapStream"
+msgstr "你必须为TIpMemMapStream指定一个文件名"
+
+#: ipconst.smemmapmustbeclosed
+#, object-pascal-format
+msgid "The %s method requires the TIpMemMapStream instance to be closed"
+msgstr "%s 方法需要 TIpMemMapStream 实例被关闭"
+
+#: ipconst.smemmapmustbeopen
+#, object-pascal-format
+msgid "The %s method requires the TIpMemMapStream instance to be opened"
+msgstr "%s 方法需要 TIpMemMapStream 实例处于打开状态"
+
+#: ipconst.snoboundary
+msgid "No Mime boundary"
+msgstr "没有MIME边界"
+
+#: ipconst.snomemorystreamerr
+msgid "No Memory Stream assigned"
+msgstr "未分配内存流"
+
+#: ipconst.snoseekforread
+msgid "No seek for read"
+msgstr "没有读取定位"
+
+#: ipconst.snoseekforwrite
+msgid "No seek for write"
+msgstr "写入时无查找"
+
+#: ipconst.snostreamerr
+msgid "Stream not assigned"
+msgstr "流未分配"
+
+#: ipconst.soriginfrombegin
+msgid "When origin is soFromBeginning, Offset must be >= 0"
+msgstr "当 origin 为 soFromBeginning 时 Offset 必须 >= 0"
+
+#: ipconst.soriginfromend
+msgid "When origin is soFromEnd, Offset must be <= 0"
+msgstr "当 origin 为 soFromEnd 时Offset 必须 <= 0"
+
+#: ipconst.suuencodecounterr
+msgid "Count <> Len or Count > 63"
+msgstr "计数 <> 长度 或 计数 > 63"
+

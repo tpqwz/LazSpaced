@@ -1,0 +1,283 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Péter Gábor <ptrg@freemail.hu>\n"
+"Language-Team: Magyar (Hungarian)\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 1.8.7.1\n"
+
+#: ipconst.providerunknownpicture
+msgid "Invalid picture format"
+msgstr "Érvénytelen képformátum"
+
+#: ipconst.rsiphtmlpreviewclose
+msgid "Close"
+msgstr "Bezárás"
+
+#: ipconst.rsiphtmlpreviewfitall
+msgid "Fit all"
+msgstr "Helykitöltés"
+
+#: ipconst.rsiphtmlpreviewfitheight
+msgid "Height"
+msgstr "Magasság"
+
+#: ipconst.rsiphtmlpreviewfitwidth
+msgid "Width"
+msgstr "Szélesség"
+
+#: ipconst.rsiphtmlpreviewof
+msgid "of"
+msgstr "/"
+
+#: ipconst.rsiphtmlpreviewpage
+msgid "Page:"
+msgstr "Oldal:"
+
+#: ipconst.rsiphtmlpreviewprint
+msgid "Print"
+msgstr "Nyomtatás"
+
+#: ipconst.rsiphtmlpreviewprintpreview
+msgid "Print preview"
+msgstr "Nyomtatási kép"
+
+#: ipconst.rsiphtmlpreviewselectprinter
+msgid "Select printer ..."
+msgstr "Nyomtató választása..."
+
+#: ipconst.rsiphtmlpreviewzoom
+msgid "Zoom:"
+msgstr "Nagyítás:"
+
+#: ipconst.sbadframelistobject
+#, object-pascal-format
+msgid "Unrecognized object of class %s in GIF Frame List"
+msgstr "Ismeretlen %s osztályú objektum a GIF képkockalistában"
+
+#: ipconst.sbadlinelength
+msgid "Invalid line length"
+msgstr "Érvénytelen sorhossz"
+
+#: ipconst.sbadlineterminator
+msgid "Invalid line terminator"
+msgstr "Érvénytelen sorvég"
+
+#: ipconst.sbadoffset
+msgid "Invalid stream offset"
+msgstr "Érvénytelen adatfolyam pozíció"
+
+#: ipconst.sbadpath
+msgid "Path does not exist"
+msgstr "Az elérési út nem létezik"
+
+#: ipconst.sbadseekorigin
+msgid "Invalid seek origin"
+msgstr "Érvénytelen kezdőpont a pozicionáláshoz"
+
+#: ipconst.sbinhexbadchar
+msgid "Invalid BinHex character"
+msgstr "Érvénytelen BinHex karakter"
+
+#: ipconst.sbinhexbaddatacrc
+msgctxt "ipconst.sbinhexbaddatacrc"
+msgid "Bad header CRC"
+msgstr "Hibás fejléc CRC"
+
+#: ipconst.sbinhexbadformat
+msgid "Invalid BinHex format"
+msgstr "Érvénytelen BinHex formátum"
+
+#: ipconst.sbinhexbadheadercrc
+msgctxt "ipconst.sbinhexbadheadercrc"
+msgid "Bad header CRC"
+msgstr "Hibás fejléc CRC"
+
+#: ipconst.sbinhexcolonexpected
+msgid "\":\" expected"
+msgstr "\":\" szükséges"
+
+#: ipconst.sbinhexlengtherr
+msgid "Invalid data length"
+msgstr "Érvénytelen adathosszúság"
+
+#: ipconst.sbinhexoddchar
+msgid "One odd character"
+msgstr "Egy furcsa karakter"
+
+#: ipconst.sbinhexresourceforkerr
+msgid "Resource fork present"
+msgstr "Erőforrás-elágazás"
+
+#: ipconst.scannotwritetostream
+msgid "Cannot write to stream"
+msgstr "Nem lehet írni az adatfolyamot"
+
+#: ipconst.shtmlcharstackoverfl
+msgid "Character stack overflow"
+msgstr "Karakter-verem túlcsordulás"
+
+#: ipconst.shtmldashexp
+msgid "- expected"
+msgstr "- szükséges"
+
+#: ipconst.shtmldefbrowsecaption
+msgid "Browse ..."
+msgstr "Tallózás ..."
+
+#: ipconst.shtmldefresetcaption
+msgid "Reset"
+msgstr "Alaphelyzet"
+
+#: ipconst.shtmldefsubmitcaption
+msgid "Submit"
+msgstr "Elküldés"
+
+#: ipconst.shtmlexp
+msgid " expected"
+msgstr " szükséges"
+
+#: ipconst.shtmlinternal
+msgid "Internal error"
+msgstr "Belső hiba"
+
+#: ipconst.shtmlinvalign
+msgid "Invalid alignment specified"
+msgstr "A megadott igazítás érvénytelen"
+
+#: ipconst.shtmlinvcolor
+msgid "Invalid color constant:"
+msgstr "Érvénytelen szín-konstans:"
+
+#: ipconst.shtmlinvdir
+msgid "Invalid dir value specified"
+msgstr "A megadott irányérték érvénytelen"
+
+#: ipconst.shtmlinvframe
+msgid "Invalid frame specified"
+msgstr "A megadott keret érvénytelen"
+
+#: ipconst.shtmlinvgraphic
+msgid "Invalid graphic returned"
+msgstr "A visszaadott grafikus objektum érvénytelen"
+
+#: ipconst.shtmlinvint
+msgid "Invalid integer constant"
+msgstr "Érvénytelen egész-szám konstans"
+
+#: ipconst.shtmlinvmethod
+msgid "Invalid method specified"
+msgstr "A megadott metódus érvénytelen"
+
+#: ipconst.shtmlinvpicture
+msgid "Invalid picture returned"
+msgstr "A visszaadott képobjektum érvénytelen"
+
+#: ipconst.shtmlinvrule
+msgid "Invalid rule specified"
+msgstr "A megadott szabály érvénytelen"
+
+#: ipconst.shtmlinvscroll
+msgid "Invalid scrolling specified"
+msgstr "A megadott görgetés érvénytelen"
+
+#: ipconst.shtmlinvshape
+msgid "Invalid shape specified"
+msgstr "A megadott alakzat érvénytelen"
+
+#: ipconst.shtmlinvtype
+msgid "Invalid type specified"
+msgstr "A megadott típus érvénytelen"
+
+#: ipconst.shtmlinvvaltype
+msgid "Invalid value type specified"
+msgstr "A megadott értéktípus érvénytelen"
+
+#: ipconst.shtmllineerror
+#, object-pascal-format
+msgid "Error \"%s\" at line %d, position %d"
+msgstr "Hiba: \"%s\" a %d. sorban a %d. pozícióban"
+
+#: ipconst.shtmlnodataprovider
+msgid "No data provider assigned"
+msgstr "Adatszolgáltató nincs hozzárendelve"
+
+#: ipconst.shtmlnogetimage
+msgid "No OnGetImage event handler assigned"
+msgstr "OnGetImage eseménykezelő nincs hozzárendelve"
+
+#: ipconst.shtmlnographic
+msgid "Picture object contains no graphic object"
+msgstr "A képobjektum nem tartalmaz grafikus elemet"
+
+#: ipconst.shtmlnotcontainer
+msgid "Parent is not a container"
+msgstr "A szülő nem tároló"
+
+#: ipconst.shtmlresunavail
+msgid "Resource unavailable:"
+msgstr "Az erőforrás nem érhető el:"
+
+#: ipconst.shtmltokenstackoverfl
+msgid "Token stack overflow"
+msgstr "Vezérjel-verem túlcsordulás"
+
+#: ipconst.shtmlunknowntok
+msgid "Unknown token"
+msgstr "Ismeretlen vezérjel"
+
+#: ipconst.slinelengtherr
+msgid "Invalid line length for encoded text"
+msgstr "Érvénytelen sorhossz a kódolt szöveg számára"
+
+#: ipconst.smemmapfilenamerequired
+msgid "You must specify a file name for TIpMemMapStream"
+msgstr "Meg kell adni egy fájlnevet a TIpMemMapStream számára"
+
+#: ipconst.smemmapmustbeclosed
+#, object-pascal-format
+msgid "The %s method requires the TIpMemMapStream instance to be closed"
+msgstr "A(z) %s metódus megköveteli a TIpMemMapStream példány bezárását"
+
+#: ipconst.smemmapmustbeopen
+#, object-pascal-format
+msgid "The %s method requires the TIpMemMapStream instance to be opened"
+msgstr "A(z) %s metódus megköveteli a TIpMemMapStream példány megnyitását"
+
+#: ipconst.snoboundary
+msgid "No Mime boundary"
+msgstr "Nincs Mime határoló"
+
+#: ipconst.snomemorystreamerr
+msgid "No Memory Stream assigned"
+msgstr "Memória adatfolyam nincs hozzárendelve"
+
+#: ipconst.snoseekforread
+msgid "No seek for read"
+msgstr "Nincs pozicionálás az olvasáshoz"
+
+#: ipconst.snoseekforwrite
+msgid "No seek for write"
+msgstr "Nincs pozicionálás az íráshoz"
+
+#: ipconst.snostreamerr
+msgid "Stream not assigned"
+msgstr "Adatfolyam nincs hozzárendelve"
+
+#: ipconst.soriginfrombegin
+msgid "When origin is soFromBeginning, Offset must be >= 0"
+msgstr "Amikor a kezdőpont soFromBeginning, az eltolásnak >= 0 kell lennie"
+
+#: ipconst.soriginfromend
+msgid "When origin is soFromEnd, Offset must be <= 0"
+msgstr "Amikor a kezdőpont soFromEnd, az eltolásnak <= 0 kell lennie"
+
+#: ipconst.suuencodecounterr
+msgid "Count <> Len or Count > 63"
+msgstr "Count <> Len vagy Count > 63"
+

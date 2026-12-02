@@ -1,0 +1,276 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ipconst.providerunknownpicture
+msgid "Invalid picture format"
+msgstr ""
+
+#: ipconst.rsiphtmlpreviewclose
+msgid "Close"
+msgstr ""
+
+#: ipconst.rsiphtmlpreviewfitall
+msgid "Fit all"
+msgstr ""
+
+#: ipconst.rsiphtmlpreviewfitheight
+msgid "Height"
+msgstr ""
+
+#: ipconst.rsiphtmlpreviewfitwidth
+msgid "Width"
+msgstr ""
+
+#: ipconst.rsiphtmlpreviewof
+msgid "of"
+msgstr ""
+
+#: ipconst.rsiphtmlpreviewpage
+msgid "Page:"
+msgstr ""
+
+#: ipconst.rsiphtmlpreviewprint
+msgid "Print"
+msgstr ""
+
+#: ipconst.rsiphtmlpreviewprintpreview
+msgid "Print preview"
+msgstr ""
+
+#: ipconst.rsiphtmlpreviewselectprinter
+msgid "Select printer ..."
+msgstr ""
+
+#: ipconst.rsiphtmlpreviewzoom
+msgid "Zoom:"
+msgstr ""
+
+#: ipconst.sbadframelistobject
+#, object-pascal-format
+msgid "Unrecognized object of class %s in GIF Frame List"
+msgstr ""
+
+#: ipconst.sbadlinelength
+msgid "Invalid line length"
+msgstr ""
+
+#: ipconst.sbadlineterminator
+msgid "Invalid line terminator"
+msgstr ""
+
+#: ipconst.sbadoffset
+msgid "Invalid stream offset"
+msgstr ""
+
+#: ipconst.sbadpath
+msgid "Path does not exist"
+msgstr ""
+
+#: ipconst.sbadseekorigin
+msgid "Invalid seek origin"
+msgstr ""
+
+#: ipconst.sbinhexbadchar
+msgid "Invalid BinHex character"
+msgstr ""
+
+#: ipconst.sbinhexbaddatacrc
+msgctxt "ipconst.sbinhexbaddatacrc"
+msgid "Bad header CRC"
+msgstr ""
+
+#: ipconst.sbinhexbadformat
+msgid "Invalid BinHex format"
+msgstr ""
+
+#: ipconst.sbinhexbadheadercrc
+msgctxt "ipconst.sbinhexbadheadercrc"
+msgid "Bad header CRC"
+msgstr ""
+
+#: ipconst.sbinhexcolonexpected
+msgid "\":\" expected"
+msgstr ""
+
+#: ipconst.sbinhexlengtherr
+msgid "Invalid data length"
+msgstr ""
+
+#: ipconst.sbinhexoddchar
+msgid "One odd character"
+msgstr ""
+
+#: ipconst.sbinhexresourceforkerr
+msgid "Resource fork present"
+msgstr ""
+
+#: ipconst.scannotwritetostream
+msgid "Cannot write to stream"
+msgstr ""
+
+#: ipconst.shtmlcharstackoverfl
+msgid "Character stack overflow"
+msgstr ""
+
+#: ipconst.shtmldashexp
+msgid "- expected"
+msgstr ""
+
+#: ipconst.shtmldefbrowsecaption
+msgid "Browse ..."
+msgstr ""
+
+#: ipconst.shtmldefresetcaption
+msgid "Reset"
+msgstr ""
+
+#: ipconst.shtmldefsubmitcaption
+msgid "Submit"
+msgstr ""
+
+#: ipconst.shtmlexp
+msgid " expected"
+msgstr ""
+
+#: ipconst.shtmlinternal
+msgid "Internal error"
+msgstr ""
+
+#: ipconst.shtmlinvalign
+msgid "Invalid alignment specified"
+msgstr ""
+
+#: ipconst.shtmlinvcolor
+msgid "Invalid color constant:"
+msgstr ""
+
+#: ipconst.shtmlinvdir
+msgid "Invalid dir value specified"
+msgstr ""
+
+#: ipconst.shtmlinvframe
+msgid "Invalid frame specified"
+msgstr ""
+
+#: ipconst.shtmlinvgraphic
+msgid "Invalid graphic returned"
+msgstr ""
+
+#: ipconst.shtmlinvint
+msgid "Invalid integer constant"
+msgstr ""
+
+#: ipconst.shtmlinvmethod
+msgid "Invalid method specified"
+msgstr ""
+
+#: ipconst.shtmlinvpicture
+msgid "Invalid picture returned"
+msgstr ""
+
+#: ipconst.shtmlinvrule
+msgid "Invalid rule specified"
+msgstr ""
+
+#: ipconst.shtmlinvscroll
+msgid "Invalid scrolling specified"
+msgstr ""
+
+#: ipconst.shtmlinvshape
+msgid "Invalid shape specified"
+msgstr ""
+
+#: ipconst.shtmlinvtype
+msgid "Invalid type specified"
+msgstr ""
+
+#: ipconst.shtmlinvvaltype
+msgid "Invalid value type specified"
+msgstr ""
+
+#: ipconst.shtmllineerror
+#, object-pascal-format
+msgid "Error \"%s\" at line %d, position %d"
+msgstr ""
+
+#: ipconst.shtmlnodataprovider
+msgid "No data provider assigned"
+msgstr ""
+
+#: ipconst.shtmlnogetimage
+msgid "No OnGetImage event handler assigned"
+msgstr ""
+
+#: ipconst.shtmlnographic
+msgid "Picture object contains no graphic object"
+msgstr ""
+
+#: ipconst.shtmlnotcontainer
+msgid "Parent is not a container"
+msgstr ""
+
+#: ipconst.shtmlresunavail
+msgid "Resource unavailable:"
+msgstr ""
+
+#: ipconst.shtmltokenstackoverfl
+msgid "Token stack overflow"
+msgstr ""
+
+#: ipconst.shtmlunknowntok
+msgid "Unknown token"
+msgstr ""
+
+#: ipconst.slinelengtherr
+msgid "Invalid line length for encoded text"
+msgstr ""
+
+#: ipconst.smemmapfilenamerequired
+msgid "You must specify a file name for TIpMemMapStream"
+msgstr ""
+
+#: ipconst.smemmapmustbeclosed
+#, object-pascal-format
+msgid "The %s method requires the TIpMemMapStream instance to be closed"
+msgstr ""
+
+#: ipconst.smemmapmustbeopen
+#, object-pascal-format
+msgid "The %s method requires the TIpMemMapStream instance to be opened"
+msgstr ""
+
+#: ipconst.snoboundary
+msgid "No Mime boundary"
+msgstr ""
+
+#: ipconst.snomemorystreamerr
+msgid "No Memory Stream assigned"
+msgstr ""
+
+#: ipconst.snoseekforread
+msgid "No seek for read"
+msgstr ""
+
+#: ipconst.snoseekforwrite
+msgid "No seek for write"
+msgstr ""
+
+#: ipconst.snostreamerr
+msgid "Stream not assigned"
+msgstr ""
+
+#: ipconst.soriginfrombegin
+msgid "When origin is soFromBeginning, Offset must be >= 0"
+msgstr ""
+
+#: ipconst.soriginfromend
+msgid "When origin is soFromEnd, Offset must be <= 0"
+msgstr ""
+
+#: ipconst.suuencodecounterr
+msgid "Count <> Len or Count > 63"
+msgstr ""
+

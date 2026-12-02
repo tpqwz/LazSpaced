@@ -1,0 +1,284 @@
+# Valdas Jankunas <zmuogs@gmail.com>, 2017.
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Last-Translator: Valdas Jankunas <zmuogs@gmail.com>\n"
+"PO-Revision-Date: 2017-07-13 12:16+0200\n"
+"Project-Id-Version: ipconst\n"
+"Language-Team: Lithuanian <kde-i18n-lt@kde.org>\n"
+"X-Generator: Lokalize 2.0\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Language: lt\n"
+
+#: ipconst.providerunknownpicture
+msgid "Invalid picture format"
+msgstr "Klaidingas paveikslo formatas"
+
+#: ipconst.rsiphtmlpreviewclose
+msgid "Close"
+msgstr "Užverti"
+
+#: ipconst.rsiphtmlpreviewfitall
+msgid "Fit all"
+msgstr "Priderinti visą"
+
+#: ipconst.rsiphtmlpreviewfitheight
+msgid "Height"
+msgstr "Aukštis"
+
+#: ipconst.rsiphtmlpreviewfitwidth
+msgid "Width"
+msgstr "Plotis"
+
+#: ipconst.rsiphtmlpreviewof
+msgid "of"
+msgstr "iš"
+
+#: ipconst.rsiphtmlpreviewpage
+msgid "Page:"
+msgstr "Lapas:"
+
+#: ipconst.rsiphtmlpreviewprint
+msgid "Print"
+msgstr "Spausdinti"
+
+#: ipconst.rsiphtmlpreviewprintpreview
+msgid "Print preview"
+msgstr "Spaudinio peržiūra"
+
+#: ipconst.rsiphtmlpreviewselectprinter
+msgid "Select printer ..."
+msgstr "Parinkti spausdintuvą…"
+
+#: ipconst.rsiphtmlpreviewzoom
+msgid "Zoom:"
+msgstr "Mastelis:"
+
+#: ipconst.sbadframelistobject
+#, object-pascal-format
+msgid "Unrecognized object of class %s in GIF Frame List"
+msgstr "GIF kadrų sąraše neatpažintas %s klasės objektas"
+
+#: ipconst.sbadlinelength
+msgid "Invalid line length"
+msgstr "Klaidingas eilutės ilgis"
+
+#: ipconst.sbadlineterminator
+msgid "Invalid line terminator"
+msgstr "Klaidingas eilutės terminatorius"
+
+#: ipconst.sbadoffset
+msgid "Invalid stream offset"
+msgstr "Klaidingas srauto poslinkis"
+
+#: ipconst.sbadpath
+msgid "Path does not exist"
+msgstr "Kelias neegzistuoja"
+
+#: ipconst.sbadseekorigin
+msgid "Invalid seek origin"
+msgstr "Klaidinga peršokimo atskaita"
+
+#: ipconst.sbinhexbadchar
+msgid "Invalid BinHex character"
+msgstr "Klaidingas BinHex simbolis"
+
+#: ipconst.sbinhexbaddatacrc
+msgctxt "ipconst.sbinhexbaddatacrc"
+msgid "Bad header CRC"
+msgstr "Blogas antraštės CRC"
+
+#: ipconst.sbinhexbadformat
+msgid "Invalid BinHex format"
+msgstr "Klaidingas BinHex formatas"
+
+#: ipconst.sbinhexbadheadercrc
+msgctxt "ipconst.sbinhexbadheadercrc"
+msgid "Bad header CRC"
+msgstr "Blogas antraštės CRC"
+
+#: ipconst.sbinhexcolonexpected
+msgid "\":\" expected"
+msgstr "„:“ tikėtasi"
+
+#: ipconst.sbinhexlengtherr
+msgid "Invalid data length"
+msgstr "Klaidingas duomenų ilgis"
+
+#: ipconst.sbinhexoddchar
+msgid "One odd character"
+msgstr "Vienas nelyginis simbolis"
+
+#: ipconst.sbinhexresourceforkerr
+msgid "Resource fork present"
+msgstr "Resursų šakos dovanėlė"
+
+#: ipconst.scannotwritetostream
+msgid "Cannot write to stream"
+msgstr "Neina rašyti srautan"
+
+#: ipconst.shtmlcharstackoverfl
+msgid "Character stack overflow"
+msgstr "Simbolių dėklo perpilda"
+
+#: ipconst.shtmldashexp
+msgid "- expected"
+msgstr "- tikėtasi"
+
+#: ipconst.shtmldefbrowsecaption
+msgid "Browse ..."
+msgstr "Naršyti…"
+
+#: ipconst.shtmldefresetcaption
+msgid "Reset"
+msgstr "Perkrauti"
+
+#: ipconst.shtmldefsubmitcaption
+msgid "Submit"
+msgstr "Išsiųsti"
+
+#: ipconst.shtmlexp
+msgid " expected"
+msgstr " tikėtasi"
+
+#: ipconst.shtmlinternal
+msgid "Internal error"
+msgstr "Vidinė klaida"
+
+#: ipconst.shtmlinvalign
+msgid "Invalid alignment specified"
+msgstr "Nurodyta klaidinga lygiuotė"
+
+#: ipconst.shtmlinvcolor
+msgid "Invalid color constant:"
+msgstr "Klaidinga spalvos konstanta:"
+
+#: ipconst.shtmlinvdir
+msgid "Invalid dir value specified"
+msgstr "Nurodyta klaidinga dir reikšmė"
+
+#: ipconst.shtmlinvframe
+msgid "Invalid frame specified"
+msgstr "Nurodytas klaidingas kadras"
+
+#: ipconst.shtmlinvgraphic
+msgid "Invalid graphic returned"
+msgstr "Grąžinta klaidinga grafika"
+
+#: ipconst.shtmlinvint
+msgid "Invalid integer constant"
+msgstr "Klaidinga sveikojo skaičiaus konstanta"
+
+#: ipconst.shtmlinvmethod
+msgid "Invalid method specified"
+msgstr "Nurodytas klaidingas metodas"
+
+#: ipconst.shtmlinvpicture
+msgid "Invalid picture returned"
+msgstr "Grąžintas klaidingas paveikslas"
+
+#: ipconst.shtmlinvrule
+msgid "Invalid rule specified"
+msgstr "Nurodyta klaidinga taisyklė"
+
+#: ipconst.shtmlinvscroll
+msgid "Invalid scrolling specified"
+msgstr "Nurodyta klaidinga slinktis"
+
+#: ipconst.shtmlinvshape
+msgid "Invalid shape specified"
+msgstr "Nurodytas klaidingas pavidalas"
+
+#: ipconst.shtmlinvtype
+msgid "Invalid type specified"
+msgstr "Nurodytas klaidingas tipas"
+
+#: ipconst.shtmlinvvaltype
+msgid "Invalid value type specified"
+msgstr "Nurodytas klaidingas reikšmės tipas"
+
+#: ipconst.shtmllineerror
+#, object-pascal-format
+msgid "Error \"%s\" at line %d, position %d"
+msgstr "Klaida „%s“ eilutėje %d, pozicijoje %d"
+
+#: ipconst.shtmlnodataprovider
+msgid "No data provider assigned"
+msgstr "Nepriskirtas duomenų teikėjas"
+
+#: ipconst.shtmlnogetimage
+msgid "No OnGetImage event handler assigned"
+msgstr "Nepriskirta OnGetImage įvykio tvarkyklė"
+
+#: ipconst.shtmlnographic
+msgid "Picture object contains no graphic object"
+msgstr "Paveikslo objekte nėra grafinio objektio"
+
+#: ipconst.shtmlnotcontainer
+msgid "Parent is not a container"
+msgstr "Tėvas nėra sudėtinis rodinys"
+
+#: ipconst.shtmlresunavail
+msgid "Resource unavailable:"
+msgstr "Resurso nėra:"
+
+#: ipconst.shtmltokenstackoverfl
+msgid "Token stack overflow"
+msgstr "Leksemų dėklo perpilda"
+
+#: ipconst.shtmlunknowntok
+msgid "Unknown token"
+msgstr "Nežinoma leksema"
+
+#: ipconst.slinelengtherr
+msgid "Invalid line length for encoded text"
+msgstr "Eilutės, skirtos užkoduotam tekstui, ilgis klaidingas"
+
+#: ipconst.smemmapfilenamerequired
+msgid "You must specify a file name for TIpMemMapStream"
+msgstr "„TIpMemMapStream“ reikalauja kad nurodytumėt failo pavadinimą"
+
+#: ipconst.smemmapmustbeclosed
+#, object-pascal-format
+msgid "The %s method requires the TIpMemMapStream instance to be closed"
+msgstr "%s metodas reikalauja kad TIpMemMapStream objektas būtų užvertas"
+
+#: ipconst.smemmapmustbeopen
+#, object-pascal-format
+msgid "The %s method requires the TIpMemMapStream instance to be opened"
+msgstr "%s metodas reikalauja kad TIpMemMapStream objektas būtų atvertas"
+
+#: ipconst.snoboundary
+msgid "No Mime boundary"
+msgstr "Nėra MIME rėžio"
+
+#: ipconst.snomemorystreamerr
+msgid "No Memory Stream assigned"
+msgstr "Nepriskirtas atminties srautas"
+
+#: ipconst.snoseekforread
+msgid "No seek for read"
+msgstr "Nei peršokimų, nei skaitymų"
+
+#: ipconst.snoseekforwrite
+msgid "No seek for write"
+msgstr "Nei peršokimų, nei rašymų"
+
+#: ipconst.snostreamerr
+msgid "Stream not assigned"
+msgstr "Srautas nepriskirtas"
+
+#: ipconst.soriginfrombegin
+msgid "When origin is soFromBeginning, Offset must be >= 0"
+msgstr "Kai pradžia yra soFromBeginning, Offset turi būti >= 0"
+
+#: ipconst.soriginfromend
+msgid "When origin is soFromEnd, Offset must be <= 0"
+msgstr "Kai pradžia yra soFromEnd, Offset turi būti <= 0"
+
+#: ipconst.suuencodecounterr
+msgid "Count <> Len or Count > 63"
+msgstr "Kiekis <> Ilgis arba Kiekis > 63"
+

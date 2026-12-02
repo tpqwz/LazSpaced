@@ -1,0 +1,94 @@
+object CheckCompOptsForNewUnitDialog: TCheckCompOptsForNewUnitDialog
+  Left = 305
+  Height = 225
+  Top = 254
+  Width = 434
+  Caption = 'CheckCompOptsForNewUnitDialog'
+  ClientHeight = 225
+  ClientWidth = 434
+  Position = poScreenCenter
+  LCLVersion = '5.99.0.0'
+  OnCreate = FormCreate
+  object NoteLabel: TLabel
+    Left = 6
+    Height = 15
+    Top = 6
+    Width = 422
+    Align = alTop
+    BorderSpacing.Around = 6
+    Caption = 'NoteLabel'
+    ParentColor = False
+    WordWrap = True
+  end
+  object ModeLabel: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = ModeComboBox
+    AnchorSideTop.Side = asrCenter
+    Left = 6
+    Height = 15
+    Top = 36
+    Width = 59
+    BorderSpacing.Left = 6
+    Caption = 'ModeLabel'
+    ParentColor = False
+  end
+  object ModeComboBox: TComboBox
+    AnchorSideLeft.Control = ModeLabel
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = NoteLabel
+    AnchorSideTop.Side = asrBottom
+    Left = 71
+    Height = 23
+    Top = 32
+    Width = 135
+    BorderSpacing.Left = 6
+    BorderSpacing.Top = 11
+    ItemHeight = 15
+    TabOrder = 0
+    Text = 'ModeComboBox'
+  end
+  object AnsistringCheckBox: TCheckBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = ModeComboBox
+    AnchorSideTop.Side = asrBottom
+    Left = 6
+    Height = 19
+    Top = 61
+    Width = 124
+    BorderSpacing.Left = 6
+    BorderSpacing.Top = 6
+    Caption = 'AnsistringCheckBox'
+    TabOrder = 1
+  end
+  object DoNotWarnCheckBox: TCheckBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = AnsistringCheckBox
+    AnchorSideTop.Side = asrBottom
+    Left = 6
+    Height = 19
+    Top = 90
+    Width = 134
+    BorderSpacing.Left = 6
+    BorderSpacing.Top = 10
+    Caption = 'DoNotWarnCheckBox'
+    TabOrder = 2
+  end
+  object ButtonPanel1: TButtonPanel
+    Left = 6
+    Height = 34
+    Top = 185
+    Width = 422
+    AbortButton = pbCancel
+    OKButton.Name = 'OKButton'
+    OKButton.DefaultCaption = True
+    OKButton.OnClick = OkButtonClick
+    HelpButton.Name = 'HelpButton'
+    HelpButton.DefaultCaption = True
+    CloseButton.Name = 'CloseButton'
+    CloseButton.DefaultCaption = True
+    CancelButton.Name = 'CancelButton'
+    CancelButton.DefaultCaption = True
+    TabOrder = 3
+    ShowButtons = [pbOK, pbCancel]
+  end
+end

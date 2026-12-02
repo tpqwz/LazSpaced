@@ -1,0 +1,562 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: X-1.9\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: 2025-05-21 23:58+0800\n"
+"Last-Translator: ACTom <i@actom.me>\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh_CN\n"
+"X-Generator: TyPoEditor 0.2\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+
+#: tachartstrconsts.descolor
+msgid "Color"
+msgstr "颜色"
+
+#: tachartstrconsts.desdatapointeditor
+msgid "DataPoints editor"
+msgstr "DataPoints 编辑器"
+
+#: tachartstrconsts.desdeleterow
+msgid "Delete row"
+msgstr "删除行"
+
+#: tachartstrconsts.desinsertrow
+msgid "Insert row"
+msgstr "插入行"
+
+#: tachartstrconsts.desmovedown
+msgid "Move down"
+msgstr "向下移动"
+
+#: tachartstrconsts.desmoveup
+msgid "Move up"
+msgstr "向上移动"
+
+#: tachartstrconsts.desnointeger
+msgid "Value must be an integer."
+msgstr "值必须是整数。"
+
+#: tachartstrconsts.desnonumber
+msgid "Non-numeric value."
+msgstr "非数值。"
+
+#: tachartstrconsts.destext
+msgid "Text"
+msgstr "文本"
+
+#: tachartstrconsts.rsadd
+msgid "Add"
+msgstr "添加"
+
+#: tachartstrconsts.rsareaseries
+msgid "Area series"
+msgstr "面积图系列"
+
+#: tachartstrconsts.rsautoscale
+msgid "Auto scale"
+msgstr "自动缩放"
+
+#: tachartstrconsts.rsaxisclicktool
+msgid "Axis click"
+msgstr "轴点击"
+
+#: tachartstrconsts.rsbarseries
+msgid "Bar series"
+msgstr "条形图系列"
+
+#: tachartstrconsts.rsbottom
+msgid "Bottom"
+msgstr "底部"
+
+#: tachartstrconsts.rsboxandwhiskerseries
+msgid "Box-and-whiskers series"
+msgstr "盒须图系列"
+
+#: tachartstrconsts.rsbsbdiagonal
+msgid "backward-diagonal hatch"
+msgstr "向后对角线纹理"
+
+#: tachartstrconsts.rsbsclear
+msgctxt "tachartstrconsts.rsbsclear"
+msgid "no fill"
+msgstr "无填充"
+
+#: tachartstrconsts.rsbscross
+msgid "crossed"
+msgstr "交叉的"
+
+#: tachartstrconsts.rsbsdiagcross
+msgid "diagonally crossed"
+msgstr "对角线交叉"
+
+#: tachartstrconsts.rsbsfdiagonal
+msgid "forward-diagonal hatch"
+msgstr "向前对角线填充"
+
+#: tachartstrconsts.rsbshorizontal
+msgid "horizontally hatched"
+msgstr "水平条纹"
+
+#: tachartstrconsts.rsbsimage
+msgid "image fill"
+msgstr "图像填充"
+
+#: tachartstrconsts.rsbspattern
+msgid "pattern fill"
+msgstr "图案填充"
+
+#: tachartstrconsts.rsbsplineseries
+msgid "B-Spline series"
+msgstr "B-样条系列"
+
+#: tachartstrconsts.rsbssolid
+msgid "solid fill"
+msgstr "实心填充"
+
+#: tachartstrconsts.rsbsvertical
+msgid "vertically hatched"
+msgstr "垂直条纹"
+
+#: tachartstrconsts.rsbubbleseries
+msgid "Bubble series"
+msgstr "气泡系列"
+
+#: tachartstrconsts.rscirclesymbol
+msgid "Circle"
+msgstr "圆"
+
+#: tachartstrconsts.rscolormapseries
+msgid "Color map series"
+msgstr "彩色图系列"
+
+#: tachartstrconsts.rsconstantline
+msgid "Constant line"
+msgstr "常量行"
+
+#: tachartstrconsts.rscrosssymbol
+msgid "Plus"
+msgstr "加号"
+
+#: tachartstrconsts.rscubicsplineseries
+msgid "Cubic spline series"
+msgstr "立体样条系列"
+
+#: tachartstrconsts.rscumulativenormaldistribution
+msgid "Cumulative normal distribution"
+msgstr "累积正态分布"
+
+#: tachartstrconsts.rsdatapointclick
+msgid "Data point click"
+msgstr "数据点点击"
+
+#: tachartstrconsts.rsdatapointcrosshair
+msgid "Data point crosshair"
+msgstr "数据点十字线"
+
+#: tachartstrconsts.rsdatapointdrag
+msgid "Data point drag"
+msgstr "数据点拖拽"
+
+#: tachartstrconsts.rsdatapointhint
+msgid "Data point hint"
+msgstr "数据点提示"
+
+#: tachartstrconsts.rsdatapointmarksclicktool
+msgid "Data point marks click"
+msgstr "数据点标记点击"
+
+#: tachartstrconsts.rsdelete
+msgid "Delete"
+msgstr "删除"
+
+#: tachartstrconsts.rsdiagcrosssymbol
+msgid "Cross"
+msgstr "交叉"
+
+#: tachartstrconsts.rsdiamondsymbol
+msgid "Diamond"
+msgstr "菱形"
+
+#: tachartstrconsts.rsdistancemeasurement
+msgid "Distance measurement"
+msgstr "距离测量"
+
+#: tachartstrconsts.rsdowntrianglesymbol
+msgid "Down triangle"
+msgstr "下三角形"
+
+#: tachartstrconsts.rserrfitdimerror
+msgid "Non-matching count of x and y values."
+msgstr "x 和 y 值的数量不匹配。"
+
+#: tachartstrconsts.rserrfitmoreparamsthanvalues
+msgid "There are more fitting parameters than data values."
+msgstr "参数的数量超过了数据值的数量。"
+
+#: tachartstrconsts.rserrfitnobasefunctions
+msgid "Not enough user-provided base functions."
+msgstr "用户提供的基础函数不足。"
+
+#: tachartstrconsts.rserrfitnofitparams
+msgid "No fit parameters specified."
+msgstr "未指定拟合参数。"
+
+#: tachartstrconsts.rserrfitsingular
+msgid "Fitting matrix is (nearly) singular."
+msgstr "拟合矩阵是（接近）奇异的。"
+
+#: tachartstrconsts.rserrillegalfitparamcount
+msgid "The number of fit parameters cannot be less than 1."
+msgstr "拟合参数的数量不能少于 1。"
+
+#: tachartstrconsts.rserrinvalidresulttype
+#, object-pascal-format
+msgid "Expression result type must be integer or float. Got \"%s\"."
+msgstr "表达式结果类型必须是整数或浮点数。得到了 \"%s\"。"
+
+#: tachartstrconsts.rserrnumericaloverflow
+msgid "Numerical overflow."
+msgstr "数值溢出。"
+
+#: tachartstrconsts.rsexpressioncolormapseries
+msgid "Math expression color map series"
+msgstr "数学表达式彩色图系列"
+
+#: tachartstrconsts.rsexpressionseries
+msgid "Math expression series"
+msgstr "数学表达式系列"
+
+#: tachartstrconsts.rsfieldseries
+msgid "Vector field series"
+msgstr "向量场系列"
+
+#: tachartstrconsts.rsfitadjcoefficientofdetermination
+msgid "Adj. coefficient of determination"
+msgstr "调整后的决定系数"
+
+#: tachartstrconsts.rsfitchisquared
+msgid "Chi-squared"
+msgstr "卡方"
+
+#: tachartstrconsts.rsfitcoefficientofdetermination
+msgid "Coefficient of determination (R2)"
+msgstr "决定系数 (R2)"
+
+#: tachartstrconsts.rsfitdegreesoffreedom
+msgid "Degrees of freedom"
+msgstr "自由度"
+
+#: tachartstrconsts.rsfiterrorsumofsquares
+msgid "Error sum of squares (SSE)"
+msgstr "误差平方和 (SSE)"
+
+#: tachartstrconsts.rsfitnumfitparams
+msgid "Number of fit parameters"
+msgstr "拟合参数数量"
+
+#: tachartstrconsts.rsfitnumobservations
+msgid "Number of observations"
+msgstr "观察数"
+
+#: tachartstrconsts.rsfitpvalue
+msgid "p value"
+msgstr "p 值"
+
+#: tachartstrconsts.rsfitreducedchisquared
+msgid "Reduced Chi-squared"
+msgstr "减少的 Chi-squared"
+
+#: tachartstrconsts.rsfitregressionsumofsquares
+msgid "Regression sum of squares (SSR)"
+msgstr "回归平方和 (SSR)"
+
+#: tachartstrconsts.rsfitresidualstandarderror
+msgid "Residual standard error"
+msgstr "残差标准误差"
+
+#: tachartstrconsts.rsfittotalsumofsquares
+msgid "Total sum of squares (SST)"
+msgstr "总平方和 (SST)"
+
+#: tachartstrconsts.rsfittvalue
+msgid "t value"
+msgstr "t 值"
+
+#: tachartstrconsts.rsfitvarianceratio
+msgid "Variance ratio F"
+msgstr "方差比率 F"
+
+#: tachartstrconsts.rsfullstarsymbol
+msgid "Star (full)"
+msgstr "星(完全的)"
+
+#: tachartstrconsts.rsfunctionseries
+msgid "Function series"
+msgstr "函数系列"
+
+#: tachartstrconsts.rsheaderfooterclicktool
+msgid "Header/footer click"
+msgstr "标题/页脚 点击"
+
+#: tachartstrconsts.rshexagonsymbol
+msgid "Hexagon"
+msgstr "六角形"
+
+#: tachartstrconsts.rshidden
+msgid "hidden"
+msgstr "隐藏"
+
+#: tachartstrconsts.rshighbracketsymbol
+msgid "High bracket"
+msgstr "高括号"
+
+#: tachartstrconsts.rshorbarsymbol
+msgid "Horizontal bar"
+msgstr "水平栏"
+
+#: tachartstrconsts.rsinvalidlogbase
+msgid "Logarithm base must be > 0 and <> 1."
+msgstr "对数底数必须 > 0 且 ≠ 1。"
+
+#: tachartstrconsts.rsinverted
+msgid "inverted"
+msgstr "反向"
+
+#: tachartstrconsts.rsleastsquaresfitseries
+msgid "Least-squares fit series"
+msgstr "最小二乘拟合序列"
+
+#: tachartstrconsts.rsleft
+msgid "Left"
+msgstr "左"
+
+#: tachartstrconsts.rsleftbracketsymbol
+msgid "Left bracket"
+msgstr "左括号"
+
+#: tachartstrconsts.rslefttrianglesymbol
+msgid "Left triangle"
+msgstr "左三角形"
+
+#: tachartstrconsts.rslegendclicktool
+msgid "Legend click"
+msgstr "图例点击"
+
+#: tachartstrconsts.rslinear
+msgid "Linear"
+msgstr "线性"
+
+#: tachartstrconsts.rslineseries
+msgid "Line series"
+msgstr "折线图系列"
+
+#: tachartstrconsts.rslistsourcecolorerror
+#, object-pascal-format
+msgid "The %0:s.DataPoints string \"%1:s\" is not an integer."
+msgstr "%0:s.DataPoints 字符串 \"%1:s\" 不是整数。"
+
+#: tachartstrconsts.rslistsourcenumericerror
+#, object-pascal-format
+msgid "The %0:s.DataPoints string \"%1:s\" is not a valid number."
+msgstr "%0:s.DataPoints 字符串 \"%1:s\" 不是有效的数字。"
+
+#: tachartstrconsts.rslistsourcestringformaterror
+#, object-pascal-format
+msgid "The data value count in the %0:s.DataPoints string \"%1:s\" differs from what is expected from XCount and YCount."
+msgstr "%0:s.DataPoints 字符串 \"%1:s\" 中的数据值数量与 XCount 和 YCount 预期的数量不同。"
+
+#: tachartstrconsts.rslogarithmic
+msgid "Logarithmic"
+msgstr "对数的"
+
+#: tachartstrconsts.rslowbracketsymbol
+msgid "Low bracket"
+msgstr "低括号"
+
+#: tachartstrconsts.rsmanhattanplotseries
+msgid "Manhattan plot series"
+msgstr "曼哈顿图系列"
+
+#: tachartstrconsts.rsmovedown
+msgid "Down"
+msgstr "下移"
+
+#: tachartstrconsts.rsmoveup
+msgid "Up"
+msgstr "上移"
+
+#: tachartstrconsts.rsnosymbol
+msgid "(none)"
+msgstr "(没有)"
+
+#: tachartstrconsts.rsopenhighlowcloseseries
+msgid "Open-high-low-close series"
+msgstr "股票图系列"
+
+#: tachartstrconsts.rspanningbyclick
+msgid "Panning by click"
+msgstr "通过点击平移"
+
+#: tachartstrconsts.rspanningbydrag
+msgid "Panning by drag"
+msgstr "通过拖拽平移"
+
+#: tachartstrconsts.rspanningbymousewheel
+msgid "Panning by mouse wheel"
+msgstr "通过鼠标滚轮平移"
+
+#: tachartstrconsts.rsparametriccurveseries
+msgid "Parametric curve series"
+msgstr "参数曲线"
+
+#: tachartstrconsts.rspieseries
+msgid "Pie series"
+msgstr "饼图系列"
+
+#: tachartstrconsts.rspointsymbol
+msgid "Point"
+msgstr "点"
+
+#: tachartstrconsts.rspolarseries
+msgid "Polar series"
+msgstr "极坐标系列"
+
+#: tachartstrconsts.rspolygonseries
+msgid "Polygon series"
+msgstr "多边形系列"
+
+#: tachartstrconsts.rspsclear
+msgctxt "tachartstrconsts.rspsclear"
+msgid "no line"
+msgstr "没有行"
+
+#: tachartstrconsts.rspsdash
+msgid "dashed line"
+msgstr "虚线"
+
+#: tachartstrconsts.rspsdashdot
+msgid "dash-dot"
+msgstr "点划线"
+
+#: tachartstrconsts.rspsdashdotdot
+msgid "dash-dot-dot"
+msgstr "双点划线"
+
+#: tachartstrconsts.rspsdot
+msgid "dotted line"
+msgstr "虚线"
+
+#: tachartstrconsts.rspsinsideframe
+msgid "solid (inside frame)"
+msgstr "实心（边框内）"
+
+#: tachartstrconsts.rspspattern
+msgid "patterned line"
+msgstr "图案线"
+
+#: tachartstrconsts.rspssolid
+msgid "solid line"
+msgstr "实心的线"
+
+#: tachartstrconsts.rsrectanglesymbol
+msgid "Rectangle"
+msgstr "矩形"
+
+#: tachartstrconsts.rsright
+msgid "Right"
+msgstr "右"
+
+#: tachartstrconsts.rsrightbracketsymbol
+msgid "Right bracket"
+msgstr "右括号"
+
+#: tachartstrconsts.rsrighttrianglesymbol
+msgid "Right triangle"
+msgstr "直角三角形"
+
+#: tachartstrconsts.rssourcecounterror
+#, object-pascal-format
+msgid "%0:s requires a chart source with at least %1:d %2:s value(s) per data point."
+msgstr "%0:s 需要一个图表源，其中每个数据点至少包含 %1:d %2:s 值。"
+
+#: tachartstrconsts.rssourcecounterror2
+#, object-pascal-format
+msgid "This %0:s instance must have at least %1:d %2:s value(s) per data point."
+msgstr "此 %0:s 实例必须每个数据点至少有 %1:d 个 %2:s 值。"
+
+#: tachartstrconsts.rssourcenoteditable
+msgid "Editable chart source required"
+msgstr "需要可编辑的图表源"
+
+#: tachartstrconsts.rssourcesorterror
+#, object-pascal-format
+msgid "Selected sorting parameters are not supported by %s."
+msgstr "选中的排序参数不受 %s 支持。"
+
+#: tachartstrconsts.rsstarsymbol
+msgid "Star (lines)"
+msgstr "星(线)"
+
+#: tachartstrconsts.rsstateseries
+msgid "State series"
+msgstr "状态序列"
+
+#: tachartstrconsts.rstop
+msgid "Top"
+msgstr "上部"
+
+#: tachartstrconsts.rstrianglesymbol
+msgid "Triangle"
+msgstr "三角形"
+
+#: tachartstrconsts.rsuserdefined
+msgctxt "tachartstrconsts.rsuserdefined"
+msgid "User-defined"
+msgstr "用户定义"
+
+#: tachartstrconsts.rsuserdefinedtool
+msgctxt "tachartstrconsts.rsuserdefinedtool"
+msgid "User-defined"
+msgstr "用户定义"
+
+#: tachartstrconsts.rsuserdrawnseries
+msgid "User-drawn series"
+msgstr "用户绘制系列"
+
+#: tachartstrconsts.rsvertbarsymbol
+msgid "Vertical bar"
+msgstr "垂直线"
+
+#: tachartstrconsts.rszoombyclick
+msgid "Zoom by click"
+msgstr "通过点击放大"
+
+#: tachartstrconsts.rszoombydrag
+msgid "Zoom by drag"
+msgstr "通过拖拽放大"
+
+#: tachartstrconsts.rszoombymousewheel
+msgid "Zoom by mouse-wheel"
+msgstr "通过鼠标滚轮拖拽放大"
+
+#: tachartstrconsts.sesserieseditortitle
+msgid "Edit series"
+msgstr "编辑系列"
+
+#: tachartstrconsts.tasaxistransformseditortitle
+msgid "Edit axis transformations"
+msgstr "编辑轴转换"
+
+#: tachartstrconsts.tasfailedsubcomponentrename
+#, object-pascal-format
+msgid "Failed to rename components: %s"
+msgstr "无法重命名组件： %s"
+
+#: tachartstrconsts.tastoolseditortitle
+msgid "Edit tools"
+msgstr "编辑工具"
+

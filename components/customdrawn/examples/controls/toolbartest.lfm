@@ -1,0 +1,140 @@
+object FormToolBar: TFormToolBar
+  Left = 349
+  Height = 240
+  Top = 302
+  Width = 392
+  Caption = 'FormToolBar'
+  ClientHeight = 240
+  ClientWidth = 392
+  LCLVersion = '4.99.0.0'
+  OnCreate = FormCreate
+  OnShow = FormShow
+  object ToolBar1: TToolBar
+    Left = 0
+    Height = 26
+    Top = 214
+    Width = 392
+    Align = alBottom
+    Caption = 'ToolBar1'
+    Images = ImageList1
+    TabOrder = 0
+    object ToolButton1: TToolButton
+      Left = 1
+      Top = 2
+      Caption = 'ToolButton1'
+      ImageIndex = 0
+    end
+    object ToolButton2: TToolButton
+      Left = 32
+      Top = 2
+      Caption = 'ToolButton2'
+      ImageIndex = 1
+      Style = tbsCheck
+    end
+    object ToolButton3: TToolButton
+      Left = 24
+      Height = 22
+      Top = 2
+      Caption = 'ToolButton3'
+      Style = tbsSeparator
+    end
+    object ToolButton4: TToolButton
+      Left = 55
+      Height = 22
+      Top = 2
+      Caption = 'ToolButton4'
+      Style = tbsDivider
+    end
+    object ToolButton5: TToolButton
+      Left = 60
+      Top = 2
+      Caption = 'ToolButton5'
+      ImageIndex = 2
+      Style = tbsCheck
+    end
+  end
+  object Label1: TLabel
+    Left = 0
+    Height = 15
+    Top = 199
+    Width = 392
+    Align = alBottom
+    Anchors = [akLeft, akBottom]
+    Caption = 'Native for comparison:'
+    ParentColor = False
+  end
+  object cbFlat: TCheckBox
+    Left = 40
+    Height = 19
+    Top = 64
+    Width = 37
+    Caption = 'Flat'
+    Checked = True
+    State = cbChecked
+    TabOrder = 1
+    OnChange = cbFlatChange
+  end
+  object cbShowCaptions: TCheckBox
+    Left = 40
+    Height = 19
+    Top = 88
+    Width = 95
+    Caption = 'Show captions'
+    TabOrder = 2
+    OnChange = cbShowCaptionsChange
+  end
+  object cbEnabled: TCheckBox
+    Left = 40
+    Height = 19
+    Top = 112
+    Width = 60
+    Caption = 'Enabled'
+    Checked = True
+    State = cbChecked
+    TabOrder = 3
+    OnChange = cbEnabledChange
+  end
+  object cbActivateOnClick: TCheckBox
+    Left = 40
+    Height = 19
+    Top = 139
+    Width = 149
+    Caption = 'Activate OnClick handler'
+    Checked = True
+    State = cbChecked
+    TabOrder = 4
+    OnChange = cbActivateOnClickChange
+  end
+  object ImageList1: TImageList
+    Left = 312
+    Top = 64
+    Bitmap = {
+      4C7A030000001000000010000000250300000000000078DAE595EB4B93511CC7
+      17FE17BDE8650A052186685298370A53430C523775EA54CC5BA4A973827805CB
+      9C433345BCB56E221A66E21B4DE98D24BA1978779B975A9BC690D479DBF6ED39
+      8F9E31E7257D16F4A2073EFC7E3BE77C9EDF39BFC3C32C160B0FC07FCBB46A1E
+      EFEACA20CB8A444DAE00D5B9FC13A97A1C012943D53EADA56918A8CF86A2A31C
+      8AB78550B6159D89375901306B27814D03B0BE026CFC3CCC2FFD1E747E6DD93A
+      F73AFD3AB60D5AEC3287297D108E5241008A237D5022BC8D42813F0AC2BD2109
+      BB86BC087F9067C76461E3AE998149E5A95ED85E9987D96CC293F8207C6CAB41
+      77673DDAF3A3D026E1439E150679C61D94F06FC2BC6D64DD687E240B60C2CB64
+      776CE9D4306FED40961486E1F1618C2CCEA0579A835E9918DDCF32D120494045
+      52284CEB6BAC4722CD5B13DDB0F5630EA60D23EA2529F8D2DF89A1C12E283A1B
+      30CAD0549E8FCCE438483363615C59661D1269DE227285F1FB0CD60D06943F12
+      A1A751C620C5FBFA0AC82B0B9110C3C7C344218A53A361F8B6C83A24D2BC25FE
+      0A8C4B5358D5E921BAE581E4404F8802AE42E0E58C08CF8B08F5BC8C607717DC
+      F774815E35CB3A24D2BC5978091B0BE3585E5842C6DD1B281386A0242608A5C2
+      6094C506A3282A1079512168AAAE84767A9A85F64F3B338DC62817ACA9BF42AF
+      9E874414818C7B7E0CFEC808F363490FF545715A1CBABA3F403B310E3DE32F33
+      9E6E6A8AFDDD1CE30CE3E204162667A01E1D8146A93C805AA180664C89F9B1B1
+      BD9C8EED4747BF9F4F7D7D9065673BC4BA6A94137239585FD7537B6688EBCD2B
+      607DD5F3644ED0FA8EE2C843FD598DC6A1FAD477B43E97BD1CE59F9693FCFE14
+      0F16DBF5748C729C6FBBC6DE57B53F3D557DB2EEA4FA5C7CFBB9B3FA74EF74EE
+      5FFFFFFE8DEF6763739333D4E7AD329B61764472375757368AC562EBBACF8303
+      87C6A84F5DDF8E1576EC9C9313FB0EDB28CEC939728CF8C423EFE0BA7FB227AE
+      109F9C8D2BB47F4317B450CCF10EF4C8BE57B67DB4DD3FF1E67CF738AA7FA44F
+      34B71F273EA94DE0DABF17B575D63B2439793789A7C1FEFEC998FDFE8F3B0B89
+      B6F77FDA9AF6F56DCF33E5C3C32BED796B1FFF740FBF01D497F6DD
+    }
+  end
+end

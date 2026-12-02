@@ -1,0 +1,180 @@
+object AIAssistentConfigFrame: TAIAssistentConfigFrame
+  Left = 0
+  Height = 475
+  Top = 0
+  Width = 976
+  ClientHeight = 475
+  ClientWidth = 976
+  DesignTimePPI = 192
+  ParentFont = False
+  TabOrder = 0
+  DesignLeft = 530
+  DesignTop = 419
+  object CBProtocol: TComboBox
+    AnchorSideTop.Control = Owner
+    Left = 312
+    Height = 57
+    Top = 16
+    Width = 468
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 16
+    ItemHeight = 0
+    Style = csDropDownList
+    TabOrder = 0
+    OnChange = CBProtocolChange
+  end
+  object lblProtocol: TLabel
+    AnchorSideTop.Control = CBProtocol
+    AnchorSideRight.Control = CBProtocol
+    AnchorSideBottom.Control = CBProtocol
+    AnchorSideBottom.Side = asrBottom
+    Left = 24
+    Height = 57
+    Top = 16
+    Width = 272
+    Alignment = taRightJustify
+    Anchors = [akTop, akLeft, akRight, akBottom]
+    AutoSize = False
+    BorderSpacing.Right = 16
+    Caption = 'Protocol'
+    Layout = tlCenter
+  end
+  object edtURL: TEdit
+    AnchorSideLeft.Control = CBProtocol
+    AnchorSideTop.Control = CBProtocol
+    AnchorSideTop.Side = asrBottom
+    Left = 312
+    Height = 55
+    Top = 89
+    Width = 628
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 16
+    TabOrder = 1
+    TextHint = 'Enter AI API Server URL'
+  end
+  object lblURL: TLabel
+    AnchorSideTop.Control = edtURL
+    AnchorSideRight.Control = edtURL
+    AnchorSideBottom.Control = edtURL
+    AnchorSideBottom.Side = asrBottom
+    Left = 22
+    Height = 55
+    Top = 89
+    Width = 274
+    Alignment = taRightJustify
+    Anchors = [akTop, akLeft, akRight, akBottom]
+    AutoSize = False
+    BorderSpacing.Right = 16
+    Caption = 'Server URL'
+    Layout = tlCenter
+  end
+  object cbModel: TComboBox
+    AnchorSideLeft.Control = CBProtocol
+    AnchorSideTop.Control = edtAPIKey
+    AnchorSideTop.Side = asrBottom
+    Left = 312
+    Height = 55
+    Top = 231
+    Width = 468
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 16
+    ItemHeight = 0
+    TabOrder = 2
+  end
+  object lblModel: TLabel
+    AnchorSideTop.Control = cbModel
+    AnchorSideRight.Control = cbModel
+    AnchorSideBottom.Control = cbModel
+    AnchorSideBottom.Side = asrBottom
+    Left = 32
+    Height = 55
+    Top = 231
+    Width = 264
+    Alignment = taRightJustify
+    Anchors = [akTop, akLeft, akRight, akBottom]
+    AutoSize = False
+    BorderSpacing.Right = 16
+    Caption = 'Default model'
+    Layout = tlCenter
+  end
+  object edtMaxResponseLength: TLazIntegerEdit
+    AnchorSideLeft.Control = CBProtocol
+    AnchorSideTop.Control = cbModel
+    AnchorSideTop.Side = asrBottom
+    Left = 312
+    Height = 55
+    Top = 302
+    Width = 176
+    Value = 0
+    MinValue = -9223372036854775808
+    MaxValue = 9223372036854775807
+    SetDecimalKeys = '#'
+    HexIndicator = '$'
+    ToggleHexKeys = '$x'
+    OctIndicator = '&'
+    ToggleOctKeys = '&'
+    BinIndicator = '%'
+    ToggleBinKeys = '%'
+    BorderSpacing.Top = 16
+    TabOrder = 3
+    Text = '0'
+  end
+  object lblMaxLength: TLabel
+    AnchorSideTop.Control = edtMaxResponseLength
+    AnchorSideRight.Control = edtMaxResponseLength
+    AnchorSideBottom.Control = edtMaxResponseLength
+    AnchorSideBottom.Side = asrBottom
+    Left = 68
+    Height = 55
+    Top = 302
+    Width = 228
+    Alignment = taRightJustify
+    Anchors = [akTop, akLeft, akRight, akBottom]
+    AutoSize = False
+    BorderSpacing.Right = 16
+    Caption = 'Max. Length'
+    Layout = tlCenter
+  end
+  object btnRefresh: TButton
+    AnchorSideTop.Control = cbModel
+    AnchorSideBottom.Control = cbModel
+    AnchorSideBottom.Side = asrBottom
+    Left = 790
+    Height = 55
+    Top = 231
+    Width = 150
+    Anchors = [akTop, akRight, akBottom]
+    Caption = 'Refresh'
+    TabOrder = 4
+    OnClick = HandleRefreshClick
+  end
+  object edtAPIKey: TEdit
+    AnchorSideLeft.Control = CBProtocol
+    AnchorSideTop.Control = edtURL
+    AnchorSideTop.Side = asrBottom
+    Left = 312
+    Height = 55
+    Top = 160
+    Width = 566
+    BorderSpacing.Top = 16
+    EchoMode = emPassword
+    PasswordChar = '*'
+    TabOrder = 5
+  end
+  object Label1: TLabel
+    AnchorSideTop.Control = edtAPIKey
+    AnchorSideRight.Control = edtAPIKey
+    AnchorSideBottom.Control = edtAPIKey
+    AnchorSideBottom.Side = asrBottom
+    Left = 28
+    Height = 55
+    Top = 160
+    Width = 268
+    Alignment = taRightJustify
+    Anchors = [akTop, akLeft, akRight, akBottom]
+    AutoSize = False
+    BorderSpacing.Right = 16
+    Caption = 'API Key'
+    Layout = tlCenter
+  end
+end

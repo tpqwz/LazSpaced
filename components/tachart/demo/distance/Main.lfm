@@ -1,0 +1,27 @@
+object MainForm: TMainForm
+  Left = 512
+  Height = 594
+  Top = 302
+  Width = 880
+  Caption = 'TAChart Distance Measurement Tool Demo'
+  ClientHeight = 594
+  ClientWidth = 880
+  LCLVersion = '4.99.0.0'
+  OnCreate = FormCreate
+  object PageControl: TPageControl
+    Left = 0
+    Height = 594
+    Top = 0
+    Width = 880
+    ActivePage = tsMain
+    Align = alClient
+    TabIndex = 0
+    TabOrder = 0
+    object tsMain: TTabSheet
+      Caption = 'Main'
+    end
+    object tsFit: TTabSheet
+      Caption = 'Fit'
+    end
+  end
+end

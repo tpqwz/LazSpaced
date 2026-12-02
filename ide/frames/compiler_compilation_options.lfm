@@ -1,0 +1,448 @@
+object CompilerCompilationOptionsFrame: TCompilerCompilationOptionsFrame
+  Left = 0
+  Height = 539
+  Top = 0
+  Width = 741
+  ClientHeight = 539
+  ClientWidth = 741
+  LCLVersion = '4.99.0.0'
+  TabOrder = 0
+  DesignLeft = 471
+  DesignTop = 169
+  object chkCreateMakefile: TCheckBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = Owner
+    Left = 0
+    Height = 22
+    Top = 0
+    Width = 137
+    Caption = 'chkCreateMakefile'
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 0
+  end
+  object ExecuteAfterGroupBox: TGroupBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = grpCompiler
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 0
+    Height = 187
+    Top = 328
+    Width = 741
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 6
+    Caption = 'ExecuteAfterGroupBox'
+    ClientHeight = 158
+    ClientWidth = 737
+    TabOrder = 3
+    object lblRunIfExecAfter: TLabel
+      AnchorSideLeft.Control = ExecuteAfterGroupBox
+      AnchorSideTop.Control = ExecuteAfterGroupBox
+      Left = 6
+      Height = 18
+      Top = 6
+      Width = 107
+      BorderSpacing.Around = 6
+      Caption = 'lblRunIfExecAfter'
+      ParentColor = False
+    end
+    object ExecuteAfterCommandLabel: TLabel
+      AnchorSideLeft.Control = ExecuteAfterGroupBox
+      AnchorSideTop.Control = ExecuteAfterCommandComboBox
+      AnchorSideTop.Side = asrCenter
+      Left = 6
+      Height = 18
+      Top = 41
+      Width = 174
+      BorderSpacing.Around = 6
+      Caption = 'ExecuteAfterCommandLabel'
+      ParentColor = False
+    end
+    object chkExecAfterCompile: TCheckBox
+      AnchorSideLeft.Control = lblRunIfExecAfter
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = ExecuteAfterGroupBox
+      Left = 143
+      Height = 22
+      Top = 6
+      Width = 153
+      BorderSpacing.Left = 24
+      BorderSpacing.Around = 6
+      Caption = 'chkExecAfterCompile'
+      TabOrder = 0
+    end
+    object chkExecAfterBuild: TCheckBox
+      AnchorSideLeft.Control = chkExecAfterCompile
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = ExecuteAfterGroupBox
+      Left = 326
+      Height = 22
+      Top = 6
+      Width = 134
+      BorderSpacing.Left = 24
+      BorderSpacing.Around = 6
+      Caption = 'chkExecAfterBuild'
+      TabOrder = 1
+    end
+    object chkExecAfterRun: TCheckBox
+      AnchorSideLeft.Control = chkExecAfterBuild
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = ExecuteAfterGroupBox
+      Left = 490
+      Height = 22
+      Top = 6
+      Width = 127
+      BorderSpacing.Left = 24
+      BorderSpacing.Around = 6
+      Caption = 'chkExecAfterRun'
+      TabOrder = 2
+    end
+    object ExecuteAfterCommandComboBox: TComboBox
+      AnchorSideLeft.Control = ExecuteAfterCommandLabel
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = chkExecAfterCompile
+      AnchorSideTop.Side = asrBottom
+      AnchorSideRight.Control = ExecAfterBrowseButton
+      Left = 192
+      Height = 32
+      Top = 34
+      Width = 516
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Left = 12
+      BorderSpacing.Top = 6
+      BorderSpacing.Bottom = 6
+      ItemHeight = 30
+      TabOrder = 3
+      Text = 'ExecuteAfterCommandComboBox'
+    end
+    object ExecAfterBrowseButton: TButton
+      AnchorSideTop.Control = ExecuteAfterCommandComboBox
+      AnchorSideRight.Control = ExecuteAfterGroupBox
+      AnchorSideRight.Side = asrBottom
+      AnchorSideBottom.Control = ExecuteAfterCommandComboBox
+      AnchorSideBottom.Side = asrBottom
+      Left = 708
+      Height = 32
+      Top = 34
+      Width = 23
+      Anchors = [akTop, akRight, akBottom]
+      BorderSpacing.Right = 6
+      Caption = '…'
+      TabOrder = 4
+      OnClick = CompCmdBrowseButtonClick
+    end
+    object ExecAfterParsersLabel: TLabel
+      AnchorSideTop.Control = ExecAfterParsersCheckListBox
+      AnchorSideTop.Side = asrCenter
+      AnchorSideRight.Control = ExecAfterParsersCheckListBox
+      Left = 139
+      Height = 18
+      Top = 106
+      Width = 136
+      Anchors = [akTop, akRight]
+      BorderSpacing.Right = 3
+      Caption = 'ExecAfterParsersLabel'
+      ParentColor = False
+    end
+    object ExecAfterParsersCheckListBox: TCheckListBox
+      AnchorSideLeft.Control = ExecAfterParserDefaultCheckbox
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = ExecAfterParserDefaultCheckbox
+      AnchorSideBottom.Control = ExecuteAfterGroupBox
+      AnchorSideBottom.Side = asrBottom
+      Left = 278
+      Height = 86
+      Top = 72
+      Width = 180
+      Anchors = [akTop, akLeft, akBottom]
+      ItemHeight = 0
+      TabOrder = 5
+      TopIndex = -1
+    end
+    object ExecAfterParserDefaultCheckbox: TCheckBox
+      AnchorSideTop.Control = ExecuteBeforeCommandComboBox
+      AnchorSideTop.Side = asrBottom
+      Left = 3
+      Height = 22
+      Top = 72
+      Width = 225
+      Anchors = [akLeft]
+      BorderSpacing.Right = 50
+      Caption = 'ExecAfterParserDefaultCheckbox'
+      TabOrder = 6
+      OnChange = ExecAfterParserDefaultCheckboxChange
+    end
+  end
+  object grpCompiler: TGroupBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = ExecuteBeforeGroupBox
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 0
+    Height = 101
+    Top = 221
+    Width = 741
+    Anchors = [akTop, akLeft, akRight]
+    AutoSize = True
+    BorderSpacing.Top = 6
+    Caption = 'grpCompiler'
+    ClientHeight = 72
+    ClientWidth = 737
+    TabOrder = 2
+    object lblRunIfCompiler: TLabel
+      AnchorSideLeft.Control = grpCompiler
+      AnchorSideTop.Control = grpCompiler
+      Left = 6
+      Height = 18
+      Top = 6
+      Width = 105
+      BorderSpacing.Around = 6
+      Caption = 'lblRunIfCompiler'
+      ParentColor = False
+    end
+    object lblCompiler: TLabel
+      AnchorSideLeft.Control = grpCompiler
+      AnchorSideTop.Control = cobCompiler
+      AnchorSideTop.Side = asrCenter
+      Left = 6
+      Height = 18
+      Top = 41
+      Width = 72
+      BorderSpacing.Around = 6
+      Caption = 'lblCompiler'
+      ParentColor = False
+    end
+    object chkCompilerCompile: TCheckBox
+      AnchorSideLeft.Control = lblRunIfCompiler
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = grpCompiler
+      Left = 141
+      Height = 22
+      Top = 6
+      Width = 151
+      BorderSpacing.Left = 30
+      BorderSpacing.Top = 6
+      Caption = 'chkCompilerCompile'
+      TabOrder = 0
+    end
+    object chkCompilerBuild: TCheckBox
+      AnchorSideLeft.Control = chkCompilerCompile
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = grpCompiler
+      Left = 322
+      Height = 22
+      Top = 6
+      Width = 132
+      BorderSpacing.Left = 24
+      BorderSpacing.Around = 6
+      Caption = 'chkCompilerBuild'
+      TabOrder = 1
+    end
+    object chkCompilerRun: TCheckBox
+      AnchorSideLeft.Control = chkCompilerBuild
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = grpCompiler
+      Left = 484
+      Height = 22
+      Top = 6
+      Width = 125
+      BorderSpacing.Left = 24
+      BorderSpacing.Around = 6
+      Caption = 'chkCompilerRun'
+      TabOrder = 2
+    end
+    object cobCompiler: TComboBox
+      AnchorSideLeft.Control = lblCompiler
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = chkCompilerCompile
+      AnchorSideTop.Side = asrBottom
+      AnchorSideRight.Control = BrowseCompilerButton
+      Left = 90
+      Height = 32
+      Top = 34
+      Width = 618
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Left = 12
+      BorderSpacing.Top = 6
+      BorderSpacing.Bottom = 6
+      ItemHeight = 30
+      TabOrder = 3
+      Text = 'cobCompiler'
+    end
+    object BrowseCompilerButton: TButton
+      AnchorSideTop.Control = cobCompiler
+      AnchorSideRight.Control = grpCompiler
+      AnchorSideRight.Side = asrBottom
+      AnchorSideBottom.Control = cobCompiler
+      AnchorSideBottom.Side = asrBottom
+      Left = 708
+      Height = 32
+      Top = 34
+      Width = 23
+      Anchors = [akTop, akRight, akBottom]
+      BorderSpacing.Right = 6
+      Caption = '…'
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 4
+      OnClick = CompCmdBrowseButtonClick
+    end
+  end
+  object ExecuteBeforeGroupBox: TGroupBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = chkCreateMakefile
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 0
+    Height = 187
+    Top = 28
+    Width = 741
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 6
+    Caption = 'ExecuteBeforeGroupBox'
+    ClientHeight = 158
+    ClientWidth = 737
+    TabOrder = 1
+    object lblRunIfExecBefore: TLabel
+      AnchorSideLeft.Control = ExecuteBeforeGroupBox
+      AnchorSideTop.Control = ExecuteBeforeGroupBox
+      Left = 6
+      Height = 18
+      Top = 6
+      Width = 116
+      BorderSpacing.Around = 6
+      Caption = 'lblRunIfExecBefore'
+      ParentColor = False
+    end
+    object ExecuteBeforeCommandLabel: TLabel
+      AnchorSideLeft.Control = ExecuteBeforeGroupBox
+      AnchorSideTop.Control = ExecuteBeforeCommandComboBox
+      AnchorSideTop.Side = asrCenter
+      Left = 6
+      Height = 18
+      Top = 41
+      Width = 185
+      BorderSpacing.Around = 6
+      Caption = 'ExecuteBeforeCommandLabel'
+      ParentColor = False
+    end
+    object chkExecBeforeCompile: TCheckBox
+      AnchorSideLeft.Control = lblRunIfExecBefore
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = ExecuteBeforeGroupBox
+      Left = 152
+      Height = 22
+      Top = 6
+      Width = 164
+      BorderSpacing.Left = 24
+      BorderSpacing.Around = 6
+      Caption = 'chkExecBeforeCompile'
+      TabOrder = 0
+    end
+    object chkExecBeforeBuild: TCheckBox
+      AnchorSideLeft.Control = chkExecBeforeCompile
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = ExecuteBeforeGroupBox
+      Left = 346
+      Height = 22
+      Top = 6
+      Width = 145
+      BorderSpacing.Left = 24
+      BorderSpacing.Around = 6
+      Caption = 'chkExecBeforeBuild'
+      TabOrder = 1
+    end
+    object chkExecBeforeRun: TCheckBox
+      AnchorSideLeft.Control = chkExecBeforeBuild
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = ExecuteBeforeGroupBox
+      Left = 521
+      Height = 22
+      Top = 6
+      Width = 138
+      BorderSpacing.Left = 24
+      BorderSpacing.Around = 6
+      Caption = 'chkExecBeforeRun'
+      TabOrder = 2
+    end
+    object ExecuteBeforeCommandComboBox: TComboBox
+      AnchorSideLeft.Control = ExecuteBeforeCommandLabel
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = chkExecBeforeCompile
+      AnchorSideTop.Side = asrBottom
+      AnchorSideRight.Control = ExecBeforeBrowseButton
+      Left = 203
+      Height = 32
+      Top = 34
+      Width = 505
+      Anchors = [akTop, akLeft, akRight]
+      BorderSpacing.Left = 12
+      BorderSpacing.Top = 6
+      BorderSpacing.Bottom = 6
+      ItemHeight = 30
+      TabOrder = 3
+      Text = 'ExecuteBeforeCommandComboBox'
+    end
+    object ExecBeforeBrowseButton: TButton
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = ExecuteBeforeCommandComboBox
+      AnchorSideRight.Control = ExecuteBeforeGroupBox
+      AnchorSideRight.Side = asrBottom
+      AnchorSideBottom.Control = ExecuteBeforeCommandComboBox
+      AnchorSideBottom.Side = asrBottom
+      Left = 708
+      Height = 32
+      Top = 34
+      Width = 23
+      Anchors = [akTop, akRight, akBottom]
+      BorderSpacing.Right = 6
+      Caption = '…'
+      TabOrder = 4
+      OnClick = CompCmdBrowseButtonClick
+    end
+    object ExecBeforeParsersLabel: TLabel
+      AnchorSideTop.Control = ExecBeforeParsersCheckListBox
+      AnchorSideTop.Side = asrCenter
+      AnchorSideRight.Control = ExecBeforeParsersCheckListBox
+      Left = 139
+      Height = 18
+      Top = 106
+      Width = 147
+      Anchors = [akTop, akRight]
+      BorderSpacing.Right = 3
+      Caption = 'ExecBeforeParsersLabel'
+      ParentColor = False
+    end
+    object ExecBeforeParsersCheckListBox: TCheckListBox
+      AnchorSideLeft.Control = ExecBeforeParserDefaultCheckbox
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = ExecBeforeParserDefaultCheckbox
+      AnchorSideBottom.Control = ExecuteBeforeGroupBox
+      AnchorSideBottom.Side = asrBottom
+      Left = 289
+      Height = 86
+      Top = 72
+      Width = 180
+      Anchors = [akTop, akLeft, akBottom]
+      ItemHeight = 0
+      TabOrder = 5
+      TopIndex = -1
+    end
+    object ExecBeforeParserDefaultCheckbox: TCheckBox
+      AnchorSideTop.Control = ExecuteBeforeCommandComboBox
+      AnchorSideTop.Side = asrBottom
+      Left = 3
+      Height = 22
+      Top = 72
+      Width = 236
+      BorderSpacing.Right = 50
+      Caption = 'ExecBeforeParserDefaultCheckbox'
+      TabOrder = 6
+      OnChange = ExecBeforeParserDefaultCheckboxChange
+    end
+  end
+end

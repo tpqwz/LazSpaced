@@ -1,0 +1,65 @@
+object GenericListSelectForm: TGenericListSelectForm
+  Left = 389
+  Height = 277
+  Top = 463
+  Width = 437
+  Caption = 'GenericCheckListForm'
+  ClientHeight = 277
+  ClientWidth = 437
+  KeyPreview = True
+  Position = poScreenCenter
+  LCLVersion = '5.99.0.0'
+  OnKeyDown = FormKeyDown
+  OnShow = FormShow
+  object ButtonPanel1: TButtonPanel
+    Left = 6
+    Height = 26
+    Top = 245
+    Width = 425
+    AbortButton = pbCancel
+    OKButton.Name = 'OKButton'
+    OKButton.Hint = '[Ctrl+Enter]'
+    OKButton.DefaultCaption = True
+    OKButton.ShowHint = True
+    HelpButton.Name = 'HelpButton'
+    HelpButton.DefaultCaption = True
+    HelpButton.Enabled = False
+    CloseButton.Name = 'CloseButton'
+    CloseButton.DefaultCaption = True
+    CloseButton.Enabled = False
+    CancelButton.Name = 'CancelButton'
+    CancelButton.DefaultCaption = True
+    TabOrder = 1
+    ShowButtons = [pbOK, pbCancel]
+    ShowBevel = False
+  end
+  object InfoLabel: TLabel
+    Left = 6
+    Height = 1
+    Top = 6
+    Width = 425
+    Align = alTop
+    BorderSpacing.Around = 6
+    ParentColor = False
+    WordWrap = True
+  end
+  object ListBox: TListBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = InfoLabel
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 6
+    Height = 218
+    Top = 13
+    Width = 425
+    Anchors = [akTop, akLeft, akRight, akBottom]
+    BorderSpacing.Around = 6
+    Constraints.MinHeight = 200
+    Constraints.MinWidth = 260
+    ItemHeight = 0
+    TabOrder = 0
+    OnDblClick = ListBoxDblClick
+    OnSelectionChange = ListBoxSelectionChange
+  end
+end

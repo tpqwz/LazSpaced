@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+Documentation for LCL (Lazarus Component Library) and LazUtils (Lazarus 
+Utilities) are published under the Creative Commons Attribution-ShareAlike 4.0 
+International public license.
+
+https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt
+https://gitlab.com/freepascal.org/lazarus/lazarus/-/blob/main/docs/cc-by-sa-4-0.txt
+
+Copyright (c) 1997-2025, by the Lazarus Development Team.
+
+-->
+<fpdoc-descriptions>
+<package name="lazutils">
+<!--
+====================================================================
+UTF8Process
+====================================================================
+-->
+<module name="UTF8Process">
+<short>
+Implements a version of the FCL TProcess component that allows UTF-8-encoded 
+arguments.
+</short>
+<descr>
+<p>
+<file>utf8process.pp</file> implements the <var>TProcessUTF8</var> component 
+which provides a TProcess descendant that allows UTF-8-encoded values in its 
+properties. The TProcessUTF8 component is added to the <b>System</b> tab in 
+the Lazarus IDE Component Palette.
+</p>
+<p>
+<file>utf8process.pp</file> is part of the <file>LazUtils</file> package.
+</p>
+</descr>
+
+<!-- unresolved external references -->
+<element name="Classes"/>
+<element name="SysUtils"/>
+<element name="Process"/>
+<element name="FileUtil"/>
+<element name="LazFileUtils"/>
+<element name="LazUtilsStrConsts"/>
+
+<element name="TProcessUTF8">
+<short>
+Implements a version of the FCL TProcess class that allows UTF-8-encoded 
+arguments.
+</short>
+<descr>
+<p>
+<var>TProcessUTF8</var> is a <var>TProcess</var> descendant which implements 
+a version of TProcess that accepts and processes UTF-8-encoded arguments. It 
+includes a <var>ParseCmdLine</var> method used to separate a command line 
+into the <var>Executable</var> name and <var>Parameters</var> used in the 
+class instance. Other properties and methods are inherited from the FCL 
+TProcess ancestor. For example:
+</p>
+<ul>
+<li>ApplicationName</li>
+<li>CommandLine</li>
+<li>Executable</li>
+<li>Parameters</li>
+<li>CurrentDirectory</li>
+<li>Desktop</li>
+<li>Environment</li>
+<li>Options</li>
+<li>Priority</li>
+<li>Running</li>
+</ul>
+<p>
+See <link id="#fcl.process.TProcess">TProcess</link> for more information.
+</p>
+<p>
+TProcessUTF8 is used in the implementation of the Lazarus IDE and related 
+tools like the Debugger, HTML Help viewer, external tools, and the FPDoc 
+Editor.
+</p>
+<p>
+Use <var>TAsyncProcess</var> for a process which receives asynchronous 
+notifications during process execution.
+</p>
+</descr>
+<seealso>
+<link id="#fcl.process.TProcess">TProcess</link>
+<link id="#lcl.asyncprocess.TAsyncProcess">TAsyncProcess</link>
+</seealso>
+</element>
+
+<element name="TProcessUTF8.ParseCmdLine">
+<short>
+Separates values in the CommandLine argument into the Executable and 
+Parameters properties.
+</short>
+<descr>
+<p>
+<var>ParseCmdLine</var> is used to separate the values in the CmdLine 
+argument into the values used for the Executable and Parameters properties.
+</p>
+<p>
+<var>ReadBackSlash</var> indicates if the <b>BackSlash</b> character 
+(<b>\</b>) is used to quote a character value in the command line. The 
+default value for the argument is <b>False</b>.
+</p>
+<p>
+ParseCmdLine creates an internal <var>TStringList</var> instance used to 
+store values returned from the <var>SplitCmdLineParams</var> routine in 
+<file>lazfileutils.pas</file>. The first value in the string list (when 
+present) is stored in the <var>Executable</var> property. The remaining 
+values are stored in the <var>Parameters</var> property.
+</p>
+<p>
+ParseCmdLine is provided as a convenience method. The same result can be 
+achieved by setting the values in the Executable and Parameters properties 
+directly.
+</p>
+</descr>
+<seealso>
+<link id="#lazutils.lazfileutils.SplitCmdLineParams">SplitCmdLineParams</link>
+<link id="#fcl.process.TProcess.Executable">TProcess.Executable</link>
+<link id="#fcl.process.TProcess.Parameters">TProcess.Parameters</link>
+</seealso>
+</element>
+<element name="TProcessUTF8.ParseCmdLine.CmdLine">
+<short>Command line examined and parsed in the method.</short>
+</element>
+<element name="TProcessUTF8.ParseCmdLine.ReadBackslash">
+<short>
+When <b>True</b>, the BackSlash character is used to quote character values.
+</short>
+</element>
+
+<element name="RunCmdFromPath">
+<short>
+Executes a command using the specified parameters and process options.
+</short>
+<descr>
+<p>
+<var>RunCmdFromPath</var> is used to execute a command which can be found in 
+the current <var>PATH</var> environment. For example, the following locates 
+and executes the <b>/bin/ls -l /home</b> command:
+</p>
+<code>
+RunCmdFromPath('ls', '-l /home');
+</code>
+<p>
+An exception is raised if the program file cannot be located, or cannot be 
+executed.
+</p>
+<p>
+RunCmdFromPath creates and configures a <var>TProcessUTF8</var> instance 
+which is used to execute the program file.
+</p>
+<p>
+<var>ProgramFilename</var> contains the qualified executable file name for the 
+process. If the argument contains a <b>Space</b> (<b>' '</b>), it is 
+surrounded by <b>Quotation Mark</b> (<b>"</b>) characters before it is 
+assigned to the class instance.
+</p>
+<p>
+<var>CmdLineParameters</var> contains optional parameters values for the 
+executable file. It is assumed that parameter values with embedded spaces are 
+already quoted when passed to the routine. CmdLineParameters is included in 
+the class instance when the value is not an empty string (<b>''</b>). 
+</p>
+<p>
+<var>ProcessOpts</var> contains the set of <var>TProcessOption</var> values 
+enabled during execution of the process. The default value for the parameter 
+is [poWaitOnExit], and causes Execute to wait for completion of the process 
+before setting the exit status and exit code.
+</p>
+<p>
+RunCmdFromPath calls the <var>Execute</var> method in the TProcessUTF8 
+instance to execute the specified program file name with the specified 
+parameter values and process options. The process instance is configured so 
+that it <b>does not</b> inherit handles for StdIn, StdOut, and StdErr during 
+process execution.
+</p>
+</descr>
+<errors>
+<dl>
+<dt>EFOpenError</dt>
+<dd>
+Raised with the message in lrsProgramFileNotFound or lrsCanNotExecute.
+</dd>
+</dl>
+</errors>
+<version>
+Modified in LazUtils version 2.3.0 to wait for process exit during execution.
+Modified in LazUtils version 5.0 to accept process options as a parameter.
+</version>
+<seealso>
+<link id="#fcl.process.TProcess.Execute">TProcess.Execute</link>
+<link id="#fcl.process.TProcess.CommandLine">TProcess.CommandLine</link>
+<link id="#fcl.process.TProcess.Executable">TProcess.Executable</link>
+<link id="#fcl.process.TProcess.Parameters">TProcess.Parameters</link>
+<link id="#fcl.process.TProcess.Environment">TProcess.Environment</link>
+<link id="#fcl.process.TProcess.Options">TProcess.Options</link>
+<link id="#fcl.process.TProcessOptions">TProcessOptions</link>
+<link id="#fcl.process.TProcessOption">TProcessOption</link>
+</seealso>
+</element>
+<element name="RunCmdFromPath.ProgramFilename">
+<short>
+Path and name for the program executed in the routine.
+</short>
+</element>
+<element name="RunCmdFromPath.CmdLineParameters">
+<short>
+Command line parameters for the program.
+</short>
+</element>
+<element name="RunCmdFromPath.ProcessOpts">
+<short>
+Set of process options enabled during execution of the command.
+</short>
+</element>
+
+<element name="FindFilenameOfCmd">
+<short>Gets the full path for the specified executable file.</short>
+<descr>
+<p>
+<var>FindFilenameOfCmd</var> is a <var>String</var> function used to get the 
+full path for the executable file specified in the <var>ProgramFilename</var> 
+argument. FindFilenameOfCmd calls the <var>FilenameIsAbsolute</var> routine 
+to determine if a relative path in ProgramFilename needs to be resolved. 
+<var>FindDefaultExecutablePath</var> is called to search the <b>PATH</b> 
+environment when path information is not used in ProgramFilename.
+</p>
+<p>
+The return value contains the absolute path and file name. If the file does 
+not exist on the local file system, the return value is an empty string ('').
+</p>
+</descr>
+<seealso>
+<link id="#lazutils.lazfileutils.FilenameIsAbsolute">FilenameIsAbsolute</link>
+<link id="#lazutils.lazfileutils.CleanAndExpandFilename">CleanAndExpandFilename</link>
+<link id="#lazutils.fileutil.FindDefaultExecutablePath">FindDefaultExecutablePath</link>
+</seealso>
+</element>
+<element name="FindFilenameOfCmd.Result">
+<short>
+Absolute path to the requested program file, or an empty string.
+</short>
+</element>
+<element name="FindFilenameOfCmd.ProgramFilename">
+<short>Program file examined in the method.</short>
+</element>
+
+<element name="GetSystemThreadCount">
+<short>Gets the number of threads available on the system.</short>
+<descr>
+<p>
+<var>GetSystemThreadCount</var> is an <var>Integer</var> function used to get 
+the number of threads on the system. The implementation for 
+GetSystemThreadCount is platform- and/or OS-specific. For the Windows 
+environment, the total number of processors available (including logical 
+hyperthreaded processors) are returned using the GetProcessAffinityMask API. 
+When GetProcessAffinityMask is unavailable, the total number of processors 
+from GetSystemInfo is used. For UNIX-like environments, either the sysconf or 
+the fpsysctl function is used. For other environments, the return value is 
+always <b>1</b>.
+</p>
+</descr>
+<seealso/>
+</element>
+<element name="GetSystemThreadCount.Result">
+<short>The number of threads on the system.</short>
+</element>
+
+<element name="Register">
+<short>Registers components for use in the Lazarus IDE.</short>
+<descr>
+<p>
+<var>Register</var> is a procedure used to make components in the unit 
+available for use in the Lazarus IDE. Register calls 
+<var>RegisterComponents</var> to make the <var>TProcessUTF8</var> available 
+on the <b>System</b> tab.
+</p>
+</descr>
+<seealso>
+<link id="TProcessUTF8"/>
+</seealso>
+</element>
+
+</module>
+<!-- UTF8Process -->
+</package>
+</fpdoc-descriptions>

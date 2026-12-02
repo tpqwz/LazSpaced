@@ -1,0 +1,258 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Karl-Michael Schindler <tonne1.schindler@web.de>\n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.9\n"
+
+#: todoliststrconsts.attribgroupname
+msgid "ToDo comments"
+msgstr "ToDo Kommentare"
+
+#: todoliststrconsts.attribnamedone
+msgid "Done comment"
+msgstr "Done Kommentar"
+
+#: todoliststrconsts.attribnamefixme
+msgid "FixMe comment"
+msgstr "FixMe Kommentar"
+
+#: todoliststrconsts.attribnamenote
+msgid "Note comment"
+msgstr "Note Kommentar"
+
+#: todoliststrconsts.attribnametodo
+msgid "ToDo comment"
+msgstr "ToDo Kommentar"
+
+#: todoliststrconsts.dlgfiltercsv
+msgid "CSV files"
+msgstr "CSV-Dateien"
+
+#: todoliststrconsts.dlgunitdeprefresh
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+#: todoliststrconsts.errscanfilefailed
+#, object-pascal-format
+msgid ""
+"Finding ToDo items failed in file %0:s.\n"
+"Is it a valid source file?\n"
+"The rest of the file has been skipped."
+msgstr ""
+"Die Suche nach ToDo-Objekten in Datei %0:s misslang.\n"
+"Ist sie eine valide Quelldatei?\n"
+"Der Rest der Datei wurde übersprungen."
+
+#: todoliststrconsts.lisalternatetokens
+msgid "Use Alternate Tokens"
+msgstr "Alternative Token benutzen"
+
+#: todoliststrconsts.lisalternatetokenshint
+msgid "Standard token is #todo etc. Alternate is without the #"
+msgstr "Das Standard-Token ist #todo etc. Alternativen sind ohne #"
+
+#: todoliststrconsts.liscoloroptions
+msgid "Color Options"
+msgstr "Farb-Optionen"
+
+#: todoliststrconsts.liscolors
+msgid "Colors"
+msgstr "Farben"
+
+#: todoliststrconsts.lisctinsertmacro
+msgid "Insert Macro"
+msgstr "Makro einfügen"
+
+#: todoliststrconsts.lisedit
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: todoliststrconsts.lishelp
+msgid "Help"
+msgstr "Hilfe"
+
+#: todoliststrconsts.lispackages
+#, fuzzy
+#| msgid "Packages"
+msgid "Used packages"
+msgstr "Benutzte Packages"
+
+#: todoliststrconsts.lispkgfiletypetext
+msgid "Text"
+msgstr "Text"
+
+#: todoliststrconsts.lisshowfiles
+msgid "Show Files"
+msgstr "Dateien anzeigen"
+
+#: todoliststrconsts.lisshowfileshint
+msgid "Select which Pascal units and .todo files to list"
+msgstr "Pascal-Units und .todo-Dateien für die Auflistung auswählen"
+
+#: todoliststrconsts.lisshowtypes
+msgid "Show Types"
+msgstr "Typen anzeigen"
+
+#: todoliststrconsts.lisshowtypeshint
+msgctxt "todoliststrconsts.lisshowtypeshint"
+msgid "Select which ToDo types to list"
+msgstr "ToDo-Typen für die Auflistung auswählen"
+
+#: todoliststrconsts.lissourceeditor
+#, fuzzy
+#| msgid "Editor"
+msgid "Source editor files"
+msgstr "Editor"
+
+#: todoliststrconsts.listddedittodo
+msgctxt "todoliststrconsts.listddedittodo"
+msgid "Edit the ToDo item"
+msgstr "ToDo-Objekt bearbeiten"
+
+#: todoliststrconsts.listddedittododlgcaption
+msgctxt "todoliststrconsts.listddedittododlgcaption"
+msgid "Edit the ToDo item"
+msgstr "ToDo-Objekt bearbeiten"
+
+#: todoliststrconsts.listddinserttodo
+#, fuzzy
+#| msgid "Insert ToDo"
+msgctxt "todoliststrconsts.listddinserttodo"
+msgid "Insert a ToDo item"
+msgstr "ToDo-Objekt einfügen"
+
+#: todoliststrconsts.listddinserttododlgcaption
+msgctxt "todoliststrconsts.listddinserttododlgcaption"
+msgid "Insert a ToDo item"
+msgstr "ToDo-Objekt einfügen"
+
+#: todoliststrconsts.listodocolorsareattheendofcolorlist
+msgid "ToDo colors are at the end of color list"
+msgstr "ToDo-Farben sind am Ende der Farbenliste"
+
+#: todoliststrconsts.listodoexport
+msgid "Export"
+msgstr "Export"
+
+#: todoliststrconsts.listodogoto
+msgid "Goto"
+msgstr "Gehe zu"
+
+#: todoliststrconsts.listodoitems
+#, object-pascal-format
+msgid "%d items"
+msgstr "%d Objekte"
+
+#: todoliststrconsts.listodolcategory
+#, fuzzy
+msgctxt "todoliststrconsts.listodolcategory"
+msgid "Category"
+msgstr "Kategorie"
+
+#: todoliststrconsts.listodoldescription
+msgid "Description"
+msgstr "Beschreibung"
+
+#: todoliststrconsts.listodolfile
+msgid "Module"
+msgstr "Modul"
+
+#: todoliststrconsts.listodolfilepath
+msgid "Path"
+msgstr "Pfad"
+
+#: todoliststrconsts.listodolissue
+msgid "Issue ID"
+msgstr "Issue ID"
+
+#: todoliststrconsts.listodolist
+msgid "ToDo List"
+msgstr "ToDo-Liste"
+
+#: todoliststrconsts.listodolisted
+#, fuzzy
+#| msgid "Listed"
+msgid "Listed files"
+msgstr "Gelistet"
+
+#: todoliststrconsts.listodolistedit
+msgid "Edit selected item"
+msgstr "Ausgewähltes Objekt bearbeiten"
+
+#: todoliststrconsts.listodolistfornewproject
+msgid "ToDo List for new Project"
+msgstr "ToDo-Liste für ein neues Projekt"
+
+#: todoliststrconsts.listodolistforpackage
+#, object-pascal-format
+msgid "ToDo List for Package \"%s\""
+msgstr "ToDo-Liste für das Package \"%s\""
+
+#: todoliststrconsts.listodolistforproject
+#, object-pascal-format
+msgid "ToDo List for Project \"%s\""
+msgstr "ToDo-Liste für das Projekt \"%s\""
+
+#: todoliststrconsts.listodolistgotoline
+msgid "Goto selected source line"
+msgstr "Zur gewählten Quelltextzeile springen"
+
+#: todoliststrconsts.listodolistofproject
+msgid "ToDo List of Project"
+msgstr "ToDo-Liste des Projekts"
+
+#: todoliststrconsts.listodolistrefresh
+#, fuzzy
+#| msgid "Refresh todo items"
+msgid "Refresh ToDo items"
+msgstr "ToDo-Objekte aktualisieren"
+
+#: todoliststrconsts.listodolline
+msgid "Line"
+msgstr "Zeile"
+
+#: todoliststrconsts.listodolowner
+msgid "Owner"
+msgstr "Eigentümer"
+
+#: todoliststrconsts.listodolpackage
+msgctxt "todoliststrconsts.listodolpackage"
+msgid "(Package)"
+msgstr "(Package)"
+
+#: todoliststrconsts.listodolpriority
+msgid "Priority"
+msgstr "Priorität"
+
+#: todoliststrconsts.listodolproject
+msgctxt "todoliststrconsts.listodolproject"
+msgid "(Project)"
+msgstr "(Projekt)"
+
+#: todoliststrconsts.listodoltype
+msgid "Type"
+msgstr "Typ"
+
+#: todoliststrconsts.listodotodotype
+msgid "ToDo type"
+msgstr "ToDo-Typ"
+
+#: todoliststrconsts.listodousedunits
+msgid "Used units"
+msgstr "Benutzte Units"
+
+#: todoliststrconsts.lisviewtodolist
+msgid "View ToDo List"
+msgstr "ToDo-Liste anzeigen"
+
+#: todoliststrconsts.rsexporttodoit
+msgid "Export ToDo items to CSV"
+msgstr "ToDo-Objekte nach CSV exportieren"
+

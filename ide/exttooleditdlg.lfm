@@ -1,0 +1,316 @@
+object ExternalToolOptionDlg: TExternalToolOptionDlg
+  Left = 636
+  Height = 592
+  Top = 157
+  Width = 661
+  Caption = 'ExternalToolOptionDlg'
+  ClientHeight = 592
+  ClientWidth = 661
+  Constraints.MinHeight = 350
+  Constraints.MinWidth = 350
+  KeyPreview = True
+  Position = poScreenCenter
+  LCLVersion = '4.99.0.0'
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  object TitleLabel: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = TitleEdit
+    AnchorSideTop.Side = asrCenter
+    Left = 6
+    Height = 18
+    Top = 13
+    Width = 59
+    BorderSpacing.Left = 6
+    Caption = 'TitleLabel'
+    ParentColor = False
+  end
+  object FilenameLabel: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = FileNameEdit
+    AnchorSideTop.Side = asrCenter
+    Left = 6
+    Height = 18
+    Top = 51
+    Width = 89
+    BorderSpacing.Left = 6
+    Caption = 'FilenameLabel'
+    ParentColor = False
+  end
+  object ParametersLabel: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = MemoParameters
+    AnchorSideTop.Side = asrCenter
+    Left = 6
+    Height = 18
+    Top = 118
+    Width = 104
+    BorderSpacing.Left = 6
+    Caption = 'ParametersLabel'
+    ParentColor = False
+  end
+  object WorkingDirLabel: TLabel
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = WorkingDirEdit
+    AnchorSideTop.Side = asrCenter
+    Left = 6
+    Height = 18
+    Top = 185
+    Width = 103
+    BorderSpacing.Left = 6
+    Caption = 'WorkingDirLabel'
+    ParentColor = False
+  end
+  object TitleEdit: TEdit
+    AnchorSideLeft.Control = FilenameLabel
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = Owner
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 125
+    Height = 32
+    Top = 6
+    Width = 530
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Left = 24
+    BorderSpacing.Around = 6
+    TabOrder = 0
+    Text = 'TitleEdit'
+  end
+  object OptionsGroupBox: TGroupBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = WorkingDirEdit
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 6
+    Height = 120
+    Top = 216
+    Width = 649
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Around = 6
+    Caption = 'OptionsGroupBox'
+    ChildSizing.ControlsPerLine = 3
+    ClientHeight = 91
+    ClientWidth = 645
+    TabOrder = 4
+    object ShowConsoleCheckBox: TCheckBox
+      AnchorSideLeft.Control = ParsersCheckListBox
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = ParsersCheckListBox
+      Left = 412
+      Height = 22
+      Top = 3
+      Width = 166
+      BorderSpacing.Left = 11
+      Caption = 'ShowConsoleCheckBox'
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 0
+      Visible = False
+      OnChange = ShowConsoleCheckBoxChange
+    end
+    object HideWindowCheckBox: TCheckBox
+      AnchorSideLeft.Control = ShowConsoleCheckBox
+      AnchorSideTop.Control = ShowConsoleCheckBox
+      AnchorSideTop.Side = asrBottom
+      Left = 412
+      Height = 22
+      Top = 25
+      Width = 162
+      Caption = 'HideWindowCheckBox'
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 1
+      Visible = False
+    end
+    object ParsersCheckListBox: TCheckListBox
+      AnchorSideLeft.Control = ParserDefaultCheckbox
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = ParserDefaultCheckbox
+      AnchorSideBottom.Control = OptionsGroupBox
+      AnchorSideBottom.Side = asrBottom
+      Left = 221
+      Height = 88
+      Top = 3
+      Width = 180
+      Anchors = [akTop, akLeft, akBottom]
+      BorderSpacing.Left = 6
+      ItemHeight = 0
+      TabOrder = 2
+      TopIndex = -1
+    end
+    object ParserDefaultCheckbox: TCheckBox
+      AnchorSideTop.Side = asrBottom
+      Left = 3
+      Height = 22
+      Top = 3
+      Width = 168
+      BorderSpacing.Right = 50
+      Caption = 'ParserDefaultCheckbox'
+      TabOrder = 3
+      OnChange = ParserDefaultCheckboxChange
+    end
+    object ParsersLabel: TLabel
+      AnchorSideTop.Control = ParsersCheckListBox
+      AnchorSideTop.Side = asrCenter
+      AnchorSideRight.Control = ParsersCheckListBox
+      Left = 136
+      Height = 18
+      Top = 38
+      Width = 79
+      Anchors = [akTop, akRight]
+      Caption = 'ParsersLabel'
+    end
+  end
+  object KeyGroupBox: TGroupBox
+    AnchorSideLeft.Control = OptionsGroupBox
+    AnchorSideTop.Control = OptionsGroupBox
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = OptionsGroupBox
+    AnchorSideRight.Side = asrBottom
+    Left = 6
+    Height = 90
+    Top = 342
+    Width = 649
+    Anchors = [akTop, akLeft, akRight]
+    AutoSize = True
+    BorderSpacing.Top = 6
+    Caption = 'KeyGroupBox'
+    Constraints.MinHeight = 25
+    TabOrder = 5
+  end
+  object MacrosGroupbox: TGroupBox
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = KeyGroupBox
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    AnchorSideBottom.Control = ButtonPanel
+    Left = 6
+    Height = 113
+    Top = 438
+    Width = 649
+    Anchors = [akTop, akLeft, akRight, akBottom]
+    BorderSpacing.Around = 6
+    Caption = 'MacrosGroupbox'
+    ClientHeight = 84
+    ClientWidth = 645
+    TabOrder = 6
+    object MacrosListbox: TListBox
+      AnchorSideLeft.Control = MacrosGroupbox
+      AnchorSideTop.Control = MacrosInsertButton
+      AnchorSideRight.Control = MacrosInsertButton
+      AnchorSideBottom.Control = MacrosGroupbox
+      AnchorSideBottom.Side = asrBottom
+      Left = 6
+      Height = 76
+      Top = 2
+      Width = 491
+      Anchors = [akTop, akLeft, akRight, akBottom]
+      BorderSpacing.Left = 6
+      BorderSpacing.Right = 6
+      BorderSpacing.Bottom = 6
+      ItemHeight = 0
+      ScrollWidth = 503
+      TabOrder = 0
+      TopIndex = -1
+      OnClick = MacrosListboxClick
+      OnDblClick = MacrosListboxDblClick
+    end
+    object MacrosInsertButton: TButton
+      AnchorSideTop.Control = MacrosGroupbox
+      AnchorSideRight.Control = MacrosGroupbox
+      AnchorSideRight.Side = asrBottom
+      Left = 503
+      Height = 28
+      Top = 2
+      Width = 136
+      Anchors = [akTop, akRight]
+      AutoSize = True
+      BorderSpacing.Top = 2
+      BorderSpacing.Right = 6
+      Caption = 'MacrosInsertButton'
+      Enabled = False
+      TabOrder = 1
+      OnClick = MacrosInsertButtonClick
+    end
+  end
+  object ButtonPanel: TButtonPanel
+    Left = 6
+    Height = 29
+    Top = 557
+    Width = 649
+    OKButton.Name = 'OKButton'
+    OKButton.DefaultCaption = True
+    OKButton.OnClick = OKButtonClick
+    HelpButton.Name = 'HelpButton'
+    HelpButton.DefaultCaption = True
+    CloseButton.Name = 'CloseButton'
+    CloseButton.DefaultCaption = True
+    CloseButton.Enabled = False
+    CancelButton.Name = 'CancelButton'
+    CancelButton.DefaultCaption = True
+    TabOrder = 7
+    ShowButtons = [pbOK, pbCancel, pbHelp]
+    ShowBevel = False
+  end
+  object MemoParameters: TMemo
+    AnchorSideLeft.Control = TitleEdit
+    AnchorSideTop.Control = FileNameEdit
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = TitleEdit
+    AnchorSideRight.Side = asrBottom
+    Left = 125
+    Height = 90
+    Top = 82
+    Width = 530
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 6
+    ScrollBars = ssAutoBoth
+    TabOrder = 2
+    WordWrap = False
+  end
+  object FileNameEdit: TFileNameEdit
+    AnchorSideLeft.Control = TitleEdit
+    AnchorSideTop.Control = TitleEdit
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = TitleEdit
+    AnchorSideRight.Side = asrBottom
+    Left = 125
+    Height = 32
+    Top = 44
+    Width = 530
+    DialogOptions = [ofPathMustExist, ofFileMustExist, ofEnableSizing, ofViewDetail]
+    FilterIndex = 1
+    HideDirectories = False
+    ButtonWidth = 25
+    NumGlyphs = 1
+    FocusOnButtonClick = True
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 6
+    MaxLength = 0
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 1
+  end
+  object WorkingDirEdit: TDirectoryEdit
+    AnchorSideLeft.Control = TitleEdit
+    AnchorSideTop.Control = MemoParameters
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = TitleEdit
+    AnchorSideRight.Side = asrBottom
+    Left = 125
+    Height = 32
+    Top = 178
+    Width = 530
+    ShowHidden = False
+    ButtonWidth = 25
+    NumGlyphs = 1
+    FocusOnButtonClick = True
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Top = 6
+    MaxLength = 0
+    TabOrder = 3
+  end
+end

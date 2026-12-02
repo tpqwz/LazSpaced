@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <Package Version="6">
+    <Name Value="weblaz"/>
+    <Type Value="RunAndDesignTime"/>
+    <Author Value="Michael Van Canneyt"/>
+    <CompilerOptions>
+      <Version Value="11"/>
+      <SearchPaths>
+        <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)/$(LCLWidgetType)"/>
+      </SearchPaths>
+      <Parsing>
+        <SyntaxOptions>
+          <UseAnsiStrings Value="False"/>
+        </SyntaxOptions>
+      </Parsing>
+      <Other>
+        <CustomOptions Value="$(IDEBuildOptions)"/>
+      </Other>
+    </CompilerOptions>
+    <Description Value="Web functionality for Lazarus"/>
+    <License Value="LGPL with static linking exception, see Copying.fcl in FCL"/>
+    <Version Major="1" Release="1"/>
+    <Files>
+      <Item>
+        <Filename Value="custcgi.pp"/>
+        <Type Value="Virtual Unit"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="custcgi"/>
+      </Item>
+      <Item>
+        <Filename Value="extjsjson.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="extjsjson"/>
+      </Item>
+      <Item>
+        <Filename Value="extjsxml.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="extjsxml"/>
+      </Item>
+      <Item>
+        <Filename Value="fpapache.pp"/>
+        <Type Value="Virtual Unit"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="fpapache"/>
+      </Item>
+      <Item>
+        <Filename Value="fpcgi.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="fpcgi"/>
+      </Item>
+      <Item>
+        <Filename Value="fpdatasetform.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="fpdatasetform"/>
+      </Item>
+      <Item>
+        <Filename Value="fpextdirect.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="fpextdirect"/>
+      </Item>
+      <Item>
+        <Filename Value="fpextjs.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="fpextjs"/>
+      </Item>
+      <Item>
+        <Filename Value="fphtml.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="fphtml"/>
+      </Item>
+      <Item>
+        <Filename Value="fphttp.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="fphttp"/>
+      </Item>
+      <Item>
+        <Filename Value="fphttpwebclient.pp"/>
+        <Type Value="Virtual Unit"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="fphttpwebclient"/>
+      </Item>
+      <Item>
+        <Filename Value="fpideexteditorinsertfilenameunit.pas"/>
+        <UnitName Value="fpIDEExtEditorInsertFileNameUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="fpideexteditorinsertfilenameunit.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="fpjsonrpc.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="fpjsonrpc"/>
+      </Item>
+      <Item>
+        <Filename Value="fpoauth2.pp"/>
+        <Type Value="Virtual Unit"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="fpoauth2"/>
+      </Item>
+      <Item>
+        <Filename Value="fpoauth2ini.pp"/>
+        <Type Value="Virtual Unit"/>
+        <AddToUsesPkgSection Value="False"/>
+        <UnitName Value="fpoauth2ini"/>
+      </Item>
+      <Item>
+        <Filename Value="fptemplate.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="fpTemplate"/>
+      </Item>
+      <Item>
+        <Filename Value="fpweb.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="fpWeb"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebdata.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="fpwebdata"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebfieldsettagunit.pas"/>
+        <UnitName Value="fpWebFieldSetTagUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebfieldsettagunit.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebhrefeditunit.pas"/>
+        <UnitName Value="fpWebHREFEditUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebhrefeditunit.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebhtmltaglegendunit.pas"/>
+        <UnitName Value="fpWebHtmlTagLegendUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebhtmltaglegendunit.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmlfileunit.pas"/>
+        <UnitName Value="fpWebNewHTMLFileUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmlfileunit.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmlformunit.pas"/>
+        <UnitName Value="fpwebNewHTMLFormUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmlformunit.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmlimgunit.pas"/>
+        <UnitName Value="fpwebNewHTMLImgUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmlimgunit.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmlinputunit.pas"/>
+        <UnitName Value="fpwebNewHTMLInputUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmlinputunit.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmllistunit.pas"/>
+        <UnitName Value="fpwebNewHTMLListUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmllistunit.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmltableunit.pas"/>
+        <UnitName Value="fpWebNewHtmlTableUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmltableunit.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmltagpreunit.pas"/>
+        <UnitName Value="fpWebNewHtmlTagPreUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmltagpreunit.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmltagtdunit.pas"/>
+        <UnitName Value="fpwebNewHtmlTagTDUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmltagtdunit.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmltagtrunit.pas"/>
+        <UnitName Value="fpwebNewHtmlTagTRUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebnewhtmltagtrunit.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebselectoptionsunit.pas"/>
+        <UnitName Value="fpWebSelectOptionsUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebselectoptionsunit.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebselecttagunit.pas"/>
+        <UnitName Value="fpWebSelectTagUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebselecttagunit.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebstrconsts.pas"/>
+        <UnitName Value="fpWebStrConsts"/>
+      </Item>
+      <Item>
+        <Filename Value="fpwebtoolsunit.pas"/>
+        <HasRegisterProc Value="True"/>
+        <UnitName Value="fpWebToolsUnit"/>
+      </Item>
+      <Item>
+        <Filename Value="frmnewhttpapp.pp"/>
+        <UnitName Value="frmnewhttpapp"/>
+      </Item>
+      <Item>
+        <Filename Value="frmnewhttpapp.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="frmrpcmoduleoptions.pp"/>
+        <UnitName Value="frmrpcmoduleoptions"/>
+      </Item>
+      <Item>
+        <Filename Value="frmrpcmoduleoptions.lfm"/>
+        <Type Value="LFM"/>
+      </Item>
+      <Item>
+        <Filename Value="htmldefs.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="HTMLDefs"/>
+      </Item>
+      <Item>
+        <Filename Value="htmlelements.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="htmlelements"/>
+      </Item>
+      <Item>
+        <Filename Value="htmlwriter.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="htmlwriter"/>
+      </Item>
+      <Item>
+        <Filename Value="httpdefs.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="HTTPDefs"/>
+      </Item>
+      <Item>
+        <Filename Value="iniwebsession.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="iniwebsession"/>
+      </Item>
+      <Item>
+        <Filename Value="lazweb.pp"/>
+        <UnitName Value="lazweb"/>
+      </Item>
+      <Item>
+        <Filename Value="sqldbwebdata.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="sqldbwebdata"/>
+      </Item>
+      <Item>
+        <Filename Value="webjsonrpc.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="webjsonrpc"/>
+      </Item>
+      <Item>
+        <Filename Value="weblazideintf.pp"/>
+        <HasRegisterProc Value="True"/>
+        <UnitName Value="WebLazIDEIntf"/>
+      </Item>
+      <Item>
+        <Filename Value="webutil.pp"/>
+        <Type Value="Virtual Unit"/>
+        <UnitName Value="webutil"/>
+      </Item>
+    </Files>
+    <i18n>
+      <EnableI18N Value="True"/>
+      <OutDir Value="languages"/>
+    </i18n>
+    <RequiredPkgs>
+      <Item>
+        <PackageName Value="SQLDBLaz"/>
+      </Item>
+    </RequiredPkgs>
+    <UsageOptions>
+      <UnitPath Value="$(PkgOutDir)"/>
+    </UsageOptions>
+    <PublishOptions>
+      <Version Value="2"/>
+    </PublishOptions>
+    <CustomOptions Items="ExternHelp" Version="2">
+      <_ExternHelp Items="Count"/>
+    </CustomOptions>
+  </Package>
+</CONFIG>

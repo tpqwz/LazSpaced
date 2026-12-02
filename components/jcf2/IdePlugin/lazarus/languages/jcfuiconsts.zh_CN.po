@@ -1,0 +1,1217 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: X-1.9\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: 2025-05-21 22:44+0800\n"
+"Last-Translator: ACTom <i@actom.me>\n"
+"Language-Team: \n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: TyPoEditor 0.2\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+
+#: jcfuiconsts.format_about_menu
+msgid "&About ..."
+msgstr "关于(&A)..."
+
+#: jcfuiconsts.format_category_idecmd
+msgctxt "jcfideregister.format_category_idecmd"
+msgid "JEDI Code Format"
+msgstr "JEDI 代码格式"
+
+#: jcfuiconsts.format_current_idecmd
+msgid "Format code in current editor window"
+msgstr "在当前编辑器窗口格式代码"
+
+#: jcfuiconsts.format_current_menu
+msgctxt "jcfideregister.format_current_menu"
+msgid "&Current Editor Window"
+msgstr "当前编辑器窗口(&C)"
+
+#: jcfuiconsts.format_menu
+msgid "JEDI Code &Format"
+msgstr "JEDI 代码格式(&F)"
+
+#: jcfuiconsts.format_open_menu
+msgctxt "jcfideregister.format_open_menu"
+msgid "All &Open Windows"
+msgstr "所有打开的窗口(&O)"
+
+#: jcfuiconsts.format_project_menu
+msgctxt "jcfideregister.format_project_menu"
+msgid "&All Files in Project"
+msgstr "项目中的所有文件(&A)"
+
+#: jcfuiconsts.format_reg_settings_menu
+msgid "Global Settings ..."
+msgstr "全局设置..."
+
+#: jcfuiconsts.format_remove_comments
+msgid "Remove comments in current editor window"
+msgstr "移除当前编辑窗口中的注释"
+
+#: jcfuiconsts.format_settings_menu
+msgid "&Format Settings ..."
+msgstr "格式设置(&F)..."
+
+#: jcfuiconsts.lisaboutaboutjedicodeformat
+msgid "About JEDI Code Format"
+msgstr "关于 JEDI 代码格式"
+
+#: jcfuiconsts.lisaboutfindmoreinformationonthewebat
+#, object-pascal-format
+msgid "Find more information on the web at: %s"
+msgstr "在网上找到更多信息：%s"
+
+#: jcfuiconsts.lisaboutthisprogramisopensource
+msgid "This program is open source software. It is released under the Mozilla Public Licence (MPL).  http://www.mozilla.org/MPL"
+msgstr "这个程序是开放源代码软件，它发布在 Mozilla 公共许可证下，http://www.mozilla.org/MPL"
+
+#: jcfuiconsts.lisaboutthisprogramisstillunderdevelopment
+msgid "This program is still under development. In spite of thorough testing and removal of reported bugs, no guarantees are given. Please make backups, or better yet use a source control system."
+msgstr "本程序仍在开发中。尽管经过了彻底的测试和已报告错误的修复，但仍不提供任何保证。请进行备份，或者更好的是使用源代码控制系统。"
+
+#: jcfuiconsts.lisaboutversion
+#, object-pascal-format
+msgid "Version $VERSION$%s%sThis program attempts to standardise and make readable the layout of any Object Pascal source code.%s%sCopyright Anthony Steele 1999-2008"
+msgstr "版本 $VERSION$%s%s本程序尝试标准化并使任何 Object Pascal 源代码的布局更易读。%s%s版权所有 Anthony Steele 1999-2008"
+
+#: jcfuiconsts.lisalignalign
+msgid "Align"
+msgstr "对齐"
+
+#: jcfuiconsts.lisalignassign
+msgid "Assign"
+msgstr "Assign"
+
+#: jcfuiconsts.lisalignclassandrecordfields
+msgid "Class and record fields"
+msgstr "类和记录字段"
+
+#: jcfuiconsts.lisaligncomments
+msgid "Comments"
+msgstr "注释"
+
+#: jcfuiconsts.lisalignconst
+msgid "Const"
+msgstr "常量"
+
+#: jcfuiconsts.lisaligninterfaceonly
+msgid "Interface Only"
+msgstr "仅接口"
+
+#: jcfuiconsts.lisalignmaxcolumn
+msgid "Max Column"
+msgstr "最大列"
+
+#: jcfuiconsts.lisalignmaxunaligned
+msgid "Max unaligned"
+msgstr "最大未对齐"
+
+#: jcfuiconsts.lisalignmaxvariance
+msgid "Max Variance"
+msgstr "最大差额"
+
+#: jcfuiconsts.lisalignmaxvarianceinterface
+msgid "Max Variance Interface"
+msgstr "最大差额接口"
+
+#: jcfuiconsts.lisalignmincolumn
+msgid "Min Column"
+msgstr "最小列"
+
+#: jcfuiconsts.lisaligntypedefs
+msgid "Type defs"
+msgstr "类型定义"
+
+#: jcfuiconsts.lisalignvardeclarations
+msgid "Var declarations"
+msgstr "变量声明"
+
+#: jcfuiconsts.lisalignwhattoalign
+msgid "What to Align"
+msgstr "如何对齐"
+
+#: jcfuiconsts.lisasmasm
+msgid "Asm"
+msgstr "Asm"
+
+#: jcfuiconsts.lisasmbreaksafterlabel
+msgid "&Breaks after label"
+msgstr "在标签后设置断点(&B)"
+
+#: jcfuiconsts.lisasmcapitalization
+msgid "&Capitalization"
+msgstr "首字母大写(&C)"
+
+#: jcfuiconsts.lisasmenabled
+msgid "&Enabled"
+msgstr "启用(&E)"
+
+#: jcfuiconsts.lisasmenabled2
+msgid "E&nabled"
+msgstr "已启用(&N)"
+
+#: jcfuiconsts.lisasmenabled3
+msgid "En&abled"
+msgstr "启用(&A)"
+
+#: jcfuiconsts.lisasmindent
+msgid "Indent"
+msgstr "缩进"
+
+#: jcfuiconsts.lisasmnumberofbreaks
+msgid "N&umber of breaks"
+msgstr "断点数量(&U)"
+
+#: jcfuiconsts.lisasmparamsindents
+msgid "&Params Indents"
+msgstr "参数缩进(&P)"
+
+#: jcfuiconsts.lisasmstatementindents
+msgid "&Statement Indents"
+msgstr "声明缩进(&S)"
+
+#: jcfuiconsts.lisblafterprocedureheader
+msgid "After procedure header"
+msgstr "过程头之后"
+
+#: jcfuiconsts.lisblatstartandendofbeginendblock
+msgid "At start and end of Begin...End block"
+msgstr "在 Begin...End 块的开始和结束处"
+
+#: jcfuiconsts.lisblblanklines
+msgid "Blank Lines"
+msgstr "空行"
+
+#: jcfuiconsts.lisblinprocedurevarsection
+msgid "In procedure var section"
+msgstr "在过程变量部分"
+
+#: jcfuiconsts.lisbllinesbeforeprocedure
+msgid "Lines before procedure"
+msgstr "过程之前的行"
+
+#: jcfuiconsts.lisblmaxconsecutiveblanklinesanywhere
+msgid "Max consecutive blank lines anywhere"
+msgstr "任何地方的最大连续空行数"
+
+#: jcfuiconsts.lisblmaxconsecutiveblanklinesbeforeremoval
+msgid "Max consecutive blank lines before removal"
+msgstr "移除前允许的最大连续空行数"
+
+#: jcfuiconsts.lisblnumberofreturnsaftertheunitsfinalend
+msgid "Number of returns after the unit's final End."
+msgstr "在单元最后的 End 之后的返回行数。"
+
+#: jcfuiconsts.lisblocksbetweenelseandif
+msgid "Between else and if"
+msgstr "在 else 和 if 之间"
+
+#: jcfuiconsts.lisblocksbetweenendandelse
+msgid "Between end and else"
+msgstr "在end和else之间"
+
+#: jcfuiconsts.lisblocksblocks
+msgid "Blocks"
+msgstr "语句块"
+
+#: jcfuiconsts.lisblocksblockwithbegin
+msgid "Block with begin"
+msgstr "语句块带有begin"
+
+#: jcfuiconsts.lisblocksblockwithoutbegin
+msgid "Block without begin"
+msgstr "语句块不带有begin"
+
+#: jcfuiconsts.lisblockselsebegin
+msgid "Else begin"
+msgstr "Else begin"
+
+#: jcfuiconsts.lisblocksuseanewlineinblocksat
+msgid "Use a new line in blocks at:"
+msgstr "使用一个新行在语句块在:"
+
+#: jcfuiconsts.lisblremoveblanklines
+msgid "Remove blank lines"
+msgstr "移除空行"
+
+#: jcfuiconsts.lisblremoveconsecutiveblanklines
+msgid "Remove consecutive blank lines"
+msgstr "移除连续的空行"
+
+#: jcfuiconsts.liscapsanywordanyword
+msgid "Any Word"
+msgstr "任意字"
+
+#: jcfuiconsts.liscapsanywordenable
+msgid "Enable"
+msgstr "启用"
+
+#: jcfuiconsts.liscapsanywordsetcapitalisationonthesewords
+msgid "Set capitalisation on these words:"
+msgstr "设置大写对于这些单词:"
+
+#: jcfuiconsts.liscapscapitalisation
+msgid "Capitalisation"
+msgstr "大写(capitalisation)"
+
+#: jcfuiconsts.liscapsconstants
+msgid "Constants"
+msgstr "常量"
+
+#: jcfuiconsts.liscapsdirectives
+msgid "Directives"
+msgstr "指令"
+
+#: jcfuiconsts.liscapsenablecapitalisationfixing
+msgid "Enable capitalisation fixing"
+msgstr "启用大写处理(capitalisation fixing)"
+
+#: jcfuiconsts.liscapsfloatingpointnumbers
+msgid "Floating point numbers"
+msgstr ""
+
+#: jcfuiconsts.liscapshexadecimalnumbers
+msgid "Hexadecimal numbers"
+msgstr ""
+
+#: jcfuiconsts.liscapsidentifiersidentifiers
+msgid "Identifiers"
+msgstr "标识符"
+
+#: jcfuiconsts.liscapsidentifierssetcapitalisationontheseidentifiers
+msgid "Set capitalisation on these identifiers:"
+msgstr "设置大写对于这些标识符:"
+
+#: jcfuiconsts.liscapsnormalizecapitalisation
+msgid "Normalization of capitalisation"
+msgstr "首字母大写规范"
+
+#: jcfuiconsts.liscapsnormalizecapitalisationonenamespace
+msgid "Use only one namespace"
+msgstr "仅使用一个命名空间"
+
+#: jcfuiconsts.liscapsnotidentifiersnotidentifiers
+msgid "Non-identifiers"
+msgstr "非标识符"
+
+#: jcfuiconsts.liscapsnotidentifierssetcapitalisationonthesenonidentifiers
+msgid "Set capitalisation on these non-identifiers:"
+msgstr "设置大写对于这些非标识符:"
+
+#: jcfuiconsts.liscapsoperators
+msgid "Operators"
+msgstr "操作符"
+
+#: jcfuiconsts.liscapsreservedwords
+msgid "Reserved words"
+msgstr "保留字"
+
+#: jcfuiconsts.liscapstypes
+msgid "Types"
+msgstr "类型"
+
+#: jcfuiconsts.liscapsunitnamessetcapitalisationontheseunitnames
+msgid "Set capitalisation on these unit names:"
+msgstr "设置大写对于这些单元名称:"
+
+#: jcfuiconsts.liscapsunitnamesunitnames
+msgid "Unit Names"
+msgstr "单元名称"
+
+#: jcfuiconsts.liscaseblocksalways
+msgctxt "jcfuiconsts.liscaseblocksalways"
+msgid "Always"
+msgstr "总是"
+
+#: jcfuiconsts.liscaseblockscaseblocks
+msgid "Case Blocks"
+msgstr "Case 语句块"
+
+#: jcfuiconsts.liscaseblockscasewithbegin
+msgid "Case with begin"
+msgstr "Case 带 begin"
+
+#: jcfuiconsts.liscaseblockscasewithoutbegin
+msgid "Case without begin"
+msgstr "Case 不带 begin"
+
+#: jcfuiconsts.liscaseblockselsecasewithbegin
+msgid "Else case with begin"
+msgstr "Else case 带 begin"
+
+#: jcfuiconsts.liscaseblockselsecasewithoutbegin
+msgid "Else case without begin"
+msgstr "Else case  不带 begin"
+
+#: jcfuiconsts.liscaseblockslabelwithbegin
+msgid "Label with begin"
+msgstr "Label 带 begin"
+
+#: jcfuiconsts.liscaseblockslabelwithoutbegin
+msgid "Label without begin"
+msgstr "Label 不带 begin"
+
+#: jcfuiconsts.liscaseblocksleaveasis
+msgctxt "jcfuiconsts.liscaseblocksleaveasis"
+msgid "Leave as is"
+msgstr "保持不变"
+
+#: jcfuiconsts.liscaseblocksnever
+msgctxt "jcfuiconsts.liscaseblocksnever"
+msgid "Never"
+msgstr "从不"
+
+#: jcfuiconsts.liscaseblocksuseanewlineincaseblocksat
+msgid "Use a new line in Case blocks at:"
+msgstr "在 Case 块中使用新行于："
+
+#: jcfuiconsts.liscdcompilerdirectives
+msgid "Compiler Directives"
+msgstr "编译器指令"
+
+#: jcfuiconsts.liscdotherplaces
+msgid "Other places"
+msgstr "其他位置"
+
+#: jcfuiconsts.liscdstatements
+msgid "Statements"
+msgstr "表达式"
+
+#: jcfuiconsts.liscduseanewlineaftercompilerdirectives
+msgid "Use a new line after compiler directives:"
+msgstr "在编译器指令后使用新行:"
+
+#: jcfuiconsts.liscduseanewlinebeforecompilerdirectives
+msgid "Use a new line before compiler directives:"
+msgstr "在编译器指令前使用新行:"
+
+#: jcfuiconsts.liscdusesclause
+msgid "Uses clause"
+msgstr "Uses 子句"
+
+#: jcfuiconsts.lisclarifyclarify
+msgid "Clarify"
+msgstr "说明"
+
+#: jcfuiconsts.lisclarifydonotrun
+msgid "Do &not run"
+msgstr "不运行(&N)"
+
+#: jcfuiconsts.lisclarifydorun
+msgid "Do &run"
+msgstr "运行(&R)"
+
+#: jcfuiconsts.lisclarifyfileextensionstoformat
+msgid "File extensions to format:"
+msgstr "文件扩展名格式化:"
+
+#: jcfuiconsts.lisclarifyrunonceoffs
+msgid "Run once-offs"
+msgstr "运行一次性任务"
+
+#: jcfuiconsts.lisclarifyrunonlythese
+msgid "Run &only these"
+msgstr "仅运行这些(&O)"
+
+#: jcfuiconsts.liscnfcaption
+msgid "JCF Global Settings"
+msgstr "JCF 全局设置"
+
+#: jcfuiconsts.liscnfexcludedirs
+msgid "Directories to exclude from batch processing:"
+msgstr "排除在批量处理之外的目录："
+
+#: jcfuiconsts.liscnfexcludefiles
+msgid "Individual files to exclude from batch processing:"
+msgstr "要从批处理中排除的单个文件："
+
+#: jcfuiconsts.liscnfgenalways
+msgctxt "jcfuiconsts.liscnfgenalways"
+msgid "Always"
+msgstr "总是"
+
+#: jcfuiconsts.liscnfgenconvertsettingsfile
+msgid "Convert settings file"
+msgstr "转换设置文件"
+
+#: jcfuiconsts.liscnfgenfail
+msgid "Fail quietly"
+msgstr "静默失败"
+
+#: jcfuiconsts.liscnfgennever
+msgctxt "jcfuiconsts.liscnfgennever"
+msgid "Never"
+msgstr "从不"
+
+#: jcfuiconsts.liscnfgenonparseerror
+msgid "On parse error"
+msgstr "解析错误时"
+
+#: jcfuiconsts.liscnfgenshowparsetree
+msgid "Show parse &tree during parse"
+msgstr "解析期间显示解析树(&T)"
+
+#: jcfuiconsts.liscnfgenwritesettings
+msgid "&Write settings file"
+msgstr "写入设置文件(&W)"
+
+#: jcfuiconsts.liscnflogapplication
+#, object-pascal-format
+msgid "Application: %s"
+msgstr "应用程序: %s"
+
+#: jcfuiconsts.liscnflogbackupfileext
+msgid "Backup file extension"
+msgstr "备份文件扩展名"
+
+#: jcfuiconsts.liscnflogdetaillevel
+msgid "Log file detail level"
+msgstr "日志文件详细级别"
+
+#: jcfuiconsts.liscnflogerrorsonly
+msgid "Errors only"
+msgstr "仅错误"
+
+#: jcfuiconsts.liscnflogfile
+msgid "File"
+msgstr "文件"
+
+#: jcfuiconsts.liscnflogfiledir
+msgid "Log file directory"
+msgstr "日志文件目录"
+
+#: jcfuiconsts.liscnflogoutputfileext
+msgid "Output file extension"
+msgstr "输出文件扩展名"
+
+#: jcfuiconsts.liscnflogselectdir
+msgid "Select specified directory"
+msgstr "选择指定目录"
+
+#: jcfuiconsts.liscnflogspecified
+#, object-pascal-format
+msgid "Specified: %s"
+msgstr "指定的: %s"
+
+#: jcfuiconsts.liscnflogtemp
+#, object-pascal-format
+msgid "Temp: %s"
+msgstr "临时文件: %s"
+
+#: jcfuiconsts.liscnflogtime
+msgid "Log time taken to process"
+msgstr "记录处理所花费的时间"
+
+#: jcfuiconsts.liscnflogtoken
+msgid "Token"
+msgstr "令牌"
+
+#: jcfuiconsts.liscnflogviewlog
+msgid "View log after each run"
+msgstr "每次运行后查看日志"
+
+#: jcfuiconsts.liscnflogviewlognow
+msgid "View Log now"
+msgstr "查看日志现在"
+
+#: jcfuiconsts.liscnftabexclusions
+msgid "Exclusions"
+msgstr "排除项"
+
+#: jcfuiconsts.liscnftabgeneral
+msgid "General"
+msgstr "常规"
+
+#: jcfuiconsts.liscnftablogfile
+msgid "Log file"
+msgstr "日志文件"
+
+#: jcfuiconsts.liscommentsremoveemptycurlybracescomments
+msgid "Remove empty '{ }' comments"
+msgstr "移除空的'{ }'注释"
+
+#: jcfuiconsts.liscommentsremoveemptyslashcomments
+msgid "Remove empty '//' comments"
+msgstr "移除空的'//'注释"
+
+#: jcfuiconsts.lisedatlinecol
+#, object-pascal-format, fuzzy, badformat
+msgid "%sAt line %s col %s"
+msgstr "在第 %s 行 %s 列"
+
+#: jcfuiconsts.lisederror
+msgctxt "jcfuiconsts.lisederror"
+msgid "Error"
+msgstr "错误"
+
+#: jcfuiconsts.lisedexception
+#, object-pascal-format
+msgid "Exception %s"
+msgstr "异常 %s"
+
+#: jcfuiconsts.lisedin
+#, object-pascal-format
+msgid "%s in %s"
+msgstr "%s 在 %s"
+
+#: jcfuiconsts.lisedjcfparseerror
+msgid "JCF Parse error"
+msgstr "JCF 解析错误"
+
+#: jcfuiconsts.lisednear
+#, object-pascal-format
+msgid "%s near %s"
+msgstr "%s 附近 %s"
+
+#: jcfuiconsts.lisedtype
+#, object-pascal-format
+msgid "Type: %s%s"
+msgstr "类型: %s%s"
+
+#: jcfuiconsts.liserroract
+msgctxt "jcfuiconsts.liserroract"
+msgid "Error"
+msgstr "错误"
+
+#: jcfuiconsts.lisfindreplaceenablefindandreplace
+msgid "Enable find and replace"
+msgstr "不能查找和替换"
+
+#: jcfuiconsts.lisfindreplacefindandreplace
+msgid "Find and Replace"
+msgstr "查找和替换"
+
+#: jcfuiconsts.lisfindreplacewordlist
+msgid "Word list:"
+msgstr "单词列表:"
+
+#: jcfuiconsts.lisfrfileconfirmformat
+msgid "Show confirmation dialog before format"
+msgstr "格式化前显示确认对话框"
+
+#: jcfuiconsts.lisfrfilesdatefilewritten
+#, object-pascal-format
+msgid "Date file written: %s"
+msgstr "文件写入日期：%s"
+
+#: jcfuiconsts.lisfrfilesdescription
+msgid "Description:"
+msgstr "描述："
+
+#: jcfuiconsts.lisfrfilesdlgfilterall
+msgid "All files"
+msgstr ""
+
+#: jcfuiconsts.lisfrfilesexport
+msgid "Export"
+msgstr ""
+
+#: jcfuiconsts.lisfrfilesexportdlgtitle
+msgid "Export JCF format settings"
+msgstr ""
+
+#: jcfuiconsts.lisfrfilesfileisreadonly
+msgid "File is read only"
+msgstr "文件为只读"
+
+#: jcfuiconsts.lisfrfilesfileiswritable
+msgid "File is writable"
+msgstr "文件是可写的"
+
+#: jcfuiconsts.lisfrfilesfilenotfound
+msgid "File not found"
+msgstr "文件未找到"
+
+#: jcfuiconsts.lisfrfilesimport
+msgid "Import"
+msgstr ""
+
+#: jcfuiconsts.lisfrfilesimportdlgtitle
+msgid "Import JCF format settings"
+msgstr ""
+
+#: jcfuiconsts.lisfrfilesopenfolder
+msgid "Open folder"
+msgstr "打开文件夹"
+
+#: jcfuiconsts.lisfrfilessettingsfile
+msgid "Settings File"
+msgstr "设置文件"
+
+#: jcfuiconsts.lisfrfilessettingsfileis
+msgid "Settings file is:"
+msgstr "设置文件是："
+
+#: jcfuiconsts.lisfrfilesversionthatwrotethisfile
+#, object-pascal-format
+msgid "Version that wrote this file: %s"
+msgstr "写入这个文件的版本: %s"
+
+#: jcfuiconsts.lishintapplicationdefault
+msgid "Application Default: "
+msgstr "应用程序默认："
+
+#: jcfuiconsts.lisimbalancedcommentact
+msgid "Imbalanced comment action"
+msgstr "不平衡的注释操作"
+
+#: jcfuiconsts.lisindentbeginendblocks
+msgid "Indent Begin...End blocks (GNU style)"
+msgstr ""
+
+#: jcfuiconsts.lisindentblockindentationspaces
+msgid "Block indentation spaces"
+msgstr "语句块缩进空格"
+
+#: jcfuiconsts.lisindentdifferentindentforfirstlevel
+msgid "Different indent for first level"
+msgstr "第一级不同的缩进"
+
+#: jcfuiconsts.lisindentendtryblockascode
+msgctxt "jcfuiconsts.lisindentendtryblockascode"
+msgid "Indent end try block as code"
+msgstr "将 end try 块作为代码缩进"
+
+#: jcfuiconsts.lisindentextraindentforbeginend
+msgid "Extra indent for begin/end inside procedures"
+msgstr "为过程内的 begin/end 添加额外缩进"
+
+#: jcfuiconsts.lisindentextraindentforcaseelseblocks
+msgid "Extra Indent for Case...Else blocks"
+msgstr "Case...Else 块的额外缩进"
+
+#: jcfuiconsts.lisindentextraindentforcaselabels
+msgid "Extra Indent for Case labels"
+msgstr "为 Case 标签增加额外缩进"
+
+#: jcfuiconsts.lisindentextraindentforifelseblocks
+msgid "Extra Indent for If...Else blocks"
+msgstr "为 If...Else 块增加额外缩进"
+
+#: jcfuiconsts.lisindentextraindentforinterfaceguid
+msgid "Extra Indent for interface GUID"
+msgstr "为接口 GUID 增加额外缩进"
+
+#: jcfuiconsts.lisindentextraorphantryblocks
+msgid "Extra Indent for orphan try blocks"
+msgstr "为孤儿 try 块增加额外缩进"
+
+#: jcfuiconsts.lisindentindentation
+msgid "Indentation"
+msgstr "缩进"
+
+#: jcfuiconsts.lisindentindentforprocedurebody
+msgid "Indent for procedure body"
+msgstr "过程体缩进"
+
+#: jcfuiconsts.lisindentindentforproceduresinlibrary
+msgid "Indent for procedures in program/library"
+msgstr "程序/库中过程的缩进"
+
+#: jcfuiconsts.lisindentindentnestedtypes
+msgid "Indent nested types"
+msgstr "缩进嵌套类型"
+
+#: jcfuiconsts.lisindentindentvarandconstinclass
+msgid "Indent var and const in class"
+msgstr "在类中缩进取和常量"
+
+#: jcfuiconsts.lisindentkeepsinglelinecommentswithcodeelsewhere
+msgid "Keep single-line comments with code elsewhere"
+msgstr "保留其他地方代码中的单行注释"
+
+#: jcfuiconsts.lisindentkeepsinglelinecommentswithcodeinclassdefs
+msgid "Keep single-line comments with code in class definitions"
+msgstr "在类定义中保持单行注释与代码一起"
+
+#: jcfuiconsts.lisindentkeepsinglelinecommentswithcodeinglobals
+msgid "Keep single-line comments with code in globals"
+msgstr "保持单行注释与代码在 globals 中"
+
+#: jcfuiconsts.lisindentkeepsinglelinecommentswithcodeinprocs
+msgid "Keep single-line comments with code in procedures"
+msgstr "保持过程中的代码和单行注释在一起"
+
+#: jcfuiconsts.lisindentlabels
+msgid "Indent labels"
+msgstr "缩进标签"
+
+#: jcfuiconsts.lisindentlabelsdontindent
+msgid "Don't indent"
+msgstr "不要缩进"
+
+#: jcfuiconsts.lisindentlabelsindentprevlevel
+msgid "Indent to prior level"
+msgstr "缩进到前一级"
+
+#: jcfuiconsts.lisindentlabelsindentx0
+msgid "Indent to first column position"
+msgstr "缩进到第一列位置"
+
+#: jcfuiconsts.lisindentlabelslindenttoprocedure
+msgid "Indent to procedure level"
+msgstr "缩进到过程级别"
+
+#: jcfuiconsts.lisindentlabelsstatement
+msgid "Indent statement"
+msgstr "缩进语句"
+
+#: jcfuiconsts.lisindentoptions
+msgid "Options"
+msgstr "选项"
+
+#: jcfuiconsts.lisindenttryfinallyexcept
+msgid "Indent try/finally/except"
+msgstr "缩进 try/finally/except"
+
+#: jcfuiconsts.lisjcfformatsettings
+msgid "JCF Format Settings"
+msgstr "JCF 格式设置"
+
+#: jcfuiconsts.lisjedicodeformatallopenwindow
+msgid "JEDI Code Format of all open windows?"
+msgstr "JEDI 代码格式化所有打开的窗口？"
+
+#: jcfuiconsts.lisjedicodeformatofareyousurethatyouwanttoformatallfi
+#, object-pascal-format
+msgid "JEDI Code Format of %sAre you sure that you want to format all %s files in the project?"
+msgstr "JEDI 代码格式化 %s您确定要格式化项目中的所有 %s 文件吗？"
+
+#: jcfuiconsts.lisjedicodeformatofstartformatting
+#, object-pascal-format
+msgid "JEDI Code Format of %sStart formatting?"
+msgstr "JEDI 代码格式化 %s 开始格式化？"
+
+#: jcfuiconsts.lislbbreaklinesthatarelongerthanmaxlinelength
+msgid "&Break lines that are longer than max line length"
+msgstr "将超过最大行长度的行拆分(&B)"
+
+#: jcfuiconsts.lislblinebreaking
+msgid "Line Breaking"
+msgstr "断行"
+
+#: jcfuiconsts.lislbmaxlinelength
+msgid "Max line length"
+msgstr "最大行长度"
+
+#: jcfuiconsts.lislbnever
+msgid "&Never"
+msgstr "从不(&N)"
+
+#: jcfuiconsts.lislbsometimesifagoodplacetobreakisfound
+msgid "&Sometimes, if a good place to break is found"
+msgstr "有时，如果找到一个合适的断点位置 (&S)"
+
+#: jcfuiconsts.lislbusuallyunlessthereisnoacceptableplacetobreak
+msgid "&Usually, unless there is no acceptable place to break"
+msgstr "通常，除非没有合适的位置来设置断点(&U)"
+
+#: jcfuiconsts.lisobfsallcapitals
+msgid "ALL CAPITALS"
+msgstr "所有大写"
+
+#: jcfuiconsts.lisobfsalllowercase
+msgid "all lowercase"
+msgstr "所有小写"
+
+#: jcfuiconsts.lisobfsleavealone
+msgid "Leave alone"
+msgstr "离开不变动"
+
+#: jcfuiconsts.lisobfsmixedcase
+msgid "Mixed Case"
+msgstr "混合大小写"
+
+#: jcfuiconsts.lisobfsobfuscate
+msgid "Obfuscate"
+msgstr "混淆"
+
+#: jcfuiconsts.lisobfsobfuscatemode
+msgid "&Obfuscate mode"
+msgstr "混淆模式(&O)"
+
+#: jcfuiconsts.lisobfsobfuscatewordcaps
+msgid "Obfuscate word &caps"
+msgstr "混淆单词(&C)"
+
+#: jcfuiconsts.lisobfsrebreaklines
+msgid "Rebreak &lines"
+msgstr "重新断行(&L)"
+
+#: jcfuiconsts.lisobfsremovecomments
+msgid "Remove c&omments"
+msgstr "移除注释(&O)"
+
+#: jcfuiconsts.lisobfsremoveindent
+msgid "Remove &indent"
+msgstr "移除缩进(&I)"
+
+#: jcfuiconsts.lisobfsremovewhitespace
+msgctxt "jcfuiconsts.lisobfsremovewhitespace"
+msgid "Remove &white space"
+msgstr "移除空格(&W)"
+
+#: jcfuiconsts.lisprpcompileroptionsdefinedforconditionalcompilation
+msgid "Compiler options defined for conditional compilation:"
+msgstr "为条件编译定义的编译器选项："
+
+#: jcfuiconsts.lisprpenablepreprocessorparsing
+msgid "Enable preprocessor parsing"
+msgstr "启用预处理程序分析"
+
+#: jcfuiconsts.lisprppreprocessor
+msgid "PreProcessor"
+msgstr "预处理程序"
+
+#: jcfuiconsts.lisprpsymbolsdefinedforconditionalcompilation
+msgid "Symbols defined for conditional compilation:"
+msgstr "为条件编译定义的符号："
+
+#: jcfuiconsts.lisreplacecstyleoperators
+msgid "Replace C-style operators (+=, -=, *=, and /=), for example transform x+=y; to x:=x+y;"
+msgstr ""
+
+#: jcfuiconsts.lisreturnsafteruses
+msgid "After uses"
+msgstr "在 uses 后"
+
+#: jcfuiconsts.lisreturnsconverttocarriagereturn
+msgid "Convert to Carriage Return (UNIX)"
+msgstr "转换为回车 (UNIX)"
+
+#: jcfuiconsts.lisreturnsconverttocarriagereturnlinefeed
+msgid "Convert to Carriage Return + Linefeed (DOS/Windows)"
+msgstr "转换为回车加换行 (DOS/Windows)"
+
+#: jcfuiconsts.lisreturnsinexpressions
+msgid "In expressions"
+msgstr "在表达式"
+
+#: jcfuiconsts.lisreturnsinmiscbadplaces
+msgid "In misc. bad places"
+msgstr "在 misc. bad 位置"
+
+#: jcfuiconsts.lisreturnsinmiscgoodplaces
+msgid "In misc. good places"
+msgstr "在 misc. good 位置"
+
+#: jcfuiconsts.lisreturnsinproceduredefinitions
+msgid "In procedure definitions"
+msgstr "在过程定义中"
+
+#: jcfuiconsts.lisreturnsinproperties
+msgid "In properties"
+msgstr "在属性"
+
+#: jcfuiconsts.lisreturnsinsertreturns
+msgid "Insert returns"
+msgstr "插入 returns"
+
+#: jcfuiconsts.lisreturnsinvariabledeclarations
+msgid "In variable declarations"
+msgstr "在变量声明中"
+
+#: jcfuiconsts.lisreturnsleaveasis
+msgctxt "jcfuiconsts.lisreturnsleaveasis"
+msgid "Leave as is"
+msgstr "保持不变"
+
+#: jcfuiconsts.lisreturnsoneusesclauseitemperline
+msgid "One uses clause item per line"
+msgstr "每行使用一个子句项"
+
+#: jcfuiconsts.lisreturnsremovereturns
+msgid "Remove returns"
+msgstr "移除 returns"
+
+#: jcfuiconsts.lisreturnsreturnchars
+msgid "Return chars"
+msgstr "返回字符"
+
+#: jcfuiconsts.lisreturnsreturns
+msgid "Returns"
+msgstr "返回"
+
+#: jcfuiconsts.lisspacesafteropen
+msgid "After open"
+msgstr "打开后"
+
+#: jcfuiconsts.lisspacesalways
+msgctxt "jcfuiconsts.lisspacesalways"
+msgid "Always"
+msgstr "总是"
+
+#: jcfuiconsts.lisspacesbeforeend
+msgid "Before end"
+msgstr "在 end 前"
+
+#: jcfuiconsts.lisspacesbeforeinexpression
+msgid "Before [ in expression"
+msgstr "在表达式 [ 前"
+
+#: jcfuiconsts.lisspacescaselabel
+msgid "Case l&abel"
+msgstr "Case 标签(&A)"
+
+#: jcfuiconsts.lisspacesclassvariables
+msgid "&Class variables"
+msgstr "类变量(&C)"
+
+#: jcfuiconsts.lisspacesconstdeclarations
+msgid "C&onst declarations"
+msgstr "常量声明(&O)"
+
+#: jcfuiconsts.lisspacesfixspacing
+msgid "Fix &spacing"
+msgstr "修复间距(&S)"
+
+#: jcfuiconsts.lisspacesfunctionreturntypes
+msgid "&Function return types"
+msgstr "函数返回类型(&F)"
+
+#: jcfuiconsts.lisspacesinfunctioncall
+msgid "In function &call"
+msgstr "在函数调用(&C)"
+
+#: jcfuiconsts.lisspacesinfunctiondeclaration
+msgid "In function &declaration"
+msgstr "在函数定义(&d)"
+
+#: jcfuiconsts.lisspacesingeneric
+msgid "In &generic"
+msgstr "通用标识符(&G)"
+
+#: jcfuiconsts.lisspacesinsertspacebeforebracket
+msgid "&Insert space before bracket"
+msgstr "插入空格在括号前(&I)"
+
+#: jcfuiconsts.lisspacesinsertspaceinsidebrackets
+msgid "Insert space inside brackets"
+msgstr "插入空格在括号内"
+
+#: jcfuiconsts.lisspaceslabel
+msgid "&Label"
+msgstr "标签(&L)"
+
+#: jcfuiconsts.lisspacesleaveasis
+msgctxt "jcfuiconsts.lisspacesleaveasis"
+msgid "Leave as is"
+msgstr "直接离开"
+
+#: jcfuiconsts.lisspacesmaxspacesincode
+msgid "&Max spaces in code"
+msgstr "最大空格在代码中(&M)"
+
+#: jcfuiconsts.lisspacesmovespacestobeforecolon
+msgid "Move spaces to before colon"
+msgstr "移动空格到冒号前"
+
+#: jcfuiconsts.lisspacesnever
+msgctxt "jcfuiconsts.lisspacesnever"
+msgid "Never"
+msgstr "从不"
+
+#: jcfuiconsts.lisspacesprocedureparameters
+msgid "&Procedure parameters"
+msgstr "过程参数(&P)"
+
+#: jcfuiconsts.lisspacesrecordfields
+msgid "&Record fields"
+msgstr "记录字段(&R)"
+
+#: jcfuiconsts.lisspacesspacebeforeclassheritage
+msgid "Space before class &heritage"
+msgstr "类继承前的空格(&H)"
+
+#: jcfuiconsts.lisspacesspaces
+msgid "Spaces"
+msgstr "空格"
+
+#: jcfuiconsts.lisspacesspacesafterassign
+msgid "Spaces after assign"
+msgstr ""
+
+#: jcfuiconsts.lisspacesspacesaftercolon
+msgid "Spaces after colon"
+msgstr ""
+
+#: jcfuiconsts.lisspacesspacesaftercomma
+msgid "Spaces after comma"
+msgstr ""
+
+#: jcfuiconsts.lisspacesspacesaftersemicolon
+msgid "Spaces after semicolon"
+msgstr ""
+
+#: jcfuiconsts.lisspacesspacesaroundoperators
+msgid "Spaces around &operators"
+msgstr "运算符周围空格(&O)"
+
+#: jcfuiconsts.lisspacesspacesbeforeassign
+msgid "Spaces before &assign"
+msgstr ""
+
+#: jcfuiconsts.lisspacesspacesbeforecolon
+msgid "Spaces before colon"
+msgstr ""
+
+#: jcfuiconsts.lisspacesspacesbeforecolonin
+msgid "Spaces &before colon in"
+msgstr "冒号前空格(&B)"
+
+#: jcfuiconsts.lisspacesspacesbeforecomma
+msgid "Spaces before comma"
+msgstr ""
+
+#: jcfuiconsts.lisspacesspacesbeforesemicolon
+msgid "Spaces before semicolon"
+msgstr ""
+
+#: jcfuiconsts.lisspacesspacesfortab
+msgid "Spaces for tab"
+msgstr "制表符对应空格数"
+
+#: jcfuiconsts.lisspacesspacespertab
+msgid "Spaces per tab"
+msgstr "空格对于每个tab"
+
+#: jcfuiconsts.lisspacestabcharacters
+msgid "&Tab characters"
+msgstr "Tab字符(&T)"
+
+#: jcfuiconsts.lisspacesturnspacestotabs
+msgid "Turn spaces to tabs"
+msgstr "转换空格为tabs"
+
+#: jcfuiconsts.lisspacesturntabstospaces
+msgid "Turn tabs to spaces"
+msgstr "转换tabs为空格"
+
+#: jcfuiconsts.lisspacesvardeclarations
+msgid "&Var declarations"
+msgstr "变量定义(&V)"
+
+#: jcfuiconsts.listransformaddbeginandendtosinglestatements
+msgid "Add begin and end to single statements"
+msgstr "添加 begin 和 end 到单个语句"
+
+#: jcfuiconsts.listransformaddorremovebeginandendfromsinglestatements
+msgid "Add or Remove &begin and end from single statements"
+msgstr "添加或移除单个语句的开始和结束(&B)"
+
+#: jcfuiconsts.listransformadvancedsettings
+msgid "Advanced settings"
+msgstr "高级设置"
+
+#: jcfuiconsts.listransformalphabetic
+msgid "Alphabetic"
+msgstr "按字母顺序"
+
+#: jcfuiconsts.listransformbreakoncomment
+msgid "Break on &comment"
+msgstr "在注释处设置断点(&M)"
+
+#: jcfuiconsts.listransformbreakonreturn
+msgid "Break on &return"
+msgstr "断点在返回(&R)"
+
+#: jcfuiconsts.listransformleavebeginandendasis
+msgid "Leave begin and end as is"
+msgstr "保持 begin 和 end 不变"
+
+#: jcfuiconsts.listransformlongesttoshortest
+msgid "Longest to shortest"
+msgstr "最长的到最短的"
+
+#: jcfuiconsts.listransformonlywithnocomments
+msgid "Only with no comments"
+msgstr "仅无注释"
+
+#: jcfuiconsts.listransformputsemicolonsafterlaststatementinablock
+msgid "Put &semicolons after last statement in a block"
+msgstr "在块的最后一行后面加分号(&S)"
+
+#: jcfuiconsts.listransformremovebeginandendfromaroundsinglestatements
+msgid "Remove begin and end from around single statements"
+msgstr "移除单个语句周围的 begin 和 end"
+
+#: jcfuiconsts.listransformreversealphabetic
+msgid "Reverse Alphabetic"
+msgstr "逆字母顺序"
+
+#: jcfuiconsts.listransformshortesttolongest
+msgid "Shortest to longest"
+msgstr "最短的到最长的"
+
+#: jcfuiconsts.listransformsortimplementationuses
+msgid "Sort i&mplementation uses"
+msgstr "排序实现使用(&M)"
+
+#: jcfuiconsts.listransformsortinterfaceuses
+msgid "Sort i&nterface uses"
+msgstr "排序接口使用(&N)"
+
+#: jcfuiconsts.listransformsortprogramuses
+msgid "Sort &program uses"
+msgstr "排序程序使用(&P)"
+
+#: jcfuiconsts.listransformsortusesclauses
+msgid "Sort &uses clauses"
+msgstr "排序使用子句(&U)"
+
+#: jcfuiconsts.listransformtransform
+msgid "Transform"
+msgstr "转换"
+
+#: jcfuiconsts.listransformusessortorder
+msgid "Uses sort &order"
+msgstr "使用排序顺序(&O)"
+
+#: jcfuiconsts.listransformwarningsortusesclauses
+msgid "WARNING: changing order of uses clauses may break your code."
+msgstr "警告：更改 uses 子句的顺序可能会破坏你的代码。"
+
+#: jcfuiconsts.lisusesinsertintoimplementation
+msgid "Insert into Implementation"
+msgstr "插入到 Implementation"
+
+#: jcfuiconsts.lisusesinsertintointerface
+msgid "Insert into Interface"
+msgstr "插入到 Interface"
+
+#: jcfuiconsts.lisusesremove
+msgid "Remove"
+msgstr "移除"
+
+#: jcfuiconsts.lisusesreplace
+msgid "Replace"
+msgstr "替换"
+
+#: jcfuiconsts.lisusesuses
+msgid "Uses"
+msgstr "Uses"
+
+#: jcfuiconsts.liswarnact
+msgid "Warn"
+msgstr "警告"
+
+#: jcfuiconsts.liswarningsignoreunusedparametersnamed
+msgid "&Ignore unused parameters named:"
+msgstr "忽略未使用的参数命名:(&I)"
+
+#: jcfuiconsts.liswarningswarnaboutunusedparameters
+msgid "Warn about &unused parameters"
+msgstr "就未使用的参数提出警告"
+
+#: jcfuiconsts.liswarningswarnings
+msgid "Warnings"
+msgstr "警告"
+
+#: jcfuiconsts.liswarningswarningson
+msgid "&Warnings On"
+msgstr "警告关于(&W)"
+

@@ -1,0 +1,170 @@
+object ExternalToolDialog: TExternalToolDialog
+  Left = 334
+  Height = 350
+  Top = 226
+  Width = 550
+  ActiveControl = lvTools
+  BorderIcons = [biSystemMenu]
+  Caption = 'ExternalToolDialog'
+  ClientHeight = 347
+  ClientWidth = 451
+  KeyPreview = True
+  Position = poScreenCenter
+  LCLVersion = '1.5'
+  OnKeyDown = FormKeyDown
+  object ToolBar: TToolBar
+    Left = 0
+    Height = 94
+    Top = 0
+    Width = 451
+    AutoSize = True
+    ButtonHeight = 46
+    ButtonWidth = 47
+    Caption = 'ToolBar'
+    ParentShowHint = False
+    ShowCaptions = True
+    ShowHint = True
+    TabOrder = 0
+    object MoveDownButton: TToolButton
+      Left = 312
+      Top = 2
+      Caption = 'MoveDownButton'
+      ImageIndex = 4
+      OnClick = MoveDownButtonClick
+    end
+    object MoveUpButton: TToolButton
+      Left = 223
+      Top = 2
+      Caption = 'MoveUpButton'
+      ImageIndex = 3
+      OnClick = MoveUpButtonClick
+    end
+    object EditButton: TToolButton
+      Left = 154
+      Top = 2
+      Caption = 'EditButton'
+      ImageIndex = 2
+      OnClick = EditButtonClick
+    end
+    object RemoveButton: TToolButton
+      Left = 67
+      Top = 2
+      Caption = 'RemoveButton'
+      ImageIndex = 1
+      OnClick = RemoveButtonClick
+    end
+    object AddButton: TToolButton
+      Left = 1
+      Top = 2
+      Caption = 'AddButton'
+      ImageIndex = 0
+      OnClick = AddButtonClick
+    end
+    object tbSeparator: TToolButton
+      Left = 218
+      Height = 46
+      Top = 2
+      Width = 5
+      Caption = 'tbSeparator'
+      Style = tbsDivider
+    end
+    object tbSeparator2: TToolButton
+      Left = 417
+      Height = 46
+      Top = 2
+      Width = 5
+      Caption = 'tbSeparator2'
+      Style = tbsDivider
+    end
+    object ExtraButton: TToolButton
+      Left = 1
+      Top = 48
+      Caption = 'ExtraButton'
+      DropdownMenu = PopupDropdownMenu
+    end
+  end
+  object lvTools: TListView
+    Left = 0
+    Height = 215
+    Top = 94
+    Width = 451
+    Align = alClient
+    BorderSpacing.Bottom = 6
+    Columns = <    
+      item
+        Caption = 'Title'
+        MinWidth = 100
+        Width = 110
+      end    
+      item
+        Caption = 'Executable'
+        MinWidth = 100
+        Width = 110
+      end    
+      item
+        Caption = 'Parameters'
+        MinWidth = 100
+        Width = 200
+      end    
+      item
+        Caption = 'Shortcut'
+        MaxWidth = 120
+        MinWidth = 80
+        Width = 120
+      end>
+    ReadOnly = True
+    RowSelect = True
+    OnDblClick = lvToolsDblClick
+    OnSelectItem = lvToolsSelectItem
+    TabOrder = 1
+    ViewStyle = vsReport
+  end
+  object ButtonPanel: TButtonPanel
+    Left = 6
+    Height = 26
+    Top = 315
+    Width = 439
+    OKButton.Name = 'OKButton'
+    OKButton.DefaultCaption = True
+    HelpButton.Name = 'HelpButton'
+    HelpButton.DefaultCaption = True
+    CloseButton.Name = 'CloseButton'
+    CloseButton.DefaultCaption = True
+    CancelButton.Name = 'CancelButton'
+    CancelButton.DefaultCaption = True
+    TabOrder = 2
+    ShowButtons = [pbOK, pbCancel, pbHelp]
+    ShowBevel = False
+  end
+  object PopupDropdownMenu: TPopupMenu
+    left = 224
+    top = 48
+    object MenuItemClone: TMenuItem
+      Caption = 'MenuItemClone'
+      OnClick = MenuItemCloneClick
+    end
+    object MenuItemSeparator: TMenuItem
+      Caption = '-'
+    end
+    object MenuItemExport: TMenuItem
+      Caption = 'MenuItemExport'
+      OnClick = MenuItemExportClick
+    end
+    object MenuItemImport: TMenuItem
+      Caption = 'MenuItemImport'
+      OnClick = MenuItemImportClick
+    end
+  end
+  object SaveDialog1: TSaveDialog
+    Filter = 'XML configuration file (*.xml)|*.xml|All files (*.*)|*.*'
+    Options = [ofOverwritePrompt, ofPathMustExist, ofEnableSizing, ofViewDetail]
+    left = 312
+    top = 40
+  end
+  object OpenDialog1: TOpenDialog
+    Filter = 'XML configuration file (*.xml)|*.xml|All files (*.*)|*.*'
+    Options = [ofFileMustExist, ofEnableSizing, ofViewDetail]
+    left = 384
+    top = 48
+  end
+end

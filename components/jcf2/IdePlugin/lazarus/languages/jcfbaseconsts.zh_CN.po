@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: X-1.9\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: 2025-05-21 22:33+0800\n"
+"Last-Translator: ACTom <i@actom.me>\n"
+"Language-Team: \n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: TyPoEditor 0.2\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+
+#: jcfbaseconsts.liserrorwritingsettingsexception
+#, object-pascal-format
+msgid "Error writing settings file %s:%s%s"
+msgstr "错误写入设置文件%s:%s%s"
+
+#: jcfbaseconsts.liserrorwritingsettingsfilereadonly
+#, object-pascal-format
+msgid "Error writing settings file: %s is read only"
+msgstr "错误写入设置文件:%s是只读的"
+
+#: jcfbaseconsts.lisnosettingsfound
+msgid "No settings found"
+msgstr "没有设置找到"
+
+#: jcfbaseconsts.listhesettingsfiledoesnotexist
+#, object-pascal-format, fuzzy, badformat
+msgid "The settings file \"%s\" does not exist.%sThe formatter will work better if it is configured to use a valid settings file"
+msgstr "设置文件 \"%s\" 不存在。格式化程序如果配置为使用有效的设置文件将表现得更好。"
+

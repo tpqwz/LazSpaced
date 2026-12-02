@@ -1,0 +1,231 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Karl-Michael Schindler <tonne1.schindler@web.de>\n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.9\n"
+
+#: lazutilsstrconsts.lrsadirectorycomponentindoesnotexistorisadanglingsyml
+#, object-pascal-format
+msgctxt "lazutilsstrconsts.lrsadirectorycomponentindoesnotexistorisadanglingsyml"
+msgid "a directory component in %s does not exist or is a dangling symlink"
+msgstr "eine Verzeichniskomponente in %s ist nicht vorhanden oder ist ein offener symbolischer Link"
+
+#: lazutilsstrconsts.lrsadirectorycomponentindoesnotexistorisadanglingsyml2
+#, object-pascal-format
+msgctxt "lazutilsstrconsts.lrsadirectorycomponentindoesnotexistorisadanglingsyml2"
+msgid "a directory component in %s does not exist or is a dangling symlink"
+msgstr "eine Verzeichniskomponente in %s ist nicht vorhanden oder ist ein offener symbolischer Link"
+
+#: lazutilsstrconsts.lrsadirectorycomponentinisnotadirectory
+#, object-pascal-format
+msgctxt "lazutilsstrconsts.lrsadirectorycomponentinisnotadirectory"
+msgid "a directory component in %s is not a directory"
+msgstr "eine Verzeichniskomponente in %s ist kein Verzeichnis"
+
+#: lazutilsstrconsts.lrsadirectorycomponentinisnotadirectory2
+#, object-pascal-format
+msgctxt "lazutilsstrconsts.lrsadirectorycomponentinisnotadirectory2"
+msgid "a directory component in %s is not a directory"
+msgstr "eine Verzeichniskomponente in %s ist kein Verzeichnis"
+
+#: lazutilsstrconsts.lrsboolean
+msgid "boolean"
+msgstr "boolesch"
+
+#: lazutilsstrconsts.lrscannotexecute
+#, object-pascal-format
+msgid "can not execute %s"
+msgstr "kann %s nicht ausführen"
+
+#: lazutilsstrconsts.lrscreatinggdbcatchableerror
+msgid "Creating gdb catchable error:"
+msgstr "Erzeuge einen Fehler, der von gdb abgefangen wird:"
+
+#: lazutilsstrconsts.lrserrorincode
+msgid "ERROR in code: "
+msgstr "FEHLER im Code: "
+
+#: lazutilsstrconsts.lrsevalinvalidargcount
+msgid "Invalid number of function arguments"
+msgstr "Ungültige Anzahl von Funktionsargumenten"
+
+#: lazutilsstrconsts.lrsevalunknownfunction
+#, object-pascal-format
+msgid "Unknown function: \"%s\""
+msgstr "Unbekannte Funktion: \"%s\""
+
+#: lazutilsstrconsts.lrsevalunknownvariable
+#, object-pascal-format
+msgid "Unknown variable: \"%s\""
+msgstr "Unbekannte Variable: \"%s\""
+
+#: lazutilsstrconsts.lrsfiledoesnotexist
+#, object-pascal-format
+msgid "file \"%s\" does not exist"
+msgstr "Datei \"%s\" existiert nicht"
+
+#: lazutilsstrconsts.lrsfileisadirectoryandnotanexecutable
+#, object-pascal-format
+msgid "file \"%s\" is a directory and not an executable"
+msgstr "\"%s\" ist ein Verzeichnis und keine ausführbare Datei"
+
+#: lazutilsstrconsts.lrshasacircularsymboliclink
+#, object-pascal-format
+msgid "%s has a circular symbolic link"
+msgstr "%s hat einen zirkulären symbolischen Link"
+
+#: lazutilsstrconsts.lrsinsufficientmemory
+msgid "insufficient memory"
+msgstr "zu wenig Speicher"
+
+#: lazutilsstrconsts.lrsisnotasymboliclink
+#, object-pascal-format
+msgid "%s is not a symbolic link"
+msgstr "%s ist kein symbolischer Link"
+
+#: lazutilsstrconsts.lrsisnotexecutable
+#, object-pascal-format
+msgid "%s is not executable"
+msgstr "%s ist nicht ausführbar"
+
+#: lazutilsstrconsts.lrslistindexexceedsbounds
+#, object-pascal-format
+msgctxt "lazutilsstrconsts.lrslistindexexceedsbounds"
+msgid "List index exceeds bounds (%d)"
+msgstr "Listindex überschreitet Grenzen (%d)"
+
+#: lazutilsstrconsts.lrslistmustbeempty
+msgctxt "lazutilsstrconsts.lrslistmustbeempty"
+msgid "List must be empty"
+msgstr "Liste muss leer sein"
+
+#: lazutilsstrconsts.lrsmodified
+msgctxt "lazutilsstrconsts.lrsmodified"
+msgid "  modified "
+msgstr " geändert "
+
+#: lazutilsstrconsts.lrsnodeset
+msgid "node set"
+msgstr "Knoten-Satz"
+
+#: lazutilsstrconsts.lrsnumber
+msgid "number"
+msgstr "Anzahl"
+
+#: lazutilsstrconsts.lrsparserbadaxisname
+msgid "Invalid axis name"
+msgstr "Ungültiger Achsename"
+
+#: lazutilsstrconsts.lrsparserbadnodetype
+msgid "Invalid node type"
+msgstr "Ungültiger Knotentyp"
+
+#: lazutilsstrconsts.lrsparserexpectedleftbracket
+msgid "Expected \"(\""
+msgstr "\"(\" erwartet"
+
+#: lazutilsstrconsts.lrsparserexpectedrightbracket
+msgid "Expected \")\""
+msgstr "\")\" erwartet"
+
+#: lazutilsstrconsts.lrsparserexpectedrightsquarebracket
+msgid "Expected \"]\" after predicate"
+msgstr "Nach dem Prädikat \"]\" erwartet"
+
+#: lazutilsstrconsts.lrsparsergarbageafterexpression
+msgid "Unrecognized input after expression"
+msgstr "Nicht erkannte Eingabe nach dem Ausdruck"
+
+#: lazutilsstrconsts.lrsparserinvalidnodetest
+msgid "Invalid node test (syntax error)"
+msgstr "Ungültiger Knotentest (Syntaxfehler)"
+
+#: lazutilsstrconsts.lrsparserinvalidprimexpr
+msgid "Invalid primary expression"
+msgstr "Ungültiger primärer Ausdruck"
+
+#: lazutilsstrconsts.lrsprogramfilenotfound
+#, object-pascal-format
+msgid "program file not found %s"
+msgstr "Programmdatei nicht gefunden %s"
+
+#: lazutilsstrconsts.lrsreadaccessdeniedfor
+#, object-pascal-format
+msgid "read access denied for %s"
+msgstr "Lesezugriff verweigert für %s"
+
+#: lazutilsstrconsts.lrsscannerexpectedvarname
+msgid "Expected variable name after \"$\""
+msgstr "Variablenname nach \"$\" erwartet"
+
+#: lazutilsstrconsts.lrsscannerinvalidchar
+msgid "Invalid character"
+msgstr "Ungültiges Zeichen"
+
+#: lazutilsstrconsts.lrsscannermalformedqname
+msgid "Expected \"*\" or local part after colon"
+msgstr "\"*\" or lokalen Teil nach einem Doppelpunkt erwartet"
+
+#: lazutilsstrconsts.lrsscannerunclosedstring
+msgid "String literal was not closed"
+msgstr "Zeichenkette wurde nicht geschlossen"
+
+#: lazutilsstrconsts.lrssize
+msgctxt "lazutilsstrconsts.lrssize"
+msgid "  size "
+msgstr " Größe "
+
+#: lazutilsstrconsts.lrsstring
+msgid "string"
+msgstr "Zeichenkette"
+
+#: lazutilsstrconsts.lrsunabletocreateconfigdirectorys
+#, object-pascal-format
+msgid "Unable to create config directory \"%s\""
+msgstr "Kann Konfigurationsverzeichnis \"%s\" nicht erzeugen"
+
+#: lazutilsstrconsts.lrsvarnoconversion
+#, object-pascal-format
+msgid "Conversion from %s to %s not possible"
+msgstr "Konvertierung von %s nach %s ist nicht möglich"
+
+#: lazutilsstrconsts.rsincompletemask
+msgid "Reached end of mask, but missing close/escape sequence."
+msgstr "Ende der Maske erreicht, aber Close/Escape-Sequenz fehlt."
+
+#: lazutilsstrconsts.rsinternalerror
+#, object-pascal-format
+msgid "Internal error in %s."
+msgstr "Interner Fehler in %s."
+
+#: lazutilsstrconsts.rsinvalidcharmask
+#, object-pascal-format
+msgid "Invalid character \"%s\" in mask."
+msgstr "Ungültiges Zeichen \"%s\" in Maske."
+
+#: lazutilsstrconsts.rsinvalidcharmaskat
+#, object-pascal-format
+msgid "Invalid character \"%s\" in mask (offset %d)."
+msgstr "Ungültiges Zeichen \"%s\" in Maske (Offset %d)."
+
+#: lazutilsstrconsts.rsinvalidescapechar
+msgid "Escape character must be ASCII <= 127."
+msgstr "Escape-Zeichen muss ein ASCII-Code <= 127 sein."
+
+#: lazutilsstrconsts.rsmissingclosecharmask
+#, object-pascal-format
+msgid "Missing closing character \"%s\" in mask."
+msgstr "Schließendes Zeichen \"%s\" fehlt in Maske."
+
+#: lazutilsstrconsts.rsmissingclosecharmaskat
+#, object-pascal-format
+msgid "Missing closing character \"%s\" in mask (offset %d)."
+msgstr "Schließendes Zeichen \"%s\" fehlt in Maske (Offset %d)"
+

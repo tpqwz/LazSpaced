@@ -1,0 +1,130 @@
+object frmAllCompilerOptions: TfrmAllCompilerOptions
+  Left = 311
+  Height = 497
+  Top = 189
+  Width = 622
+  Caption = 'frmAllCompilerOptions'
+  ClientHeight = 497
+  ClientWidth = 622
+  Position = poWorkAreaCenter
+  LCLVersion = '5.99.0.0'
+  OnCreate = FormCreate
+  object sbAllOptions: TScrollBox
+    Left = 0
+    Height = 416
+    Top = 35
+    Width = 622
+    HorzScrollBar.Increment = 1
+    HorzScrollBar.Page = 1
+    HorzScrollBar.Smooth = True
+    HorzScrollBar.Tracking = True
+    VertScrollBar.Increment = 1
+    VertScrollBar.Page = 1
+    VertScrollBar.Smooth = True
+    VertScrollBar.Tracking = True
+    Align = alClient
+    Anchors = []
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 0
+  end
+  object ButtonPanel1: TButtonPanel
+    Left = 6
+    Height = 34
+    Top = 457
+    Width = 610
+    AbortButton = pbCancel
+    OKButton.Name = 'OKButton'
+    OKButton.DefaultCaption = True
+    HelpButton.Name = 'HelpButton'
+    HelpButton.DefaultCaption = True
+    CloseButton.Name = 'CloseButton'
+    CloseButton.DefaultCaption = True
+    CancelButton.Name = 'CancelButton'
+    CancelButton.DefaultCaption = True
+    TabOrder = 1
+    ShowButtons = [pbOK, pbCancel, pbHelp]
+  end
+  object pnlFilter: TPanel
+    Left = 0
+    Height = 35
+    Top = 0
+    Width = 622
+    Align = alTop
+    AutoSize = True
+    BevelOuter = bvNone
+    ClientHeight = 35
+    ClientWidth = 622
+    TabOrder = 2
+    object edOptionsFilter: TEdit
+      Left = 6
+      Height = 23
+      Top = 6
+      Width = 120
+      Align = alLeft
+      BorderSpacing.Left = 6
+      BorderSpacing.Top = 6
+      BorderSpacing.Bottom = 6
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 0
+      OnChange = edOptionsFilterChange
+    end
+    object btnResetOptionsFilter: TSpeedButton
+      Left = 126
+      Height = 23
+      Top = 6
+      Width = 23
+      Align = alLeft
+      BorderSpacing.Top = 6
+      BorderSpacing.Bottom = 6
+      ShowHint = True
+      ParentShowHint = False
+      OnClick = btnResetOptionsFilterClick
+    end
+    object cbShowModified: TCheckBox
+      AnchorSideLeft.Control = btnResetOptionsFilter
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = edOptionsFilter
+      AnchorSideTop.Side = asrCenter
+      Left = 155
+      Height = 19
+      Top = 8
+      Width = 124
+      BorderSpacing.Left = 6
+      Caption = 'Show only modified'
+      TabOrder = 1
+      OnClick = cbShowModifiedClick
+    end
+    object cbUseComments: TCheckBox
+      AnchorSideLeft.Control = cbShowModified
+      AnchorSideLeft.Side = asrBottom
+      AnchorSideTop.Control = edOptionsFilter
+      AnchorSideTop.Side = asrCenter
+      Left = 285
+      Height = 19
+      Top = 8
+      Width = 196
+      BorderSpacing.Left = 6
+      Caption = 'Use comments in custom options'
+      TabOrder = 2
+    end
+  end
+  object txtErrorMsg: TStaticText
+    AnchorSideLeft.Control = sbAllOptions
+    AnchorSideTop.Control = sbAllOptions
+    AnchorSideRight.Control = sbAllOptions
+    AnchorSideRight.Side = asrBottom
+    Left = 6
+    Height = 16
+    Top = 41
+    Width = 610
+    Alignment = taCenter
+    Anchors = [akTop, akLeft, akRight]
+    AutoSize = True
+    BorderSpacing.Around = 6
+    Caption = 'Error'
+    TabOrder = 3
+    Visible = False
+  end
+end

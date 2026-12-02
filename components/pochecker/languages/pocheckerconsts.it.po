@@ -1,0 +1,504 @@
+# Giuliano Colla <giuliano.colla@fastwebnet.it>, 2014.
+# bovirus <bovirus@gmail.com>, 2026.
+msgid ""
+msgstr ""
+"Project-Id-Version: pocheckerconst - IT - 02.05.2026\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: 2026-05-02 11:53+0200\n"
+"Last-Translator: bovirus <bovirus@gmail.com>\n"
+"Language-Team: bovirus (bovirtus@gmail.com)\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.9\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+
+#: pocheckerconsts.rspochecker
+msgid "Check PO Files ..."
+msgstr "Controllo file PO ..."
+
+#: pocheckerconsts.rs_lang_af_za
+msgid "Afrikaans"
+msgstr "Afrikaans"
+
+#: pocheckerconsts.rs_lang_all
+msgid "All languages"
+msgstr "Tutte le lingue"
+
+#: pocheckerconsts.rs_lang_ar
+msgid "Arabic"
+msgstr "Arabo"
+
+#: pocheckerconsts.rs_lang_ca
+msgid "Catalan"
+msgstr "Catalano"
+
+#: pocheckerconsts.rs_lang_co
+msgid "Corsican"
+msgstr "Corso"
+
+#: pocheckerconsts.rs_lang_cs
+msgid "Czech"
+msgstr "Ceco"
+
+#: pocheckerconsts.rs_lang_de
+msgid "German"
+msgstr "Tedesco"
+
+#: pocheckerconsts.rs_lang_en
+msgid "English"
+msgstr "Inglese"
+
+#: pocheckerconsts.rs_lang_es
+msgid "Spanish"
+msgstr "Spagnolo"
+
+#: pocheckerconsts.rs_lang_fi
+msgid "Finnish"
+msgstr "Finlandese"
+
+#: pocheckerconsts.rs_lang_fr
+msgid "French"
+msgstr "Francese"
+
+#: pocheckerconsts.rs_lang_he
+msgid "Hebrew"
+msgstr "Ebraico"
+
+#: pocheckerconsts.rs_lang_hu
+msgid "Hungarian"
+msgstr "Ungherese"
+
+#: pocheckerconsts.rs_lang_id
+msgid "Indonesian"
+msgstr "Indonesiano"
+
+#: pocheckerconsts.rs_lang_it
+msgid "Italian"
+msgstr "Italiano"
+
+#: pocheckerconsts.rs_lang_ja
+msgid "Japanese"
+msgstr "Giapponese"
+
+#: pocheckerconsts.rs_lang_ko
+msgid "Korean"
+msgstr "Coreano"
+
+#: pocheckerconsts.rs_lang_lo
+msgid "Lao"
+msgstr "Laotiano"
+
+#: pocheckerconsts.rs_lang_lt
+msgid "Lithuanian"
+msgstr "Lituano"
+
+#: pocheckerconsts.rs_lang_nl
+msgid "Dutch"
+msgstr "Olandese"
+
+#: pocheckerconsts.rs_lang_pl
+msgid "Polish"
+msgstr "Polacco"
+
+#: pocheckerconsts.rs_lang_pt
+msgid "Portuguese"
+msgstr "Portoghese"
+
+#: pocheckerconsts.rs_lang_pt_br
+msgid "Brazilian Portuguese"
+msgstr "Portoghese Brasiliano"
+
+#: pocheckerconsts.rs_lang_ru
+msgid "Russian"
+msgstr "Russo"
+
+#: pocheckerconsts.rs_lang_si
+msgid "Sinhala"
+msgstr "Singalese"
+
+#: pocheckerconsts.rs_lang_sk
+msgid "Slovak"
+msgstr "Slovacco"
+
+#: pocheckerconsts.rs_lang_tr
+msgid "Turkish"
+msgstr "Turco"
+
+#: pocheckerconsts.rs_lang_uk
+msgid "Ukrainian"
+msgstr "Ucraino"
+
+#: pocheckerconsts.rs_lang_zh_cn
+msgid "Chinese, simplified"
+msgstr "Cinese semplificato"
+
+#: pocheckerconsts.salllanguages
+msgid "All Languages"
+msgstr "Tutte le lingue"
+
+#: pocheckerconsts.scannotwritefileyoucanpressretrytorefreshthistransl
+#, object-pascal-format
+msgid "Cannot write file%s%s%s%sYou can press \"Retry\" to refresh this translation family again and continue."
+msgstr "Impossibile scrivere il file%s%s%s%sPer aggiornare nuovamente questa famiglia traduzione e continuare seleziona \"Riprova\"."
+
+#: pocheckerconsts.scheckforincompatibleformatarguments
+msgid "Check for incompatible format arguments"
+msgstr "Controllo argomenti con formato non compatibile"
+
+#: pocheckerconsts.scheckformismatchesinuntranslatedstrings
+msgid "Check for mismatches of originals"
+msgstr "Controllo mancate corrispondenze con stringhe originali"
+
+#: pocheckerconsts.scheckmissingidentifiers
+msgid "Check missing identifiers"
+msgstr "Controllo identificatori mancanti"
+
+#: pocheckerconsts.schecknumberofitems
+msgid "Check number of items"
+msgstr "Controllò numero elementi"
+
+#: pocheckerconsts.sclearlistbox
+msgid "Clear"
+msgstr "Azzera"
+
+#: pocheckerconsts.scopy
+msgid "&Copy"
+msgstr "&Copia"
+
+#: pocheckerconsts.screatingiconxofy
+#, object-pascal-format
+msgid "Creating icon nr. %d of %d"
+msgstr "Creazione icona %d / %d"
+
+#: pocheckerconsts.scurrenttest
+#, object-pascal-format
+msgid "Test: %s on %s"
+msgstr "Test: %s in %s"
+
+#: pocheckerconsts.sduplicatelinenrwithvalue
+#, object-pascal-format
+msgid "[Line %d] %s"
+msgstr "[Riga %d] %s"
+
+#: pocheckerconsts.sduplicateoriginals
+#, object-pascal-format
+msgid "Original value \"%s\" is used for more than 1 entry:"
+msgstr "Il valore originale \"%s\" è usato per più di 1 elemento:"
+
+#: pocheckerconsts.sduplicateoriginalstab
+msgid "Duplicate Originals"
+msgstr "Duplica originali"
+
+#: pocheckerconsts.serrorsbytest
+#, object-pascal-format
+msgid "Errors / warnings reported by %s for:"
+msgstr "Errori/avvisi riportati da %s per:"
+
+#: pocheckerconsts.sfile
+#, object-pascal-format
+msgid "File %s"
+msgstr "File %s"
+
+#: pocheckerconsts.sfilesnotfoundandremoved
+#, object-pascal-format
+msgid ""
+"The following non-existent files were removed from the list:\n"
+"%s"
+msgstr ""
+"Sono stati rimossi dall'elenco i seguenti file inesistenti:\n"
+"%s"
+
+#: pocheckerconsts.sfuzzystrings
+msgid "Fuzzy strings"
+msgstr "Stringhe non verificate"
+
+#: pocheckerconsts.sfuzzystringstotal
+#, object-pascal-format
+msgid "Fuzzy strings (total: %s)"
+msgstr "Stringhe non verificate (totale: %s)"
+
+#: pocheckerconsts.sgeneralinfo
+msgid "General Info"
+msgstr "Info generali"
+
+#: pocheckerconsts.sgrapstatformcaption
+msgid "Graphical summary"
+msgstr "Riassunto grafico"
+
+#: pocheckerconsts.sguipofilecheckingtool
+msgid "GUI Po-file checking tool"
+msgstr "Strumento GUI controllo file po"
+
+#: pocheckerconsts.sidentifiernotfoundin
+#, object-pascal-format
+msgid "Identifier [%s] not found in %s"
+msgstr "Identificatore [%s] non trovato in %s"
+
+#: pocheckerconsts.sincompatibleformatargs
+#, object-pascal-format
+msgid "[Line: %d] Incompatible and/or invalid format() arguments for:"
+msgstr "[Riga: %d] Argomenti format() incompatibili e/o non validi per:"
+
+#: pocheckerconsts.slanguage
+msgid "Language:"
+msgstr "Lingua:"
+
+#: pocheckerconsts.slastsearchpath
+msgid "Last search path:"
+msgstr "Ultimo percorso ricerca:"
+
+#: pocheckerconsts.slineinfilename
+#, object-pascal-format
+msgid "[Line %d] in %s:"
+msgstr "[Riga %d] in %s:"
+
+#: pocheckerconsts.slinenr
+#, object-pascal-format
+msgid "[Line: %d]"
+msgstr "[Riga: %d]"
+
+#: pocheckerconsts.smissingmasteridentifier
+#, object-pascal-format
+msgid "Identifier [%s] found in %s, but it does not exist in %s"
+msgstr "Identificatore [%s] trovato in %s, ma inesistente in %s"
+
+#: pocheckerconsts.snotestselected
+msgid "There are no tests selected."
+msgstr "Nessuna test selezionato."
+
+#: pocheckerconsts.snotetranslationisfuzzy
+msgid "Note: translation is fuzzy"
+msgstr "Nota: la traduzione non è verificata"
+
+#: pocheckerconsts.snrerrorsfound
+#, object-pascal-format
+msgid "Found %d errors."
+msgstr "Riscontrati %d errori."
+
+#: pocheckerconsts.snrofitemsmismatch
+msgid "Mismatch in number of items for master and child"
+msgstr "Mancata corrispondenza numero elementi fra master e child"
+
+#: pocheckerconsts.snrofitemsmismatchd
+#, object-pascal-format
+msgid "%s: %d items"
+msgstr "%s: %d elementi"
+
+#: pocheckerconsts.snrwarningsfound
+#, object-pascal-format
+msgid "Found %d warnings."
+msgstr "Riscontrati %d avvisi."
+
+#: pocheckerconsts.sopenfail
+#, object-pascal-format
+msgid ""
+"Unable to open file:\n"
+"\"%s\""
+msgstr ""
+"Impossibile aprire file:\n"
+"\"%s\""
+
+#: pocheckerconsts.sopenfailexternal
+#, object-pascal-format
+msgid ""
+"Unable to open file\n"
+"\"%s\"\n"
+"in external editor\n"
+"\"%s\""
+msgstr ""
+"Impossibile aprire il file\n"
+"\"%s\"\n"
+"nell'editor esterno\n"
+"\"%s\""
+
+#: pocheckerconsts.sopenfileinexternaleditor
+msgid "Open file in external editor"
+msgstr "Apri file nell'editor esterno"
+
+#: pocheckerconsts.sopenfileinideeditor
+msgid "Open file in IDE editor"
+msgstr "Apri file nell'editor IDE"
+
+#: pocheckerconsts.sopenfileinsystempoeditor
+msgid "Open file in system PO editor"
+msgstr "Apri file nell'editor PO di sistema"
+
+#: pocheckerconsts.soriginal
+msgid "Original"
+msgstr "Originale"
+
+#: pocheckerconsts.spercfuzzy
+#, object-pascal-format
+msgid "%s: %5.1f%% fuzzy strings."
+msgstr "%s: %5.1f%% stringhe non verificate."
+
+#: pocheckerconsts.sperctranslated
+#, object-pascal-format
+msgid "%s: %5.1f%% translated strings."
+msgstr "%s: %5.1f%% stringhe tradotte."
+
+#: pocheckerconsts.spercuntranslated
+#, object-pascal-format
+msgid "%s: %5.1f%% untranslated strings."
+msgstr "%s: %5.1f%% stringhe non tradotte."
+
+#: pocheckerconsts.sprocessingtranslationfamily
+msgid "Processing translation family..."
+msgstr "Elaborazione famiglia traduzione..."
+
+#: pocheckerconsts.sprocessingtranslationfamilyof
+#, object-pascal-format
+msgid "Processing translation family %s of %s"
+msgstr "Elaborazione famiglia traduzione %s di %s"
+
+#: pocheckerconsts.srefreshalltranslationfamilies
+msgid "Refresh all translation families"
+msgstr "Aggiorna tutte le famiglie traduzione"
+
+#: pocheckerconsts.srefreshcurrenttranslationfamily
+msgid "Refresh current translation family"
+msgstr "Aggiorna famiglia traduzione attuale"
+
+#: pocheckerconsts.sresults
+msgid "Results"
+msgstr "Risultati"
+
+#: pocheckerconsts.srunselectedtests
+msgid "&Run Selected Tests"
+msgstr "Esegui &test selezionati"
+
+#: pocheckerconsts.ssaveas
+msgid "Save &As ..."
+msgstr "Salv&a come..."
+
+#: pocheckerconsts.ssaveerror
+#, object-pascal-format
+msgid ""
+"Error saving file:\n"
+"%s"
+msgstr ""
+"Errore salvataggio file:\n"
+"%s"
+
+#: pocheckerconsts.sscandir
+msgid "Scan a folder"
+msgstr "Scansione cartella"
+
+#: pocheckerconsts.sscanninginprogress
+msgid "Scanning in progress, please wait ..."
+msgstr "Scansione in corso. Attendi ..."
+
+#: pocheckerconsts.sselectalllistbox
+msgid "Select all files"
+msgstr "Seleziona tutti i file"
+
+#: pocheckerconsts.sselectalltests
+msgid "Select &All"
+msgstr "Seleziona &tutto"
+
+#: pocheckerconsts.sselectedtranslationsarenotavailable
+msgid "Selected translations are not available."
+msgstr "Le traduzioni selezionate non sono disponibili."
+
+#: pocheckerconsts.sselecttesttypes
+msgid "Select test types"
+msgstr "Seleziona tipi di test"
+
+#: pocheckerconsts.sshowstatgraph
+msgid "Show statistics graph"
+msgstr "Visualizza grafico"
+
+#: pocheckerconsts.sstathint
+#, object-pascal-format
+msgid ""
+"Translated: %d (%.1f%%)\n"
+"Untranslated: %d (%.1f%%)\n"
+"Fuzzy: %d (%.1f%%)\n"
+"Errors in selected tests: %d"
+msgstr ""
+"Tradotte: %d (%.1f%%)\n"
+"Non tradotte: %d (%.1f%%)\n"
+"Non verificate: %d (%.1f%%)\n"
+"Errori nei test selezionati: %d"
+
+#: pocheckerconsts.sthefollowingmissingmasterpofileswereremoved
+#, object-pascal-format
+msgid "The following %s missing master .po file(s) were removed from the list:"
+msgstr "Sono stati rimossi dall'elenco i seguenti %s file master .po mancanti:"
+
+#: pocheckerconsts.sthefollowingorphanedpofilesfound
+#, object-pascal-format
+msgid "The following %s orphaned .po file(s) found:"
+msgstr "Sono stati trovati i seguenti %s file .po orfani:"
+
+#: pocheckerconsts.stotalerrors
+#, object-pascal-format
+msgid "Total errors: %d"
+msgstr "Totale errori: %d"
+
+#: pocheckerconsts.stotalerrorsnonfuzzy
+#, object-pascal-format
+msgid "Total errors: %d (formatting errors in non-fuzzy strings: %d)"
+msgstr "Errori totali: %d (errori formattazione in stringhe verificate: %d)"
+
+#: pocheckerconsts.stotalfuzzystrings
+#, object-pascal-format
+msgid "Total fuzzy strings: %s"
+msgstr "Totale stringhe non verificate: %s"
+
+#: pocheckerconsts.stotaltranslatedstrings
+#, object-pascal-format
+msgid "Total translated strings: %s (%.1f%%)"
+msgstr "Totale stringhe tradotte %s (%.1f%%)"
+
+#: pocheckerconsts.stotaluntranslatedstrings
+#, object-pascal-format
+msgid "Total untranslated strings: %s"
+msgstr "Totale stringhe non tradotte: %s"
+
+#: pocheckerconsts.stotalwarnings
+#, object-pascal-format
+msgid "Total warnings: %d"
+msgstr "Totale avvisi: %d"
+
+#: pocheckerconsts.stranslatedstrings
+msgid "Translated strings"
+msgstr "Stringhe tradotte"
+
+#: pocheckerconsts.stranslatedstringstotal
+#, object-pascal-format
+msgid "Translated strings (total: %s [%.1f%%])"
+msgstr "Stringhe tradotte (totale: %s [%.1f%%])"
+
+#: pocheckerconsts.stranslation
+msgid "Translation"
+msgstr "Traduzione"
+
+#: pocheckerconsts.stranslationstatistics
+msgid "Translation Statistics"
+msgstr "Statistiche traduzione"
+
+#: pocheckerconsts.stroublesomefiles
+msgid "Troublesome files"
+msgstr "File problematici"
+
+#: pocheckerconsts.sunselectalltests
+msgid "&Unselect All"
+msgstr "&Deseleziona tutto"
+
+#: pocheckerconsts.sunselectlistbox
+msgid "Unselect all files"
+msgstr "Deseleziona tutti i file"
+
+#: pocheckerconsts.suntranslatedstrings
+msgid "Untranslated strings"
+msgstr "Stringhe non tradotte"
+
+#: pocheckerconsts.suntranslatedstringstotal
+#, object-pascal-format
+msgid "Untranslated strings (total: %s)"
+msgstr "Stringhe non tradotte (totale: %s)"
+

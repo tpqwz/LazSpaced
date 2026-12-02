@@ -1,0 +1,57 @@
+object frmGoto: TfrmGoto
+  Left = 423
+  Height = 101
+  Top = 427
+  Width = 250
+  AutoSize = True
+  BorderIcons = [biSystemMenu]
+  BorderStyle = bsDialog
+  Caption = 'frmGoto'
+  ClientHeight = 101
+  ClientWidth = 250
+  LCLVersion = '5.99.0.0'
+  object Label1: TLabel
+    Left = 6
+    Height = 15
+    Top = 6
+    Width = 238
+    Align = alTop
+    BorderSpacing.Around = 6
+    Caption = 'Label1'
+    ParentColor = False
+  end
+  object Edit1: TEdit
+    Left = 6
+    Height = 23
+    Top = 27
+    Width = 238
+    Align = alTop
+    BorderSpacing.Around = 6
+    Constraints.MinWidth = 200
+    TabOrder = 0
+    Text = 'Edit1'
+    OnChange = Edit1Change
+    OnKeyPress = Edit1KeyPress
+  end
+  object ButtonPanel1: TButtonPanel
+    Left = 6
+    Height = 26
+    Top = 56
+    Width = 238
+    Align = alTop
+    AbortButton = pbCancel
+    OKButton.Name = 'OKButton'
+    OKButton.DefaultCaption = True
+    HelpButton.Name = 'HelpButton'
+    HelpButton.DefaultCaption = True
+    HelpButton.Enabled = False
+    CloseButton.Name = 'CloseButton'
+    CloseButton.DefaultCaption = True
+    CloseButton.Enabled = False
+    CancelButton.Name = 'CancelButton'
+    CancelButton.DefaultCaption = True
+    TabOrder = 1
+    ShowButtons = [pbOK, pbCancel]
+    ShowBevel = False
+  end
+end

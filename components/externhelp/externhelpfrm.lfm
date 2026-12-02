@@ -1,0 +1,268 @@
+object ExternHelpGeneralOptsFrame: TExternHelpGeneralOptsFrame
+  Left = 0
+  Height = 384
+  Top = 0
+  Width = 581
+  ClientHeight = 384
+  ClientWidth = 581
+  LCLVersion = '4.99.0.0'
+  TabOrder = 0
+  DesignLeft = 358
+  DesignTop = 166
+  object ItemsTreeView: TTreeView
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = Owner
+    AnchorSideRight.Control = Splitter1
+    AnchorSideBottom.Control = AddSpeedButton
+    Left = 6
+    Height = 344
+    Top = 6
+    Width = 218
+    Anchors = [akTop, akLeft, akRight, akBottom]
+    BorderSpacing.Left = 6
+    BorderSpacing.Top = 6
+    BorderSpacing.Bottom = 6
+    HideSelection = False
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 0
+    Options = [tvoAutoItemHeight, tvoKeepCollapsedNodes, tvoShowButtons, tvoShowLines, tvoShowRoot, tvoToolTips, tvoThemedDraw]
+    OnDragOver = ItemsTreeViewDragOver
+    OnEdited = ItemsTreeViewEdited
+    OnEditing = ItemsTreeViewEditing
+    OnEndDrag = ItemsTreeViewEndDrag
+    OnMouseMove = ItemsTreeViewMouseMove
+    OnSelectionChanged = ItemsTreeViewSelectionChanged
+    OnStartDrag = ItemsTreeViewStartDrag
+  end
+  object AddSpeedButton: TSpeedButton
+    AnchorSideLeft.Control = Owner
+    AnchorSideBottom.Control = Owner
+    AnchorSideBottom.Side = asrBottom
+    Left = 6
+    Height = 22
+    Top = 356
+    Width = 23
+    Anchors = [akLeft, akBottom]
+    BorderSpacing.Around = 6
+    ShowHint = True
+    ParentShowHint = False
+    OnClick = AddSpeedButtonClick
+  end
+  object DeleteSpeedButton: TSpeedButton
+    AnchorSideLeft.Control = AddSpeedButton
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = AddSpeedButton
+    Left = 35
+    Height = 22
+    Top = 356
+    Width = 23
+    ShowHint = True
+    ParentShowHint = False
+    OnClick = DeleteSpeedButtonClick
+  end
+  object NameLabel: TLabel
+    AnchorSideLeft.Control = Splitter1
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = Owner
+    Left = 235
+    Height = 18
+    Top = 12
+    Width = 70
+    BorderSpacing.Left = 6
+    BorderSpacing.Top = 12
+    Caption = 'NameLabel'
+    ParentColor = False
+  end
+  object NameEdit: TEdit
+    AnchorSideLeft.Control = NameLabel
+    AnchorSideTop.Control = NameLabel
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 235
+    Height = 32
+    Top = 30
+    Width = 340
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Right = 6
+    TabOrder = 1
+    Text = 'NameEdit'
+    OnChange = NameEditChange
+    OnEditingDone = NameEditEditingDone
+  end
+  object FilenameLabel: TLabel
+    AnchorSideLeft.Control = NameLabel
+    AnchorSideTop.Control = NameEdit
+    AnchorSideTop.Side = asrBottom
+    Left = 235
+    Height = 18
+    Top = 74
+    Width = 89
+    BorderSpacing.Top = 12
+    Caption = 'FilenameLabel'
+    ParentColor = False
+  end
+  object FilenameEdit: TEdit
+    AnchorSideLeft.Control = FilenameLabel
+    AnchorSideTop.Control = FilenameLabel
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 235
+    Height = 32
+    Top = 92
+    Width = 346
+    Anchors = [akTop, akLeft, akRight]
+    BorderSpacing.Bottom = 6
+    TabOrder = 2
+    Text = 'FilenameEdit'
+    OnChange = FilenameEditChange
+    OnEditingDone = FilenameEditEditingDone
+  end
+  object URLLabel: TLabel
+    AnchorSideLeft.Control = NameLabel
+    AnchorSideTop.Control = WithSubDirsCheckBox
+    AnchorSideTop.Side = asrBottom
+    Left = 235
+    Height = 18
+    Top = 194
+    Width = 58
+    BorderSpacing.Top = 12
+    Caption = 'URLLabel'
+    ParentColor = False
+  end
+  object HelpBitBtn: TBitBtn
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    AnchorSideBottom.Control = Owner
+    AnchorSideBottom.Side = asrBottom
+    Left = 495
+    Height = 29
+    Top = 349
+    Width = 80
+    Anchors = [akRight, akBottom]
+    AutoSize = True
+    BorderSpacing.Around = 6
+    Caption = 'HelpBitBtn'
+    TabOrder = 3
+  end
+  object Splitter1: TSplitter
+    AnchorSideTop.Control = ItemsTreeView
+    AnchorSideBottom.Control = ItemsTreeView
+    AnchorSideBottom.Side = asrBottom
+    Left = 224
+    Height = 344
+    Top = 6
+    Width = 5
+    Align = alNone
+    Anchors = [akTop, akLeft, akBottom]
+  end
+  object StoreLabel: TLabel
+    AnchorSideLeft.Control = NameLabel
+    AnchorSideTop.Control = URLMemo
+    AnchorSideTop.Side = asrBottom
+    Left = 235
+    Height = 18
+    Top = 287
+    Width = 65
+    BorderSpacing.Top = 12
+    Caption = 'StoreLabel'
+    ParentColor = False
+  end
+  object StoreComboBox: TComboBox
+    AnchorSideLeft.Control = StoreLabel
+    AnchorSideTop.Control = StoreLabel
+    AnchorSideTop.Side = asrBottom
+    Left = 235
+    Height = 32
+    Top = 305
+    Width = 157
+    ItemHeight = 30
+    TabOrder = 5
+    Text = 'StoreComboBox'
+    OnEditingDone = StoreComboBoxEditingDone
+  end
+  object FileBrowseButton: TButton
+    AnchorSideLeft.Control = FilenameEdit
+    AnchorSideTop.Control = FilenameEdit
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Side = asrBottom
+    AnchorSideBottom.Control = FilenameEdit
+    AnchorSideBottom.Side = asrBottom
+    Left = 235
+    Height = 28
+    Top = 130
+    Width = 59
+    AutoSize = True
+    BorderSpacing.Top = 6
+    BorderSpacing.Right = 6
+    BorderSpacing.Bottom = 2
+    Caption = 'Browse'
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 6
+    OnClick = FileBrowseButtonClick
+  end
+  object FileUseMacrosButton: TButton
+    AnchorSideLeft.Control = FileBrowseButton
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = FilenameEdit
+    AnchorSideTop.Side = asrBottom
+    Left = 300
+    Height = 28
+    Top = 130
+    Width = 144
+    AutoSize = True
+    Caption = 'FileUseMacrosButton'
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 7
+    OnClick = FileUseMacrosButtonClick
+  end
+  object URLMemo: TMemo
+    AnchorSideLeft.Control = URLLabel
+    AnchorSideTop.Control = URLLabel
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    Left = 235
+    Height = 63
+    Top = 212
+    Width = 346
+    Anchors = [akTop, akLeft, akRight]
+    Lines.Strings = (
+      'URLMemo'
+    )
+    TabOrder = 8
+    OnEditingDone = URLMemoEditingDone
+  end
+  object WithSubDirsCheckBox: TCheckBox
+    AnchorSideLeft.Control = FileBrowseButton
+    AnchorSideTop.Control = FileBrowseButton
+    AnchorSideTop.Side = asrBottom
+    Left = 235
+    Height = 22
+    Top = 160
+    Width = 160
+    Caption = 'WithSubDirsCheckBox'
+    TabOrder = 9
+    OnEditingDone = WithSubDirsCheckBoxEditingDone
+  end
+  object SelEditorFileButton: TButton
+    AnchorSideLeft.Control = FileUseMacrosButton
+    AnchorSideLeft.Side = asrBottom
+    AnchorSideTop.Control = FileUseMacrosButton
+    Left = 450
+    Height = 28
+    Top = 130
+    Width = 131
+    AutoSize = True
+    BorderSpacing.Left = 6
+    Caption = 'SelEditorFileButton'
+    ParentShowHint = False
+    ShowHint = True
+    TabOrder = 10
+    OnClick = SelEditorFileButtonClick
+  end
+end

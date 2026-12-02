@@ -1,0 +1,134 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Maxim Ganetsky <maxkill@mail.ru>\n"
+"Language-Team: \n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.5\n"
+
+#: reconstsunit.sabout
+msgctxt "reconstsunit.sabout"
+msgid "About ..."
+msgstr "О программе ..."
+
+#: reconstsunit.sallfilesexcutablefilesexeexedlldlldll
+msgid "All files (*.*)|*.*|Excutable files (*.exe)|*.exe|DLL (*.dll)|*.dll"
+msgstr "Все файлы (*.*)|*.*|Исполнимые файлы (*.exe)|*.exe|DLL (*.dll)|*.dll"
+
+#: reconstsunit.sallfilessharedlibsoso
+msgid "All files (*)|*|Shared libraries (*.so)|*.so"
+msgstr "Все файлы (*)|*|Динамические библиотеки (*.so)|*.so"
+
+#: reconstsunit.sbinary
+msgid "Binary view"
+msgstr "Двоичное представление"
+
+#: reconstsunit.sbuilddate
+msgid "Build date: "
+msgstr "Дата сборки: "
+
+#: reconstsunit.sexit
+msgctxt "reconstsunit.sexit"
+msgid "Exit"
+msgstr "Выход"
+
+#: reconstsunit.sfile
+msgctxt "reconstsunit.sfile"
+msgid "File"
+msgstr "Файл"
+
+#: reconstsunit.sfpcversion
+msgid "FPC version: "
+msgstr "Версия FPC: "
+
+#: reconstsunit.sheight
+msgid "Height:"
+msgstr "Высота:"
+
+#: reconstsunit.shelp
+msgctxt "reconstsunit.shelp"
+msgid "Help"
+msgstr "Справка"
+
+#: reconstsunit.simage
+msgctxt "reconstsunit.simage"
+msgid "Image"
+msgstr "Изображение"
+
+#: reconstsunit.simageindex
+msgid "Image index:"
+msgstr "Индекс изображения:"
+
+#: reconstsunit.sindexofcount
+#, object-pascal-format
+msgid "%d of %d"
+msgstr "%d из %d"
+
+#: reconstsunit.slclversion
+msgid "LCL Version: "
+msgstr "Версия LCL: "
+
+#: reconstsunit.slicense
+msgid "This program is free software under GNU GPL 2 license, see COPYING file"
+msgstr "Это свободное ПО, распространяющееся под лицензией GNU GPL версии 2 (см. файл COPYING)."
+
+#: reconstsunit.snextimage
+msgid "Next image"
+msgstr "Следующее изображение"
+
+#: reconstsunit.sopen
+msgctxt "reconstsunit.sopen"
+msgid "Open ..."
+msgstr "Открыть ..."
+
+#: reconstsunit.sotherguiwidgetset
+msgid "Other GUI"
+msgstr "Другая библиотека виджетов"
+
+#: reconstsunit.spixelformat
+msgid "Pixel format:"
+msgstr "Формат пикселя:"
+
+#: reconstsunit.sprevimage
+msgid "Previous image"
+msgstr "Предыдущее изображение"
+
+#: reconstsunit.sresourceexplorer
+msgid "Resource explorer"
+msgstr "Обозреватель ресурсов"
+
+#: reconstsunit.sresources
+msgid "Resources"
+msgstr "Ресурсы"
+
+#: reconstsunit.ssaveresource
+msgctxt "reconstsunit.ssaveresource"
+msgid "Save resource ..."
+msgstr "Сохранить ресурс ..."
+
+#: reconstsunit.sstrings
+msgid "Strings"
+msgstr "Строки"
+
+#: reconstsunit.stargetcpu
+msgid "Target CPU: "
+msgstr "Целевой процессор: "
+
+#: reconstsunit.stargetos
+msgid "Target OS: "
+msgstr "Целевая ОС: "
+
+#: reconstsunit.swidgetset
+#, object-pascal-format
+msgid "%s widget set"
+msgstr "Библиотека виджетов %s"
+
+#: reconstsunit.swidth
+msgid "Width:"
+msgstr "Ширина:"
+

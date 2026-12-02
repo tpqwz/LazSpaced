@@ -1,0 +1,241 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Karl-Michael Schindler <tonne1.schindler@web.de>\n"
+"Language-Team: \n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.9\n"
+
+#: svnclasses.rsaction
+msgid "Action"
+msgstr "Aktion"
+
+#: svnclasses.rsadd
+msgid "Add to version control"
+msgstr "Zu Versionskontrolle hinzufügen"
+
+#: svnclasses.rsadded
+msgid "Added"
+msgstr "Hinzugefügt"
+
+#: svnclasses.rsauthor
+msgid "Author"
+msgstr "Autor"
+
+#: svnclasses.rscommit
+msgid "Commit"
+msgstr "Übertragung"
+
+#: svnclasses.rscommitmsg
+msgid "Commit Message"
+msgstr "Übertragungskommentar"
+
+#: svnclasses.rscommitmsghistory
+msgid "Commit Message History"
+msgstr "Verlauf der Übertragungskommentare"
+
+#: svnclasses.rscommitrevision
+msgid "Commit revision"
+msgstr "Übertrage Revision"
+
+#: svnclasses.rsconflict
+msgid "Conflict"
+msgstr "Konflikt"
+
+#: svnclasses.rscopyfrompath
+msgid "Copy from path"
+msgstr "Kopiert von"
+
+#: svnclasses.rscreatepatchfile
+msgid "Create patch file"
+msgstr "Patchdatei erzeugen"
+
+#: svnclasses.rsdate
+msgid "Date"
+msgstr "Datum"
+
+#: svnclasses.rsdelete
+msgid "Delete"
+msgstr "Löschen"
+
+#: svnclasses.rsdeleted
+msgid "Deleted"
+msgstr "Gelöscht"
+
+#: svnclasses.rsdiffactivefile
+msgid "Diff active file"
+msgstr "Vergleiche aktive Datei"
+
+#: svnclasses.rsedit
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: svnclasses.rsextension
+msgid "Extension"
+msgstr "Erweiterung"
+
+#: svnclasses.rsfilenotinworkingcopyanymore
+msgid "File is not part of local working copy (anymore)"
+msgstr "Datei ist nicht (mehr) Bestandteil der lokalen Arbeitskopie"
+
+#: svnclasses.rsfilestatus
+msgid "File status"
+msgstr "Dateistatus"
+
+#: svnclasses.rsindexoutofboundsd
+#, object-pascal-format
+msgid "Index out of bounds (%d)"
+msgstr "Index außerhalb der Grenzen (%d)"
+
+#: svnclasses.rslazarussvncommit
+msgid "LazarusSVN Commit"
+msgstr "LazarusSVN Übertragung"
+
+#: svnclasses.rslazarussvndiff
+#, object-pascal-format
+msgid "%s - LazarusSVN Diff ..."
+msgstr "%s - LazarusSVN Vergleich..."
+
+#: svnclasses.rslazarussvnlog
+#, object-pascal-format
+msgid "%s - LazarusSVN Log ..."
+msgstr "%s - LazarusSVN Protokoll..."
+
+#: svnclasses.rslazarussvnupdate
+#, object-pascal-format
+msgid "%s - LazarusSVN Update ..."
+msgstr "%s - LazarusSVN Aktualisierung..."
+
+#: svnclasses.rsmerged
+msgid "Merged"
+msgstr "Zusammengeführt"
+
+#: svnclasses.rsmessage
+msgid "Message"
+msgstr "Meldung"
+
+#: svnclasses.rsnoauthor
+msgid "(no author)"
+msgstr "(kein Autor)"
+
+#: svnclasses.rsonlymodifieditemscanbediffed
+msgid "Only modified (M) Items can be diffed"
+msgstr "Nur geänderte (M) Dateien können verglichen werden"
+
+#: svnclasses.rsopenfileineditor
+msgid "Open file in editor"
+msgstr "Datei im Editor öffnen"
+
+#: svnclasses.rsopenpreviousrevisionineditor
+msgid "Open previous revision in editor"
+msgstr "Vorhergehende Version im Editor öffnen"
+
+#: svnclasses.rsopenthisrevisionineditor
+msgid "Open this revision in editor"
+msgstr "Diese Revision im Editor öffnen"
+
+#: svnclasses.rspath
+msgid "Path"
+msgstr "Pfad"
+
+#: svnclasses.rsprojectfilename
+msgid "Project filename"
+msgstr "Projekt-Dateiname"
+
+#: svnclasses.rsprojectisactive
+msgid "Project is active"
+msgstr "Projekt ist aktiv"
+
+#: svnclasses.rsprojectisnotactiveinsvnsettingspleaseactivatefirst
+msgid "Project is not active in SVN settings, please activate first."
+msgstr "Projekt ist in den SVN-Einstellungen nicht aktiviert, holen Sie das zunächst nach."
+
+#: svnclasses.rsprojectname
+msgid "Project name"
+msgstr "Projektname"
+
+#: svnclasses.rsprojectoptions
+msgid "Project options"
+msgstr "Projekteinstellungen"
+
+#: svnclasses.rspropertystatus
+msgid "Property status"
+msgstr "Eigenschaftsstatus"
+
+#: svnclasses.rsrefresh
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+#: svnclasses.rsremove
+msgid "Remove from version control (keep local)"
+msgstr "Aus Versionskontrolle entfernen (lokal behalten)"
+
+#: svnclasses.rsrepositorypath
+msgid "Repository path"
+msgstr "Repository-Pfad"
+
+#: svnclasses.rsrevert
+msgid "Revert"
+msgstr "Änderungen zurücknehmen"
+
+#: svnclasses.rsrevision
+msgid "Revision"
+msgstr "Revision"
+
+#: svnclasses.rssave
+msgid "Save"
+msgstr "Speichern"
+
+#: svnclasses.rssettings
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: svnclasses.rsshowdiff
+msgid "Show diff"
+msgstr "Vergleich anzeigen"
+
+#: svnclasses.rsshowdiffbase
+msgid "Show Diff of Local Changes"
+msgstr "Vergleich der lokalen Änderungen anzeigen"
+
+#: svnclasses.rsshowdiffcountrev
+msgid "Show Last X Commits"
+msgstr "Letzte x Übertragungen anzeigen"
+
+#: svnclasses.rsshowdiffhead
+msgid "Show Diff Against HEAD"
+msgstr "Vergleich mit HEAD anzeigen"
+
+#: svnclasses.rsshowdiffprev
+msgid "Show Diff Against Previous Version"
+msgstr "Vergleich mit vorheriger Version anzeigen"
+
+#: svnclasses.rsshowlog
+msgid "Show log"
+msgstr "Protokoll anzeigen"
+
+#: svnclasses.rssourcefiledoesnotbelongtotheprojectpleaseaddfirst
+msgid "Source file does not belong to the project. Please add first."
+msgstr "Quelldatei gehört nicht zum Projekt. Fügen Sie sie zunächst hinzu."
+
+#: svnclasses.rssvnsettings
+msgid "SVN settings"
+msgstr "SVN-Einstellungen"
+
+#: svnclasses.rssvntools
+msgid "SVN tools"
+msgstr "SVN-Werkzeuge"
+
+#: svnclasses.rsupdate
+msgid "Update"
+msgstr "Aktualisierung"
+
+#: svnclasses.rsupdated
+msgid "Updated"
+msgstr "Aktualisiert"
+

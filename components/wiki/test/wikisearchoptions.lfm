@@ -1,0 +1,110 @@
+object WikiSearchOptsWnd: TWikiSearchOptsWnd
+  Left = 364
+  Height = 300
+  Top = 392
+  Width = 449
+  Caption = 'WikiSearchOptsWnd'
+  ClientHeight = 300
+  ClientWidth = 449
+  Position = poScreenCenter
+  LCLVersion = '4.99.0.0'
+  OnClose = FormClose
+  OnCreate = FormCreate
+  object LanguagesGroupBox: TGroupBox
+    Left = 0
+    Height = 300
+    Top = 0
+    Width = 218
+    Align = alClient
+    Caption = 'LanguagesGroupBox'
+    ClientHeight = 280
+    ClientWidth = 214
+    TabOrder = 0
+    object LanguagesTreeView: TTreeView
+      Left = 0
+      Height = 280
+      Top = 0
+      Width = 214
+      Align = alClient
+      HideSelection = False
+      ReadOnly = True
+      ShowLines = False
+      ShowRoot = False
+      StateImages = ImageList1
+      TabOrder = 0
+      Options = [tvoAutoItemHeight, tvoKeepCollapsedNodes, tvoReadOnly, tvoShowButtons, tvoToolTips, tvoThemedDraw]
+      OnMouseDown = LanguagesTreeViewMouseDown
+    end
+  end
+  object LanguagesSplitter: TSplitter
+    Left = 218
+    Height = 300
+    Top = 0
+    Width = 5
+    Align = alRight
+    ResizeAnchor = akRight
+  end
+  object ScoresGroupBox: TGroupBox
+    Left = 223
+    Height = 300
+    Top = 0
+    Width = 226
+    Align = alRight
+    Caption = 'ScoresGroupBox'
+    ClientHeight = 280
+    ClientWidth = 222
+    TabOrder = 2
+    object ScoresStringGrid: TStringGrid
+      Left = 0
+      Height = 280
+      Top = 0
+      Width = 222
+      Align = alClient
+      AutoFillColumns = True
+      ColCount = 2
+      Columns = <      
+        item
+          Color = clBtnFace
+          MinSize = 100
+          MaxSize = 300
+          ReadOnly = True
+          SizePriority = 2
+          Title.Caption = 'Item'
+          Width = 109
+        end      
+        item
+          Title.Caption = 'Score'
+          Width = 109
+        end>
+      FixedCols = 0
+      Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goRangeSelect, goColSizing, goEditing, goAlwaysShowEditor, goColSpanning, goDblClickAutoSize, goSmoothScroll]
+      TabOrder = 0
+      OnEditingDone = ScoresStringGridEditingDone
+      ColWidths = (
+        109
+        109
+      )
+    end
+  end
+  object ImageList1: TImageList
+    Left = 70
+    Top = 106
+    Bitmap = {
+      4C7A020000001000000010000000B20100000000000078DAED94CF2F034114C7
+      FBAF211AB4FD17845D5771A77EB4085D4DE34088F4D6A649A311B62D0E388AA4
+      EDAEAE75731651ABDAA845F1356F76AB4157E3C4A1874FE6EDCC7B336FDF7CDF
+      0070A1C39F33333A08FFB01733423F0236C111368A7D98152CE684014C910FF3
+      FD1A4FB1B7FA010C6D1F656D0F869A41599571ABECA0C2C63B3696F3324AF934
+      DFA355FC653E83E26E145A7603C5F43A347915B9CD0872C9304E12211CC742B8
+      388CB78C6F957F03CA9DFE836CBF43FE1D3A58BC30CC0F3D35F562DA6BEDE2EB
+      8C2AD7F355619FE3E77AADB2F967DBE7CDE15C8AAD310C1769F65AD9E5900D94
+      ECB527873C4C977506F95DBA24A117374A964336CD596B15DBF77BFF8C0B5E7E
+      9624F670A8878930B3C36237E64537A6450F0263CEFD4FBD5FD5B2BCE70D06BD
+      01357507F7CA36CA856D940A32DFC3A9FFCFB251E899359CA757A1CB2B50534B
+      509321E4138B388E2FE0E228F643FFFB3EF28FB07CB594047D53C2B2D8C5BF17
+      0437A6D81B166CD9FF8F76FD0C5E3FF27F38DDE27B906DD5CFB07DCCB6F747B5
+      A27FA7F78BECE6FDD5DBE8A8A99FC6FD35F553FF957E27863C98147C9FF4FBFA
+      CFFAED1D276DCF97
+    }
+  end
+end

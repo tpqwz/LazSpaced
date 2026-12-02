@@ -1,0 +1,307 @@
+object IDETodoWindow: TIDETodoWindow
+  Left = 787
+  Height = 230
+  Top = 253
+  Width = 1133
+  ActiveControl = lvTodo
+  Caption = 'IDETodoWindow'
+  ClientHeight = 230
+  ClientWidth = 1133
+  KeyPreview = True
+  SessionProperties = 'ToDoMenuItem.Checked;FixmeMenuItem.Checked;DoneMenuItem.Checked;NoteMenuItem.Checked;ListedFilesMenuItem.Checked;UsedUnitsMenuItem.Checked;EditorFilesMenuItem.Checked;DepPackagesMenuItem.Checked'
+  LCLVersion = '4.99.0.0'
+  OnCloseQuery = FormCloseQuery
+  OnCreate = FormCreate
+  OnKeyDown = FormKeyDown
+  OnShow = FormShow
+  object lvTodo: TListView
+    Left = 6
+    Height = 176
+    Top = 48
+    Width = 1121
+    Align = alClient
+    AutoSortIndicator = True
+    AutoWidthLastColumn = True
+    BorderSpacing.Left = 6
+    BorderSpacing.Right = 6
+    BorderSpacing.Bottom = 6
+    Columns = <    
+      item
+        Caption = 'Type'
+        Width = 70
+      end    
+      item
+        Caption = 'Description'
+        Width = 300
+      end    
+      item
+        Caption = 'Priority'
+        Width = 100
+      end    
+      item
+        Caption = 'Module'
+        MinWidth = 50
+        Width = 100
+      end    
+      item
+        Caption = 'Path'
+        Width = 100
+      end    
+      item
+        Caption = 'Line'
+        Width = 100
+      end    
+      item
+        Caption = 'Owner'
+        Width = 100
+      end    
+      item
+        Caption = 'Issue ID'
+        Width = 0
+      end    
+      item
+        Caption = 'Category'
+        Width = 251
+      end>
+    PopupMenu = mnuList
+    ReadOnly = True
+    RowSelect = True
+    ScrollBars = ssAutoBoth
+    SortColumn = 7
+    SortType = stData
+    TabOrder = 1
+    ViewStyle = vsReport
+    OnClick = lvTodoClick
+    OnCompare = lvTodoCompare
+    OnEnter = lvTodoEnter
+    OnKeyDown = lvTodoKeyDown
+    OnSelectItem = lvTodoSelectItem
+  end
+  object ToolBar: TToolBar
+    Left = 0
+    Height = 48
+    Top = 0
+    Width = 1133
+    AutoSize = True
+    ButtonHeight = 46
+    ButtonWidth = 47
+    Caption = 'ToolBar'
+    ParentShowHint = False
+    ShowCaptions = True
+    ShowHint = True
+    TabOrder = 0
+    object tbEdit: TToolButton
+      Left = 1
+      Top = 2
+      Action = acEdit
+      AutoSize = True
+    end
+    object tbGoto: TToolButton
+      Left = 48
+      Top = 2
+      Action = acGoto
+      AutoSize = True
+    end
+    object N1: TToolButton
+      Left = 95
+      Height = 46
+      Top = 2
+      Caption = 'N1'
+      Style = tbsDivider
+    end
+    object tbRefresh: TToolButton
+      Left = 100
+      Top = 2
+      Action = acRefresh
+      AutoSize = True
+    end
+    object tbExport: TToolButton
+      Left = 155
+      Top = 2
+      Action = acExport
+      AutoSize = True
+    end
+    object N2: TToolButton
+      Left = 203
+      Height = 46
+      Top = 2
+      Caption = 'N2'
+      Style = tbsDivider
+    end
+    object N3: TToolButton
+      Left = 305
+      Height = 46
+      Top = 2
+      Caption = 'N3'
+      Style = tbsDivider
+    end
+    object N4: TToolButton
+      Left = 399
+      Height = 46
+      Top = 2
+      Caption = 'N4'
+      Style = tbsDivider
+    end
+    object tbHelp: TToolButton
+      Left = 456
+      Top = 2
+      Action = acHelp
+    end
+    object N5: TToolButton
+      Left = 451
+      Height = 46
+      Top = 2
+      Caption = 'N5'
+      Style = tbsDivider
+    end
+    object tbColors: TToolButton
+      Left = 404
+      Top = 2
+      Action = acColors
+    end
+    object tbShowTypes: TToolButton
+      Left = 208
+      Top = 2
+      Caption = 'Show Types'
+      DropdownMenu = mnuTypes
+      Style = tbsButtonDrop
+    end
+    object tbShowFiles: TToolButton
+      Left = 310
+      Top = 2
+      Caption = 'Show Files'
+      DropdownMenu = mnuFiles
+      Style = tbsButtonDrop
+    end
+    object pnlStatistics: TPanel
+      Left = 503
+      Height = 46
+      Top = 2
+      Width = 225
+      BevelOuter = bvNone
+      ClientHeight = 46
+      ClientWidth = 225
+      TabOrder = 0
+      object lblCount: TLabel
+        AnchorSideTop.Control = pnlStatistics
+        AnchorSideTop.Side = asrCenter
+        AnchorSideBottom.Side = asrBottom
+        Left = 40
+        Height = 18
+        Top = 14
+        Width = 52
+        Caption = 'lblCount'
+      end
+    end
+  end
+  object ActionList: TActionList
+    Left = 584
+    Top = 152
+    object acEdit: TAction
+      Caption = 'Edit'
+      SecondaryShortCuts.Strings = (
+        'Alt+Enter'
+      )
+      ShortCut = 113
+      OnExecute = acEditExecute
+    end
+    object acGoto: TAction
+      Caption = 'Goto'
+      OnExecute = acGotoExecute
+    end
+    object acRefresh: TAction
+      Caption = 'Refresh'
+      ShortCut = 116
+      OnExecute = FormShow
+    end
+    object acExport: TAction
+      Caption = 'Export'
+      OnExecute = acExportExecute
+    end
+    object acHelp: TAction
+      Caption = 'Help'
+      OnExecute = acHelpExecute
+    end
+    object acColors: TAction
+      Caption = 'Colors'
+      OnExecute = acColorsExecute
+    end
+  end
+  object SaveDialog: TSaveDialog
+    OnShow = SaveDialogShow
+    DefaultExt = '.csv'
+    Filter = 'csv|*.csv'
+    Options = [ofCreatePrompt, ofEnableSizing, ofViewDetail]
+    Left = 504
+    Top = 152
+  end
+  object XMLPropStorage: TXMLPropStorage
+    StoredValues = <>
+    Active = False
+    OnRestoringProperties = XMLPropStorageRestoringProperties
+    OnRestoreProperties = XMLPropStorageRestoreProperties
+    Left = 416
+    Top = 152
+  end
+  object mnuList: TPopupMenu
+    Left = 40
+    Top = 120
+    object EditMenuItem: TMenuItem
+      Action = acEdit
+    end
+  end
+  object mnuTypes: TPopupMenu
+    Left = 128
+    Top = 120
+    object ToDoMenuItem: TMenuItem
+      Caption = 'ToDo'
+      ShowAlwaysCheckable = True
+      OnClick = ShowSomethingMenuItemClick
+    end
+    object FixmeMenuItem: TMenuItem
+      Caption = 'FixMe'
+      ShowAlwaysCheckable = True
+      OnClick = ShowSomethingMenuItemClick
+    end
+    object DoneMenuItem: TMenuItem
+      Caption = 'Done'
+      ShowAlwaysCheckable = True
+      OnClick = ShowSomethingMenuItemClick
+    end
+    object NoteMenuItem: TMenuItem
+      Caption = 'Note'
+      ShowAlwaysCheckable = True
+      OnClick = ShowSomethingMenuItemClick
+    end
+  end
+  object mnuFiles: TPopupMenu
+    Left = 216
+    Top = 120
+    object ListedFilesMenuItem: TMenuItem
+      Caption = 'Listed files'
+      ShowAlwaysCheckable = True
+      OnClick = ShowSomethingMenuItemClick
+    end
+    object UsedUnitsMenuItem: TMenuItem
+      Caption = 'Used Units'
+      ShowAlwaysCheckable = True
+      OnClick = ShowSomethingMenuItemClick
+    end
+    object EditorFilesMenuItem: TMenuItem
+      Caption = 'Editor Files'
+      ShowAlwaysCheckable = True
+      OnClick = ShowSomethingMenuItemClick
+    end
+    object DepPackagesMenuItem: TMenuItem
+      Caption = 'Dependent Packages'
+      ShowAlwaysCheckable = True
+      OnClick = ShowSomethingMenuItemClick
+    end
+    object AllPackagesMenuItem: TMenuItem
+      Caption = 'All Packages'
+      ShowAlwaysCheckable = True
+      Visible = False
+      OnClick = ShowSomethingMenuItemClick
+    end
+  end
+end
