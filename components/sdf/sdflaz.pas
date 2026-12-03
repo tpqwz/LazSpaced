@@ -2,21 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit SDFLaz;
+unit SDFLaz
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  RegisterSDF, sdfdata, LazarusPackageIntf;
+uses RegisterSDF , sdfdata , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('RegisterSDF', @RegisterSDF.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'RegisterSDF' , @ RegisterSDF . Register )
 
 initialization
- RegisterPackage('SDFLaz', @Register);
+RegisterPackage ( 'SDFLaz' , @ Register )
 end.

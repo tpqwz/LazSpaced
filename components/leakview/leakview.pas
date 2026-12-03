@@ -2,21 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit leakview;
+unit leakview
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  HeapTrcView, leakinfo, DbgInfoReader, LazarusPackageIntf;
+uses HeapTrcView , leakinfo , DbgInfoReader , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('HeapTrcView', @HeapTrcView.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'HeapTrcView' , @ HeapTrcView . Register )
 
 initialization
- RegisterPackage('leakview', @Register);
+RegisterPackage ( 'leakview' , @ Register )
 end.

@@ -2,22 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit anchordockpkg;
+unit anchordockpkg
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  AnchorDocking, AnchorDockStorage, AnchorDockStr, AnchorDockOptionsDlg, 
-  AnchorDockPanel, LazarusPackageIntf;
+uses AnchorDocking , AnchorDockStorage , AnchorDockStr , AnchorDockOptionsDlg , AnchorDockPanel , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('AnchorDockPanel', @AnchorDockPanel.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'AnchorDockPanel' , @ AnchorDockPanel . Register )
 
 initialization
- RegisterPackage('AnchorDocking', @Register);
+RegisterPackage ( 'AnchorDocking' , @ Register )
 end.

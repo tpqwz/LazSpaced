@@ -2,23 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit SimpleWebServerGUI;
+unit SimpleWebServerGUI
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  SimpleWebSrvWnd, SimpleWebSrvOptionsFrame, SimpleWebSrvOptions, 
-  SimpleWebSrvUtils, SimpleWebSrvController, SimpleWebSrvStrConsts, 
-  SimpleWebSrvAdd, LazarusPackageIntf;
+uses SimpleWebSrvWnd , SimpleWebSrvOptionsFrame , SimpleWebSrvOptions , SimpleWebSrvUtils , SimpleWebSrvController , SimpleWebSrvStrConsts , SimpleWebSrvAdd , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('SimpleWebSrvWnd', @SimpleWebSrvWnd.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'SimpleWebSrvWnd' , @ SimpleWebSrvWnd . Register )
 
 initialization
- RegisterPackage('SimpleWebServerGUI', @Register);
+RegisterPackage ( 'SimpleWebServerGUI' , @ Register )
 end.

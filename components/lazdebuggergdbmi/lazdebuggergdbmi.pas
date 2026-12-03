@@ -2,25 +2,20 @@
  This source is only used to compile and install the package.
  }
 
-unit LazDebuggerGdbmi;
+unit LazDebuggerGdbmi
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  CmdLineDebugger, DebugUtils, GDBTypeInfo, GDBMIMiscClasses, GDBMIDebugger, 
-  GDBMIDebugInstructions, GDBMIServerDebugger, SSHGDBMIDebugger, 
-  GdbmiStringConstants, LazarusPackageIntf;
+uses CmdLineDebugger , DebugUtils , GDBTypeInfo , GDBMIMiscClasses , GDBMIDebugger , GDBMIDebugInstructions , GDBMIServerDebugger , SSHGDBMIDebugger , GdbmiStringConstants , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('GDBMIDebugger', @GDBMIDebugger.Register);
- RegisterUnit('GDBMIServerDebugger', @GDBMIServerDebugger.Register);
- RegisterUnit('SSHGDBMIDebugger', @SSHGDBMIDebugger.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'GDBMIDebugger' , @ GDBMIDebugger . Register )
+    RegisterUnit ( 'GDBMIServerDebugger' , @ GDBMIServerDebugger . Register )
+    RegisterUnit ( 'SSHGDBMIDebugger' , @ SSHGDBMIDebugger . Register )
 
 initialization
- RegisterPackage('LazDebuggerGdbmi', @Register);
+RegisterPackage ( 'LazDebuggerGdbmi' , @ Register )
 end.

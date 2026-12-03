@@ -2,21 +2,17 @@
  This source is only used to compile and install the package.
  }
 
-unit IdePackager;
+unit IdePackager
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  BasePkgManager, IdePackagerStrConsts, InterPkgConflictFiles, LPKCache, 
-  PackageDefs, PackageLinks, PackageSystem, PkgSysBasePkgs, LazarusPackageIntf;
+uses BasePkgManager , IdePackagerStrConsts , InterPkgConflictFiles , LPKCache , PackageDefs , PackageLinks , PackageSystem , PkgSysBasePkgs , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
- RegisterPackage('IdePackager', @Register);
+RegisterPackage ( 'IdePackager' , @ Register )
 end.

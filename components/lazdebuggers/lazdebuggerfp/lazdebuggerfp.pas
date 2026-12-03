@@ -2,24 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit LazDebuggerFp;
+unit LazDebuggerFp
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  FpDebugDebugger, FpDebugDebuggerUtils, FpDebugDebuggerWorkThreads, 
-  FpDebugValueConvertors, FpDebugDebuggerBase, FpDebuggerResultData, 
-  FpDebugConvDebugForJson, FpDebugStringConstants, 
-  FpDebugFpcConvVariantNormalizer, LazarusPackageIntf;
+uses FpDebugDebugger , FpDebugDebuggerUtils , FpDebugDebuggerWorkThreads , FpDebugValueConvertors , FpDebugDebuggerBase , FpDebuggerResultData , FpDebugConvDebugForJson , FpDebugStringConstants , FpDebugFpcConvVariantNormalizer , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('FpDebugDebugger', @FpDebugDebugger.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'FpDebugDebugger' , @ FpDebugDebugger . Register )
 
 initialization
- RegisterPackage('LazDebuggerFp', @Register);
+RegisterPackage ( 'LazDebuggerFp' , @ Register )
 end.

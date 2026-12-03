@@ -2,23 +2,17 @@
  This source is only used to compile and install the package.
  }
 
-unit FreeTypeLaz;
+unit FreeTypeLaz
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  EasyLazFreeType, LazFreeType, LazFreeTypeFontCollection, 
-  LazFreeTypeFPImageDrawer, TTCache, TTCalc, TTCMap, TTDebug, TTError, TTFile, 
-  TTGLoad, TTInterp, TTKern, TTLoad, TTMemory, TTObjs, TTProfile, TTRaster, 
-  TTTables, TTTypes, TTVar, LazarusPackageIntf;
+uses EasyLazFreeType , LazFreeType , LazFreeTypeFontCollection , LazFreeTypeFPImageDrawer , TTCache , TTCalc , TTCMap , TTDebug , TTError , TTFile , TTGLoad , TTInterp , TTKern , TTLoad , TTMemory , TTObjs , TTProfile , TTRaster , TTTables , TTTypes , TTVar , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
- RegisterPackage('FreeTypeLaz', @Register);
+RegisterPackage ( 'FreeTypeLaz' , @ Register )
 end.

@@ -2,21 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit InstantFPCLaz;
+unit InstantFPCLaz
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  InstantFPCRegisterLaz, LazarusPackageIntf;
+uses InstantFPCRegisterLaz , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('InstantFPCRegisterLaz', @InstantFPCRegisterLaz.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'InstantFPCRegisterLaz' , @ InstantFPCRegisterLaz . Register )
 
 initialization
- RegisterPackage('InstantFPCLaz', @Register);
+RegisterPackage ( 'InstantFPCLaz' , @ Register )
 end.

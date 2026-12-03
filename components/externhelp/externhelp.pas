@@ -2,21 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit ExternHelp;
+unit ExternHelp
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  ExternHelpFrm, LazarusPackageIntf;
+uses ExternHelpFrm , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('ExternHelpFrm', @ExternHelpFrm.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'ExternHelpFrm' , @ ExternHelpFrm . Register )
 
 initialization
- RegisterPackage('ExternHelp', @Register);
+RegisterPackage ( 'ExternHelp' , @ Register )
 end.

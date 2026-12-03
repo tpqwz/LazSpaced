@@ -2,21 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit LazControlDsgn;
+unit LazControlDsgn
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  RegisterLazControls, LazarusPackageIntf;
+uses RegisterLazControls , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('RegisterLazControls', @RegisterLazControls.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'RegisterLazControls' , @ RegisterLazControls . Register )
 
 initialization
- RegisterPackage('LazControlDsgn', @Register);
+RegisterPackage ( 'LazControlDsgn' , @ Register )
 end.

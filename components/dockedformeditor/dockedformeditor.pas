@@ -2,26 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit DockedFormEditor;
+unit DockedFormEditor
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  DockedRegister, DockedStrConsts, DockedFormAccesses, DockedMainIDE, 
-  DockedResizer, DockedOptionsIDE, DockedOptionsFrame, DockedTools, 
-  DockedDesignForm, DockedSourcePageControl, DockedSourceWindow, 
-  DockedAnchorDesigner, DockedBasicAnchorDesigner, DockedAnchorControl, 
-  DockedGrip, DockedResizeControl, DockedFormInitialSetupFrame, 
-  LazarusPackageIntf;
+uses DockedRegister , DockedStrConsts , DockedFormAccesses , DockedMainIDE , DockedResizer , DockedOptionsIDE , DockedOptionsFrame , DockedTools , DockedDesignForm , DockedSourcePageControl , DockedSourceWindow , DockedAnchorDesigner , DockedBasicAnchorDesigner , DockedAnchorControl , DockedGrip , DockedResizeControl , DockedFormInitialSetupFrame , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('DockedRegister', @DockedRegister.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'DockedRegister' , @ DockedRegister . Register )
 
 initialization
- RegisterPackage('DockedFormEditor', @Register);
+RegisterPackage ( 'DockedFormEditor' , @ Register )
 end.

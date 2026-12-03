@@ -2,23 +2,19 @@
  This source is only used to compile and install the package.
  }
 
-unit ToDoListLaz;
+unit ToDoListLaz
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  ToDoDlg, ToDoList, ToDoListCore, ToDoListStrConsts, TodoSynMarkup, 
-  LazarusPackageIntf;
+uses ToDoDlg , ToDoList , ToDoListCore , ToDoListStrConsts , TodoSynMarkup , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('ToDoDlg', @ToDoDlg.Register);
- RegisterUnit('TodoSynMarkup', @TodoSynMarkup.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'ToDoDlg' , @ ToDoDlg . Register )
+    RegisterUnit ( 'TodoSynMarkup' , @ TodoSynMarkup . Register )
 
 initialization
- RegisterPackage('ToDoListLaz', @Register);
+RegisterPackage ( 'ToDoListLaz' , @ Register )
 end.

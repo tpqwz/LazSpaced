@@ -2,22 +2,17 @@
  This source is only used to compile and install the package.
  }
 
-unit DebuggerIntf;
+unit DebuggerIntf
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  DbgIntfBaseTypes, DbgIntfDebuggerBase, DbgIntfMiscClasses, IDEMiniLibC, 
-  DbgIntfPseudoTerminal, DbgIntfCommonStrings, DbgIntfProcess, 
-  LazarusPackageIntf;
+uses DbgIntfBaseTypes , DbgIntfDebuggerBase , DbgIntfMiscClasses , IDEMiniLibC , DbgIntfPseudoTerminal , DbgIntfCommonStrings , DbgIntfProcess , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
- RegisterPackage('DebuggerIntf', @Register);
+RegisterPackage ( 'DebuggerIntf' , @ Register )
 end.

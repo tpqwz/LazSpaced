@@ -2,22 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit ProjTemplates;
+unit ProjTemplates
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  ProjectTemplates, IDETemplateProject, frmTemplateVariables, ptstrconst, 
-  LazarusPackageIntf;
+uses ProjectTemplates , IDETemplateProject , frmTemplateVariables , ptstrconst , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('IDETemplateProject', @IDETemplateProject.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'IDETemplateProject' , @ IDETemplateProject . Register )
 
 initialization
- RegisterPackage('ProjTemplates', @Register);
+RegisterPackage ( 'ProjTemplates' , @ Register )
 end.

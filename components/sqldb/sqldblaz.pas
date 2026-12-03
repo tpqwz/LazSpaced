@@ -2,22 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit SQLDBLaz;
+unit SQLDBLaz
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  registersqldb, SQLStringsPropertyEditorDlg, generatesqldlg, SqlDbStrConst, 
-  PQTEventMonitor, sqldb, LazarusPackageIntf;
+uses registersqldb , SQLStringsPropertyEditorDlg , generatesqldlg , SqlDbStrConst , PQTEventMonitor , sqldb , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('registersqldb', @registersqldb.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'registersqldb' , @ registersqldb . Register )
 
 initialization
- RegisterPackage('SQLDBLaz', @Register);
+RegisterPackage ( 'SQLDBLaz' , @ Register )
 end.

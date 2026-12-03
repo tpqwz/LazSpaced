@@ -2,20 +2,17 @@
  This source is only used to compile and install the package.
  }
 
-unit fcllaz;
+unit fcllaz
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  db, eventlog, XMLConf, LazarusPackageIntf;
+uses db , eventlog , XMLConf , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
- RegisterPackage('FCL', @Register);
+RegisterPackage ( 'FCL' , @ Register )
 end.

@@ -2,22 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit LazProjectGroups;
+unit LazProjectGroups
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  ProjectGroup, ProjectGroupEditor, RegProjectGroup, ProjectGroupStrConst, 
-  PrjGrpOptionsFrm, PrjGrpInfoFrm, LazarusPackageIntf;
+uses ProjectGroup , ProjectGroupEditor , RegProjectGroup , ProjectGroupStrConst , PrjGrpOptionsFrm , PrjGrpInfoFrm , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('RegProjectGroup', @RegProjectGroup.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'RegProjectGroup' , @ RegProjectGroup . Register )
 
 initialization
- RegisterPackage('LazProjectGroups', @Register);
+RegisterPackage ( 'LazProjectGroups' , @ Register )
 end.

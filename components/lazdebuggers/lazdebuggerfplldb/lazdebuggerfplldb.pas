@@ -2,21 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit LazDebuggerFpLldb;
+unit LazDebuggerFpLldb
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  FpLldbDebugger, LazarusPackageIntf;
+uses FpLldbDebugger , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('FpLldbDebugger', @FpLldbDebugger.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'FpLldbDebugger' , @ FpLldbDebugger . Register )
 
 initialization
- RegisterPackage('LazDebuggerFpLldb', @Register);
+RegisterPackage ( 'LazDebuggerFpLldb' , @ Register )
 end.

@@ -2,22 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit allsyneditdsgn;
+unit allsyneditdsgn
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  SynDesignStringConstants, SynEditLazDsgn, SynPropertyEditObjectList, 
-  LazarusPackageIntf;
+uses SynDesignStringConstants , SynEditLazDsgn , SynPropertyEditObjectList , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('SynEditLazDsgn', @SynEditLazDsgn.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'SynEditLazDsgn' , @ SynEditLazDsgn . Register )
 
 initialization
- RegisterPackage('SynEditDsgn', @Register);
+RegisterPackage ( 'SynEditDsgn' , @ Register )
 end.

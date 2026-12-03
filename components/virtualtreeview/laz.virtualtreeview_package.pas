@@ -2,23 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit laz.virtualtreeview_package;
+unit laz . virtualtreeview_package
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  laz.VirtualTrees, laz.VTHeaderPopup, laz.RegisterVirtualTreeView, 
-  laz.VTGraphics, laz.VTIDEEditors, LazarusPackageIntf;
+uses laz . VirtualTrees , laz . VTHeaderPopup , laz . RegisterVirtualTreeView , laz . VTGraphics , laz . VTIDEEditors , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('laz.RegisterVirtualTreeView', 
-   @laz.RegisterVirtualTreeView.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'laz.RegisterVirtualTreeView' , @ laz . RegisterVirtualTreeView . Register )
 
 initialization
- RegisterPackage('laz.virtualtreeview_package', @Register);
+RegisterPackage ( 'laz.virtualtreeview_package' , @ Register )
 end.

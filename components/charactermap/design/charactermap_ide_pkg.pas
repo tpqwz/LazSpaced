@@ -2,21 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit charactermap_ide_pkg;
+unit charactermap_ide_pkg
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  charactermap_reg, LazarusPackageIntf;
+uses charactermap_reg , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('charactermap_reg', @charactermap_reg.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'charactermap_reg' , @ charactermap_reg . Register )
 
 initialization
- RegisterPackage('charactermap_ide_pkg', @Register);
+RegisterPackage ( 'charactermap_ide_pkg' , @ Register )
 end.

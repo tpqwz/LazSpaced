@@ -2,22 +2,17 @@
  This source is only used to compile and install the package.
  }
 
-unit IdeHelpUtils;
+unit IdeHelpUtils
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  CodeHelp, IdeHelpUtilStrings, SrcEditHintFrm, FPDocHints, 
-  FPDocSelectInherited, FPDocSelectLink, IDEContextHelpEdit, IDEWindowHelp, 
-  FPDocEditWindow, LazarusPackageIntf;
+uses CodeHelp , IdeHelpUtilStrings , SrcEditHintFrm , FPDocHints , FPDocSelectInherited , FPDocSelectLink , IDEContextHelpEdit , IDEWindowHelp , FPDocEditWindow , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
- RegisterPackage('IdeHelpUtils', @Register);
+RegisterPackage ( 'IdeHelpUtils' , @ Register )
 end.

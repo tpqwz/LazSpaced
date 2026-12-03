@@ -2,21 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit printers4lazide;
+unit printers4lazide
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  ideprinting, SourcePrinter, LazarusPackageIntf;
+uses ideprinting , SourcePrinter , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('ideprinting', @ideprinting.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'ideprinting' , @ ideprinting . Register )
 
 initialization
- RegisterPackage('printers4lazide', @Register);
+RegisterPackage ( 'printers4lazide' , @ Register )
 end.

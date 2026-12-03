@@ -2,26 +2,20 @@
  This source is only used to compile and install the package.
  }
 
-unit TurboPowerIPro;
+unit TurboPowerIPro
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  IpAnim, IpConst, IpFileBroker, Iphttpbroker, IpHtml, IpMsg, IpStrms, 
-  IpUtils, IpHtmlTabList, IpHtmlProp, ipHtmlBlockLayout, ipHtmlTableLayout, 
-  IpHtmlParser, IpHtmlUtils, IpCSS, IpHtmlClasses, IpHtmlTypes, IpHtmlNodes, 
-  ipUnicode, LazarusPackageIntf;
+uses IpAnim , IpConst , IpFileBroker , Iphttpbroker , IpHtml , IpMsg , IpStrms , IpUtils , IpHtmlTabList , IpHtmlProp , ipHtmlBlockLayout , ipHtmlTableLayout , IpHtmlParser , IpHtmlUtils , IpCSS , IpHtmlClasses , IpHtmlTypes , IpHtmlNodes , ipUnicode , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('IpFileBroker', @IpFileBroker.Register);
- RegisterUnit('Iphttpbroker', @Iphttpbroker.Register);
- RegisterUnit('IpHtml', @IpHtml.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'IpFileBroker' , @ IpFileBroker . Register )
+    RegisterUnit ( 'Iphttpbroker' , @ Iphttpbroker . Register )
+    RegisterUnit ( 'IpHtml' , @ IpHtml . Register )
 
 initialization
- RegisterPackage('TurboPowerIPro', @Register);
+RegisterPackage ( 'TurboPowerIPro' , @ Register )
 end.

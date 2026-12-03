@@ -2,20 +2,17 @@
  This source is only used to compile and install the package.
  }
 
-unit LCL;
+unit LCL
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  AllLCLIntfUnits, LazarusPackageIntf;
+uses AllLCLIntfUnits , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
- RegisterPackage('LCL', @Register);
+RegisterPackage ( 'LCL' , @ Register )
 end.

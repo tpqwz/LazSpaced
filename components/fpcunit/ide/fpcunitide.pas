@@ -2,24 +2,19 @@
  This source is only used to compile and install the package.
  }
 
-unit fpcunitide;
+unit fpcunitide
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  FPCUnitLazIDEIntf, StrTestCaseOpts, TestCaseOpts, fraTestInsightOpts, 
-  frmtestinsight, RegTestInsight, TestInsightController, TestInsightServer, 
-  frmConsoleOpts, LazarusPackageIntf;
+uses FPCUnitLazIDEIntf , StrTestCaseOpts , TestCaseOpts , fraTestInsightOpts , frmtestinsight , RegTestInsight , TestInsightController , TestInsightServer , frmConsoleOpts , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('FPCUnitLazIDEIntf', @FPCUnitLazIDEIntf.Register);
- RegisterUnit('RegTestInsight', @RegTestInsight.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'FPCUnitLazIDEIntf' , @ FPCUnitLazIDEIntf . Register )
+    RegisterUnit ( 'RegTestInsight' , @ RegTestInsight . Register )
 
 initialization
- RegisterPackage('fpcunitide', @Register);
+RegisterPackage ( 'fpcunitide' , @ Register )
 end.

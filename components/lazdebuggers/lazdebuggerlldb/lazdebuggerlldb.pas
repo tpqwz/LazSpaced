@@ -2,21 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit LazDebuggerLldb;
+unit LazDebuggerLldb
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  LldbDebugger, LldbInstructions, LldbHelper, LazarusPackageIntf;
+uses LldbDebugger , LldbInstructions , LldbHelper , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('LldbDebugger', @LldbDebugger.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'LldbDebugger' , @ LldbDebugger . Register )
 
 initialization
- RegisterPackage('LazDebuggerLldb', @Register);
+RegisterPackage ( 'LazDebuggerLldb' , @ Register )
 end.

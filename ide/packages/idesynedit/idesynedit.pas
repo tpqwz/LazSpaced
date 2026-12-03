@@ -2,21 +2,17 @@
  This source is only used to compile and install the package.
  }
 
-unit IdeSynEdit;
+unit IdeSynEdit
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  etSrcEditMarks, SourceMarks, SourceSynEditor, IdeSynEditStrings, 
-  LazarusPackageIntf;
+uses etSrcEditMarks , SourceMarks , SourceSynEditor , IdeSynEditStrings , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
- RegisterPackage('IdeSynEdit', @Register);
+RegisterPackage ( 'IdeSynEdit' , @ Register )
 end.

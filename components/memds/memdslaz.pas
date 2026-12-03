@@ -2,21 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit MemDSLaz;
+unit MemDSLaz
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  memds, frmSelectDataset, LazarusPackageIntf;
+uses memds , frmSelectDataset , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('frmSelectDataset', @frmSelectDataset.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'frmSelectDataset' , @ frmSelectDataset . Register )
 
 initialization
- RegisterPackage('MemDSLaz', @Register);
+RegisterPackage ( 'MemDSLaz' , @ Register )
 end.

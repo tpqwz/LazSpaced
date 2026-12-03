@@ -2,22 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit EditorMacroScript;
+unit EditorMacroScript
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  RegisterEMS, EMScriptMacro, EMScriptClasses, EMSSelfTest, EMSIdeOptions, 
-  EMSStrings, LazarusPackageIntf;
+uses RegisterEMS , EMScriptMacro , EMScriptClasses , EMSSelfTest , EMSIdeOptions , EMSStrings , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('RegisterEMS', @RegisterEMS.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'RegisterEMS' , @ RegisterEMS . Register )
 
 initialization
- RegisterPackage('EditorMacroScript', @Register);
+RegisterPackage ( 'EditorMacroScript' , @ Register )
 end.

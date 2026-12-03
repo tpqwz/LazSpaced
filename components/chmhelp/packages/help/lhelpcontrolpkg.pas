@@ -2,21 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit lhelpcontrolpkg;
+unit lhelpcontrolpkg
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  LHelpControl, LazHelpCHM, LazarusPackageIntf;
+uses LHelpControl , LazHelpCHM , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('LazHelpCHM', @LazHelpCHM.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'LazHelpCHM' , @ LazHelpCHM . Register )
 
 initialization
- RegisterPackage('lhelpcontrolpkg', @Register);
+RegisterPackage ( 'lhelpcontrolpkg' , @ Register )
 end.

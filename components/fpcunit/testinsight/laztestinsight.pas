@@ -2,21 +2,17 @@
  This source is only used to compile and install the package.
  }
 
-unit LazTestInsight;
+unit LazTestInsight
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  TestInsightClient, TestInsightProtocol, FpcUnitTestInsight, 
-  LazarusPackageIntf;
+uses TestInsightClient , TestInsightProtocol , FpcUnitTestInsight , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
- RegisterPackage('LazTestInsight', @Register);
+RegisterPackage ( 'LazTestInsight' , @ Register )
 end.

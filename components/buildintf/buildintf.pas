@@ -2,24 +2,17 @@
  This source is only used to compile and install the package.
  }
 
-unit BuildIntf;
+unit BuildIntf
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  BaseIDEIntf, BuildStrConsts, ComponentReg, CompOptsIntf, FppkgIntf, 
-  IDEExternToolIntf, IDEOptionsIntf, LazMsgWorker, MacroDefIntf, MacroIntf, 
-  NewItemIntf, PackageDependencyIntf, PackageIntf, PackageLinkIntf, 
-  ProjectGroupIntf, ProjectIntf, ProjectResourcesIntf, ProjPackIntf, 
-  PublishModuleIntf, UnitResourceIntf, LazarusPackageIntf;
+uses BaseIDEIntf , BuildStrConsts , ComponentReg , CompOptsIntf , FppkgIntf , IDEExternToolIntf , IDEOptionsIntf , LazMsgWorker , MacroDefIntf , MacroIntf , NewItemIntf , PackageDependencyIntf , PackageIntf , PackageLinkIntf , ProjectGroupIntf , ProjectIntf , ProjectResourcesIntf , ProjPackIntf , PublishModuleIntf , UnitResourceIntf , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
- RegisterPackage('BuildIntf', @Register);
+RegisterPackage ( 'BuildIntf' , @ Register )
 end.

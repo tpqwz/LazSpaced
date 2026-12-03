@@ -2,22 +2,18 @@
  This source is only used to compile and install the package.
  }
 
-unit AnchorDockingDsgn;
+unit AnchorDockingDsgn
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  RegisterAnchorDocking, AnchorDesktopOptions, 
-  AnchorDockDsgnInitialSetupFrame, AnchorBackupTool, LazarusPackageIntf;
+uses RegisterAnchorDocking , AnchorDesktopOptions , AnchorDockDsgnInitialSetupFrame , AnchorBackupTool , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('RegisterAnchorDocking', @RegisterAnchorDocking.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'RegisterAnchorDocking' , @ RegisterAnchorDocking . Register )
 
 initialization
- RegisterPackage('AnchorDockingDsgn', @Register);
+RegisterPackage ( 'AnchorDockingDsgn' , @ Register )
 end.

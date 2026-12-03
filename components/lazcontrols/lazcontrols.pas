@@ -2,23 +2,17 @@
  This source is only used to compile and install the package.
  }
 
-unit LazControls;
+unit LazControls
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  CheckBoxThemed, DividerBevel, ExtendedNotebook, ListFilterEdit, 
-  ListViewFilterEdit, TreeFilterEdit, ShortPathEdit, LvlGraphCtrl, 
-  ExtendedTabControls, SpinEx, SmallOrderedSetEditor, LazNumEdit, 
-  ShiftStateSelector, SelectItemDialog, LazarusPackageIntf;
+uses CheckBoxThemed , DividerBevel , ExtendedNotebook , ListFilterEdit , ListViewFilterEdit , TreeFilterEdit , ShortPathEdit , LvlGraphCtrl , ExtendedTabControls , SpinEx , SmallOrderedSetEditor , LazNumEdit , ShiftStateSelector , SelectItemDialog , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
-end;
+procedure Register:
 
 initialization
- RegisterPackage('LazControls', @Register);
+RegisterPackage ( 'LazControls' , @ Register )
 end.

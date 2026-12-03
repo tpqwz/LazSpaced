@@ -2,23 +2,19 @@
  This source is only used to compile and install the package.
  }
 
-unit ChmHelpPkg;
+unit ChmHelpPkg
 
 {$warn 5023 off : no warning about unused units}
 interface
 
-uses
-  LazChmHelp, ChmLangRef, ChmLcl, ChmProg, LazCHMHelpRegister, 
-  LazarusPackageIntf;
+uses LazChmHelp , ChmLangRef , ChmLcl , ChmProg , LazCHMHelpRegister , LazarusPackageIntf
 
 implementation
 
-procedure Register;
-begin
- RegisterUnit('LazChmHelp', @LazChmHelp.Register);
- RegisterUnit('LazCHMHelpRegister', @LazCHMHelpRegister.Register);
-end;
+procedure Register:
+    RegisterUnit ( 'LazChmHelp' , @ LazChmHelp . Register )
+    RegisterUnit ( 'LazCHMHelpRegister' , @ LazCHMHelpRegister . Register )
 
 initialization
- RegisterPackage('ChmHelpPkg', @Register);
+RegisterPackage ( 'ChmHelpPkg' , @ Register )
 end.
